@@ -1,13 +1,16 @@
 "use client";
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Mail, Phone } from 'lucide-react';
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"; // Import RadioGroup components
 
 const ContactForm: React.FC = () => {
+  const [personType, setPersonType] = useState<string>("pf"); // State for PF/PJ selection
+
   return (
     <section id="contact-form" className="container mx-auto px-4 py-16 bg-white rounded-lg shadow-lg">
       <h2 className="text-4xl font-bold mb-6 text-blue-700 text-center">Fale Conosco</h2>
@@ -37,6 +40,21 @@ const ContactForm: React.FC = () => {
 
         {/* Contact Form */}
         <form className="space-y-6">
+          {/* PF/PJ Selection */}
+          <div>
+            <Label className="text-lg mb-2 block">Você é:</Label>
+            <RadioGroup defaultValue="pf" onValueChange={setPersonType} className="flex space-x-4">
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="pf" id="pf" />
+                <Label htmlFor="pf">Pessoa Física</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="pj" id="pj" />
+                <Label htmlFor="pj">Pessoa Jurídica</Label>
+              </div>
+            </RadioGroup>
+          </div>
+
           <div>
             <Label htmlFor="name" className="text-lg">Nome Completo</Label>
             <Input id="name" type="text" placeholder="Seu nome" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" />
