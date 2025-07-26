@@ -30,10 +30,10 @@ const Navbar = () => {
 
   const navLinks = [
     { name: "Início", path: "/", sectionId: "hero-section" },
-    { name: "Serviços", path: "/", sectionId: "why-choose-us-section" }, // Corrected ID
-    { name: "WhatsUpLeads", path: "/whatsupleads", sectionId: "whatsupleads-intro-section" }, // Corrected ID
+    { name: "Serviços", path: "/", sectionId: "why-choose-us-section" },
+    { name: "WhatsUpLeads", path: "/whatsupleads", sectionId: "whatsupleads-intro-section" },
     { name: "Sobre Nós", path: "/", sectionId: "ceo-section" },
-    { name: "Fale Conosco", path: "/", sectionId: "contact-form" }, // Corrected ID
+    { name: "Fale Conosco", path: "/", sectionId: "contact-form" },
   ];
 
   return (
@@ -57,7 +57,7 @@ const Navbar = () => {
               </button>
             ))}
             <Button
-              onClick={() => handleNavLinkClick("/client-area-placeholder")} // Placeholder for client area
+              onClick={() => navigate("/login")} // Navigate to the new login page
               className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
             >
               Área do Cliente
@@ -92,7 +92,7 @@ const Navbar = () => {
               </button>
             ))}
             <Button
-              onClick={() => handleNavLinkClick("/client-area-placeholder")} // Placeholder for client area
+              onClick={() => navigate("/login")} // Navigate to the new login page
               className="w-3/4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
             >
               Área do Cliente
