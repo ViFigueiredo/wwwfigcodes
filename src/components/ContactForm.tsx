@@ -36,18 +36,6 @@ const ContactForm = () => {
               <Phone className="h-6 w-6" /> Contatar via WhatsApp
             </a>
           </Button>
-
-          {/* Contact Information */}
-          <div className="flex flex-col md:flex-row justify-center items-center gap-4 text-gray-700 text-lg">
-            <div className="flex items-center gap-2">
-              <Mail className="h-5 w-5 text-blue-600" />
-              <span>Email: <a href={`mailto:${emailAddress}`} className="text-blue-600 hover:underline">{emailAddress}</a></span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Phone className="h-5 w-5 text-blue-600" />
-              <span>WhatsApp: <a href={`https://wa.me/${phoneNumber}`} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">+55 81 8218-0172</a></span>
-            </div>
-          </div>
         </CardContent>
       </Card>
     </section>
