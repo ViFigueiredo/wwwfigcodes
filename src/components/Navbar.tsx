@@ -30,10 +30,10 @@ const Navbar = () => {
 
   const navLinks = [
     { name: "Início", path: "/", sectionId: "hero-section" },
-    { name: "Serviços", path: "/", sectionId: "services-section" },
-    { name: "WhatsUpLeads", path: "/whatsupleads", sectionId: "whatsupleads-section" },
+    { name: "Serviços", path: "/", sectionId: "why-choose-us-section" }, // Corrected ID
+    { name: "WhatsUpLeads", path: "/whatsupleads", sectionId: "whatsupleads-intro-section" }, // Corrected ID
     { name: "Sobre Nós", path: "/", sectionId: "ceo-section" },
-    { name: "Fale Conosco", path: "/", sectionId: "contact-section" },
+    { name: "Fale Conosco", path: "/", sectionId: "contact-form" }, // Corrected ID
   ];
 
   return (
