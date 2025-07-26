@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Users, DollarSign, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useSession } from '@/components/SessionContextProvider'; // Corrected import syntax
+import { useSession } from '@/components/SessionContextProvider';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -45,7 +45,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate('/login');
+    navigate('/login/admin'); // Changed this line to redirect to admin login
   };
 
   const navItems = [
