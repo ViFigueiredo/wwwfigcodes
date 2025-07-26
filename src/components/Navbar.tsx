@@ -33,7 +33,6 @@ const Navbar = () => {
         {/* Logo */}
         <div className="flex items-center">
           <img src="/placeholder-logo.png" alt="Figcodes Logo" className="h-10 mr-3" /> {/* Placeholder for logo */}
-          <span className="text-2xl font-bold text-blue-700">Figcodes</span>
         </div>
 
         {/* Desktop Menu */}
