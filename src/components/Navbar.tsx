@@ -1,95 +1,89 @@
 "use client";
 
-import React, { useState } from 'react';
-import { Button } from "@/components/ui/button";
+import React, { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { Button } from "@/components/ui/button";
+
+const navLinks = [
+  { id: 'home-section', label: 'Início' },
+  { id: 'services-section', label: 'Serviços' },
+  { id: 'about-section', label: 'Sobre Nós' },
+  { id: 'contact-section', label: 'Contato' },
+];
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const isMobile = useIsMobile();
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false); // Close menu on click for mobile
+      setIsMenuOpen(false); // Close menu after clicking a link
     }
   };
 
-  const navLinks = [
-    { name: "Início", id: "hero-section" },
-    { name: "Serviços", id: "services-section" },
-    { name: "WhatsUpLeads", id: "whatsupleads-section" },
-    { name: "Por que contratar?", id: "why-choose-us-section" },
-    { name: "Sobre o CEO", id: "ceo-section" },
-    { name: "Fale Conosco", id: "contact-section" },
-  ];
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
-      <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+    <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-white shadow-md py-3' : 'bg-transparent py-4'}`}>
+      <div className="container mx-auto px-4 flex justify-between items-center">
         {/* Logo */}
-        <div className="flex items-center">
-          <img src="/placeholder-logo.png" alt="Figcodes Logo" className="h-10 mr-3" /> {/* Placeholder for logo */}
-          <span className="text-2xl font-bold text-blue-700">Figcodes</span>
+        <div className="text-2xl font-bold text-blue-700">
+          FigCodes
         </div>
 
-        {/* Desktop Menu */}
-        {!isMobile && (
-          <div className="flex items-center space-x-6">
-            {navLinks.map((link) => (
-              <button
-                key={link.id}
-                onClick={() => scrollToSection(link.id)}
-                className="text-gray-700 hover:text-blue-600 font-medium transition-colors duration-300"
-              >
-                {link.name}
-              </button>
-            ))}
-            <Button
-              onClick={() => scrollToSection("client-area-placeholder")} // Placeholder for client area
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+        {/* Desktop Navigation - Removed */}
+        {/* <div className="hidden md:flex space-x-8">
+          {navLinks.map((link) => (
+            <button
+              key={link.id}
+              onClick={() => scrollToSection(link.id)}
+              className="text-gray-700 hover:text-blue-600 font-medium transition-colors duration-300"
             >
-              Área do Cliente
-            </Button>
-          </div>
-        )}
+              {link.label}
+            </button>
+          ))}
+        </div> */}
 
         {/* Mobile Menu Button */}
-        {isMobile && (
-          <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+        <div className="md:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="text-gray-700"
+          >
             {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </Button>
-        )}
+        </div>
       </div>
 
       {/* Mobile Menu */}
-      {isMobile && (
-        <div
-          className={cn(
-            "overflow-hidden transition-all duration-300 ease-in-out",
-            isMenuOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
-          )}
-        >
-          <div className="flex flex-col items-center py-4 space-y-4 bg-gray-50 border-t border-gray-200">
-            {navLinks.map((link) => (
-              <button
-                key={link.id}
-                onClick={() => scrollToSection(link.id)}
-                className="text-gray-700 hover:text-blue-600 font-medium w-full text-center py-2"
-              >
-                {link.name}
-              </button>
-            ))}
-            <Button
-              onClick={() => scrollToSection("client-area-placeholder")} // Placeholder for client area
-              className="w-3/4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+      {isMenuOpen && (
+        <div className="md:hidden bg-white shadow-lg py-4 px-4 space-y-4">
+          {navLinks.map((link) => (
+            <button
+              key={link.id}
+              onClick={() => scrollToSection(link.id)}
+              className="block w-full text-left text-gray-700 hover:text-blue-600 font-medium transition-colors duration-300 py-2"
             >
-              Área do Cliente
-            </Button>
-          </div>
+              {link.label}
+            </button>
+          ))}
         </div>
       )}
     </nav>
