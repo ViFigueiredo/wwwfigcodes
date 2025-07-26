@@ -17,7 +17,7 @@ const CEOSection = () => {
         </div>
         <Card className="flex-grow text-left p-6 shadow-lg">
           <CardHeader className="pb-4">
-            <CardTitle className="text-3xl font-bold text-blue-600">Vini Figueiredo</CardTitle>
+            <CardTitle className="text-3xl font-bold text-blue-600">Vinicius Figueiredo</CardTitle>
             <CardDescription className="text-gray-700 text-lg">CEO & Fundador da Figcodes</CardDescription>
           </CardHeader>
           <CardContent>
