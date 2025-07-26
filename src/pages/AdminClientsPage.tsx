@@ -107,7 +107,7 @@ const AdminClientsPage: React.FC = () => {
               Adicionar Cliente
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[800px] p-6">
+          <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
             <DialogHeader>
               <DialogTitle className="text-2xl font-bold text-blue-700">Cadastrar Novo Cliente</DialogTitle>
             </DialogHeader>
