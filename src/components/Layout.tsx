@@ -7,6 +7,7 @@ import CEOSection from "@/components/CEOSection";
 import ContactForm from "@/components/ContactForm";
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { useLocation } from 'react-router-dom';
+import WhyChooseUsSection from "@/components/WhyChooseUsSection"; // Re-import WhyChooseUsSection
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -38,7 +39,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         {children} {/* Page-specific content will be rendered here */}
 
         {/* Common Sections */}
-        {/* WhyChooseUsSection removed from here */}
+        <WhyChooseUsSection /> {/* Re-added WhyChooseUsSection here */}
         <CEOSection />
         <ContactForm />
       </main>
