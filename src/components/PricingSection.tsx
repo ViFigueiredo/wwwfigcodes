@@ -32,7 +32,7 @@ const PlanCard: React.FC<PlanCardProps> = ({ title, price, description, features
       <CardDescription className="text-gray-600 text-lg">{description}</CardDescription>
     </CardHeader>
     <CardContent className="flex-grow">
-      <div className="text-5xl font-extrabold text-gray-900 mb-6">{price}</div>
+      <div className="text-4xl font-extrabold text-gray-900 mb-6">{price}</div>
       <ul className="text-left space-y-3">
         {features.map((feature, index) => (
           <Feature key={index} text={feature} />
