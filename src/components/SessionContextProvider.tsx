@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Session, SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 interface SessionContextType {
   session: Session | null;
@@ -16,29 +16,76 @@ export const SessionContextProvider: React.FC<{ children: React.ReactNode }> = (
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const location = useLocation(); // Use useLocation to check current path
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, currentSession) => {
+      setSession(currentSession);
       setLoading(false);
 
-      if (_event === 'SIGNED_IN') {
-        navigate('/'); // Redirect authenticated users to the main page
+      if (_event === 'SIGNED_IN' && currentSession) {
+        // Fetch user role after successful sign-in
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', currentSession.user.id)
+          .single();
+
+        if (error) {
+          console.error('Error fetching profile:', error);
+          // Handle error, maybe redirect to a generic error page or logout
+          await supabase.auth.signOut();
+          navigate('/login'); // Redirect to generic login on profile fetch error
+          return;
+        }
+
+        if (profile?.role === 'admin') {
+          navigate('/admin/dashboard'); // Redirect admin to admin dashboard
+        } else {
+          navigate('/'); // Redirect regular users to the main page
+        }
       } else if (_event === 'SIGNED_OUT') {
-        navigate('/login'); // Redirect unauthenticated users to the login page
+        // Only redirect to /login if not already on /login or /login/admin
+        if (location.pathname !== '/login' && location.pathname !== '/login/admin') {
+          navigate('/login');
+        }
       }
     });
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    // Initial session check
+    supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
+      setSession(initialSession);
       setLoading(false);
-      if (!session && location.pathname !== '/login') {
-        navigate('/login');
+
+      // If on an admin route and not authenticated, redirect to admin login.
+      if (!initialSession && location.pathname.startsWith('/admin')) {
+        navigate('/login/admin');
+      }
+      // If on /login or /login/admin and already authenticated, redirect based on role
+      if (initialSession && (location.pathname === '/login' || location.pathname === '/login/admin')) {
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', initialSession.user.id)
+          .single();
+
+        if (error) {
+          console.error('Error fetching profile on initial load:', error);
+          await supabase.auth.signOut();
+          navigate('/login');
+          return;
+        }
+
+        if (profile?.role === 'admin') {
+          navigate('/admin/dashboard');
+        } else {
+          navigate('/');
+        }
       }
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, location]); // Added location to dependency array
 
   if (loading) {
     return (

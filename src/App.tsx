@@ -9,9 +9,10 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import LoginPage from './pages/LoginPage';
 import { SessionContextProvider } from './components/SessionContextProvider';
 import NotFound from './pages/NotFound';
-import AdminDashboardPage from './pages/AdminDashboardPage'; // New import
-import AdminClientsPage from './pages/AdminClientsPage';     // New import
-import AdminBillingPage from './pages/AdminBillingPage';     // New import
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import AdminClientsPage from './pages/AdminClientsPage';
+import AdminBillingPage from './pages/AdminBillingPage';
+import AdminLoginPage from './pages/AdminLoginPage'; // New import
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
           <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/login/admin" element={<AdminLoginPage />} /> {/* New admin login route */}
           {/* Admin Routes */}
           <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
           <Route path="/admin/clients" element={<AdminClientsPage />} />

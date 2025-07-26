@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useEffect } from 'react'; // Added useEffect import
+import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Users, DollarSign, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useSession } from '@/components/SessionContextProvider';
+import { useSession } from '@/components/SessionContextProvider'; // Corrected import syntax
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -20,20 +20,27 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const location = useLocation();
   const isMobile = useIsMobile();
 
-  // Basic role check: redirect if not logged in or not an admin
-  // In a real app, you'd fetch the user's role from the profiles table
-  // For now, we'll assume only authenticated users can access, and later refine for 'admin' role.
   useEffect(() => {
-    if (!session) {
-      navigate('/login');
-    } else {
-      // TODO: Fetch user role from profiles table and redirect if not 'admin'
-      // Example:
-      // const { data: profile, error } = await supabase.from('profiles').select('role').eq('id', session.user.id).single();
-      // if (profile?.role !== 'admin') {
-      //   navigate('/'); // Redirect to home or a forbidden page
-      // }
-    }
+    const checkAdminRole = async () => {
+      if (!session) {
+        navigate('/login/admin'); // Redirect to admin login if not authenticated
+        return;
+      }
+
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', session.user.id)
+        .single();
+
+      if (error || profile?.role !== 'admin') {
+        console.error('Access Denied: User is not an admin or profile not found.', error);
+        await supabase.auth.signOut(); // Log out non-admin trying to access admin routes
+        navigate('/'); // Redirect to home or a forbidden page
+      }
+    };
+
+    checkAdminRole();
   }, [session, navigate, supabase]);
 
   const handleLogout = async () => {
