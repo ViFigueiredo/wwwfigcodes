@@ -23,15 +23,15 @@ const ContactForm = () => {
             Preencha o formulário ou utilize os contatos abaixo para falar com a gente.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-8">
+        <CardContent className="space-y-8 text-center">
           {/* Placeholder for Email Form */}
-          <div className="border border-dashed border-gray-300 p-8 rounded-lg text-gray-500 text-center">
+          <div className="border border-dashed border-gray-300 p-8 rounded-lg text-gray-500">
             <p className="text-lg font-semibold mb-2">Formulário de Contato (Em Breve)</p>
             <p>Um formulário simples para envio de e-mail será implementado aqui.</p>
           </div>
 
           {/* WhatsApp Button */}
-          <Button asChild className="w-full max-w-sm bg-green-500 hover:bg-green-600 text-white text-lg py-6 rounded-md transition-colors duration-300 flex items-center justify-center gap-2">
+          <Button asChild className="w-full max-w-sm bg-green-500 hover:bg-green-600 text-white text-lg py-6 rounded-md transition-colors duration-300 flex items-center justify-center gap-2 mx-auto">
             <a href={`https://wa.me/${phoneNumber}?text=${generalMessage}`} target="_blank" rel="noopener noreferrer">
               <Phone className="h-6 w-6" /> Contatar via WhatsApp
             </a>
