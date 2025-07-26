@@ -35,7 +35,7 @@ const AdminLoginPage: React.FC = () => {
                 password_input_placeholder: 'Digite sua senha de admin',
                 button_label: 'Entrar como Admin',
                 social_provider_text: 'Entrar com {{provider}}',
-                //link_text: 'Já tem uma conta? Entrar',
+                link_text: 'Já tem uma conta? Entrar',
               },
               sign_up: {
                 // Admins should not sign up via this page, so we can hide it or customize.
