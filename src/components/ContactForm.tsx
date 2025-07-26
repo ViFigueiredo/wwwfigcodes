@@ -24,14 +24,14 @@ const ContactForm: React.FC = () => {
           <h3 className="text-2xl font-semibold text-blue-600">Informações de Contato</h3>
           <p className="flex items-center text-lg">
             <Mail className="mr-3 text-blue-500" size={24} />
-            contato@figcodes.com.br
+            figcodes@outlook.com.br
           </p>
           <p className="flex items-center text-lg">
             <Phone className="mr-3 text-blue-500" size={24} />
             (XX) XXXX-XXXX (WhatsApp)
           </p>
           <p className="text-lg">
-            Estamos disponíveis para atendê-lo de segunda a sexta-feira, das 9h às 18h.
+            Estamos disponíveis para atendê-lo de segunda a sexta-feira, das 9h às 18h. Sábado de 8h as 12h.
           </p>
           <p className="text-lg">
             Ou preencha o formulário ao lado e entraremos em contato o mais breve possível.
