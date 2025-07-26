@@ -22,8 +22,7 @@ const Navbar = () => {
     { name: "Início", id: "hero-section" },
     { name: "Serviços", id: "services-section" },
     { name: "WhatsUpLeads", id: "whatsupleads-section" },
-    { name: "Por que contratar?", id: "why-choose-us-section" },
-    { name: "Sobre o CEO", id: "ceo-section" },
+    { name: "Sobre Nós", id: "ceo-section" },
     { name: "Fale Conosco", id: "contact-section" },
   ];
 
