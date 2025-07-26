@@ -4,7 +4,7 @@ import React from 'react';
 import Layout from "@/components/Layout";
 import WhatsUpLeadsSection from "@/components/WhatsUpLeadsSection";
 import WhatsUpLeadsPricingSection from "@/components/WhatsUpLeadsPricingSection";
-import WhyChooseUsSection from "@/components/WhyChooseUsSection"; // Import WhyChooseUsSection
+// WhyChooseUsSection removed from here
 
 const WhatsUpLeadsPage = () => {
   return (
@@ -12,8 +12,8 @@ const WhatsUpLeadsPage = () => {
       {/* Seção WhatsUpLeads - Introdução e Vídeo */}
       <WhatsUpLeadsSection />
 
-      {/* Seção de Vantagens (Why Choose Us) */}
-      <WhyChooseUsSection />
+      {/* Seção de Vantagens (Why Choose Us) - REMOVED */}
+      {/* <WhyChooseUsSection /> */}
 
       {/* Seção de Planos WhatsUpLeads */}
       <WhatsUpLeadsPricingSection />
