@@ -47,7 +47,7 @@ const AdminLoginPage: React.FC = () => {
                 password_input_placeholder: 'Crie sua senha',
                 button_label: 'Cadastrar',
                 social_provider_text: 'Cadastrar com {{provider}}',
-                link_text: 'Já tem uma conta? Entrar',
+                link_text: '', // Removido o texto do link de cadastro
               },
               forgotten_password: {
                 email_label: 'Email',
