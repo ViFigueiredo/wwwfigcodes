@@ -96,7 +96,7 @@ const Index = () => {
 
         {/* Seção de Contato */}
         <section id="contact-section" className="text-center">
-          <h2 className="text-4xl font-bold mb-6 text-blue-700">Fale Conosco</h2>
+          {/* Removido o h2 "Fale Conosco" duplicado */}
           <p className="text-xl text-gray-700 mb-12 max-w-3xl mx-auto">
             Estamos prontos para ouvir suas ideias e transformá-las em realidade.
           </p>

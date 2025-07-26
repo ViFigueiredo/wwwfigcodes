@@ -14,7 +14,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ icon: Icon, title, descriptio
   return (
     <Card className="flex flex-col items-center text-center p-6 shadow-lg hover:shadow-xl transition-shadow duration-300 h-full">
       <CardHeader className="pb-4">
-        <div className="mb-4">
+        <div className="mb-4 flex justify-center"> {/* Adicionado flex justify-center aqui */}
           <Icon className="h-12 w-12 text-blue-600" />
         </div>
         <CardTitle className="text-2xl font-bold">{title}</CardTitle>
