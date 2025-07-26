@@ -13,6 +13,10 @@ interface PricingCardProps {
 }
 
 const PricingCard: React.FC<PricingCardProps> = ({ planName, price, features, isPopular = false }) => {
+  // Substitua '5511999999999' pelo seu número de WhatsApp, incluindo o código do país e DDD.
+  const phoneNumber = "5511999999999"; 
+  const message = encodeURIComponent(`Olá! Tenho interesse no plano "${planName}" que custa ${price}. Gostaria de mais informações.`);
+
   return (
     <Card className={`flex flex-col justify-between p-6 shadow-lg hover:shadow-xl transition-shadow duration-300 ${isPopular ? 'border-2 border-blue-600' : ''} h-full`}>
       <CardHeader className="text-center pb-4">
@@ -35,10 +39,10 @@ const PricingCard: React.FC<PricingCardProps> = ({ planName, price, features, is
         </ul>
       </CardContent>
       <CardFooter className="pt-6">
-        <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white text-lg py-6 rounded-md transition-colors duration-300"
-          onClick={() => document.getElementById('contact-section')?.scrollIntoView({ behavior: 'smooth' })}
-        >
-          Escolher Plano
+        <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white text-lg py-6 rounded-md transition-colors duration-300">
+          <a href={`https://wa.me/${phoneNumber}?text=${message}`} target="_blank" rel="noopener noreferrer">
+            Escolher Plano
+          </a>
         </Button>
       </CardFooter>
     </Card>
