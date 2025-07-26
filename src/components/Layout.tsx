@@ -3,7 +3,6 @@
 import React, { useEffect } from 'react';
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
-import WhyChooseUsSection from "@/components/WhyChooseUsSection";
 import CEOSection from "@/components/CEOSection";
 import ContactForm from "@/components/ContactForm";
 import { MadeWithDyad } from "@/components/made-with-dyad";
@@ -39,7 +38,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         {children} {/* Page-specific content will be rendered here */}
 
         {/* Common Sections */}
-        <WhyChooseUsSection />
+        {/* WhyChooseUsSection removed from here */}
         <CEOSection />
         <ContactForm />
       </main>

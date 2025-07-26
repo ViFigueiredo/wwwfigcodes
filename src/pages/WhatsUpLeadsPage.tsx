@@ -3,7 +3,7 @@
 import React from 'react';
 import Layout from "@/components/Layout";
 import WhatsUpLeadsSection from "@/components/WhatsUpLeadsSection";
-import WhatsUpLeadsPricingSection from "@/components/WhatsUpLeadsPricingSection"; // New import
+import WhatsUpLeadsPricingSection from "@/components/WhatsUpLeadsPricingSection";
 import WhyChooseUsSection from "@/components/WhyChooseUsSection"; // Import WhyChooseUsSection
 
 const WhatsUpLeadsPage = () => {
