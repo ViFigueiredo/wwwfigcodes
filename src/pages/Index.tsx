@@ -16,7 +16,7 @@ const Index: React.FC = () => {
       {/* Seção de Planos Personalizados */}
       <section className="container mx-auto px-4 py-8 text-center">
         <p className="text-xl text-gray-700 mb-6 max-w-3xl mx-auto">
-          Precisa de algo mais específico? </br>
+          Precisa de algo mais específico?
           Oferecemos planos personalizados para atender às necessidades exclusivas do seu negócio.
         </p>
         <Link to="/#contact-form"> {/* Link to the contact form section */}
