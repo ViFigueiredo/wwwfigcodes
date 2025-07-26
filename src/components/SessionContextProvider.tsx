@@ -16,7 +16,7 @@ export const SessionContextProvider: React.FC<{ children: React.ReactNode }> = (
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const location = useLocation(); // Use useLocation to check current path
+  const location = useLocation();
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, currentSession) => {
@@ -33,7 +33,6 @@ export const SessionContextProvider: React.FC<{ children: React.ReactNode }> = (
 
         if (error) {
           console.error('Error fetching profile:', error);
-          // Handle error, maybe redirect to a generic error page or logout
           await supabase.auth.signOut();
           navigate('/login'); // Redirect to generic login on profile fetch error
           return;
@@ -61,31 +60,12 @@ export const SessionContextProvider: React.FC<{ children: React.ReactNode }> = (
       if (!initialSession && location.pathname.startsWith('/admin')) {
         navigate('/login/admin');
       }
-      // If on /login or /login/admin and already authenticated, redirect based on role
-      if (initialSession && (location.pathname === '/login' || location.pathname === '/login/admin')) {
-        const { data: profile, error } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', initialSession.user.id)
-          .single();
-
-        if (error) {
-          console.error('Error fetching profile on initial load:', error);
-          await supabase.auth.signOut();
-          navigate('/login');
-          return;
-        }
-
-        if (profile?.role === 'admin') {
-          navigate('/admin/dashboard');
-        } else {
-          navigate('/');
-        }
-      }
+      // Removed the redundant role-based redirection from here for authenticated users on login pages
+      // as the onAuthStateChange listener will handle it more reliably after a successful sign-in.
     });
 
     return () => subscription.unsubscribe();
-  }, [navigate, location]); // Added location to dependency array
+  }, [navigate, location]);
 
   if (loading) {
     return (
