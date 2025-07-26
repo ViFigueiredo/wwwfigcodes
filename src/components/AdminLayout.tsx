@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, DollarSign, LogOut } from 'lucide-react';
+import { Home, Users, DollarSign, LogOut, User } from 'lucide-react'; // Import User icon
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/components/SessionContextProvider';
 import { cn } from '@/lib/utils';
@@ -51,6 +51,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const navItems = [
     { name: 'Dashboard', icon: Home, path: '/admin/dashboard' },
     { name: 'Clientes', icon: Users, path: '/admin/clients' },
+    { name: 'Usuários', icon: User, path: '/admin/users' }, // New navigation item
     { name: 'Cobranças', icon: DollarSign, path: '/admin/billing' },
   ];
 

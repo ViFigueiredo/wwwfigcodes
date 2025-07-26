@@ -12,7 +12,8 @@ import NotFound from './pages/NotFound';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminClientsPage from './pages/AdminClientsPage';
 import AdminBillingPage from './pages/AdminBillingPage';
-import AdminLoginPage from './pages/AdminLoginPage'; // New import
+import AdminLoginPage from './pages/AdminLoginPage';
+import AdminUsersPage from './pages/AdminUsersPage'; // New import
 
 function App() {
   return (
@@ -24,10 +25,11 @@ function App() {
           <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/login/admin" element={<AdminLoginPage />} /> {/* New admin login route */}
+          <Route path="/login/admin" element={<AdminLoginPage />} />
           {/* Admin Routes */}
           <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
           <Route path="/admin/clients" element={<AdminClientsPage />} />
+          <Route path="/admin/users" element={<AdminUsersPage />} /> {/* New admin users route */}
           <Route path="/admin/billing" element={<AdminBillingPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
