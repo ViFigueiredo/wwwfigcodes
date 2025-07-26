@@ -1,16 +1,10 @@
 "use client";
 
 import React from 'react';
-import Navbar from "@/components/Navbar";
-import HeroSection from "@/components/HeroSection";
+import Layout from "@/components/Layout";
 import ServiceCard from "@/components/ServiceCard";
-import PricingCard from "@/components/PricingCard"; // Still used for general pricing, but WhatsUpLeadsSection has its own
-import ContactForm from "@/components/ContactForm";
-import WhatsUpLeadsSection from "@/components/WhatsUpLeadsSection";
-import WhyChooseUsSection from "@/components/WhyChooseUsSection";
-import CEOSection from "@/components/CEOSection";
-import { MadeWithDyad } from "@/components/made-with-dyad";
-import { Laptop, Code, Megaphone, LayoutDashboard, TrendingUp, Users } from 'lucide-react'; // Added more icons for services
+import PricingCard from "@/components/PricingCard";
+import { Laptop, Code, Megaphone, LayoutDashboard, TrendingUp, Users } from 'lucide-react';
 
 const Index = () => {
   const services = [
@@ -83,52 +77,33 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
-      <Navbar />
-      <HeroSection />
+    <Layout>
+      {/* Seção de Serviços */}
+      <section id="services-section" className="text-center">
+        <h2 className="text-4xl font-bold mb-6 text-blue-700">Nossos Serviços</h2>
+        <p className="text-xl text-gray-700 mb-12 max-w-3xl mx-auto">
+          Oferecemos uma gama completa de serviços para atender às suas necessidades e superar suas expectativas.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {services.map((service, index) => (
+            <ServiceCard key={index} {...service} />
+          ))}
+        </div>
+      </section>
 
-      <main className="container mx-auto px-4 py-16 space-y-20">
-        {/* Seção de Serviços */}
-        <section id="services-section" className="text-center">
-          <h2 className="text-4xl font-bold mb-6 text-blue-700">Nossos Serviços</h2>
-          <p className="text-xl text-gray-700 mb-12 max-w-3xl mx-auto">
-            Oferecemos uma gama completa de serviços para atender às suas necessidades e superar suas expectativas.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {services.map((service, index) => (
-              <ServiceCard key={index} {...service} />
-            ))}
-          </div>
-        </section>
-
-        {/* Seção WhatsUpLeads */}
-        <WhatsUpLeadsSection />
-
-        {/* Seção de Planos Gerais (mantida, mas pode ser removida se os planos do WhatsUpLeads forem os únicos) */}
-        <section id="pricing-section" className="text-center bg-gray-100 p-10 rounded-lg shadow-inner">
-          <h2 className="text-4xl font-bold mb-6 text-blue-700">Escolha o Plano Ideal para Seus Projetos</h2>
-          <p className="text-xl text-gray-700 mb-12 max-w-3xl mx-auto">
-            Temos planos flexíveis para se adequar ao seu orçamento e objetivos gerais de desenvolvimento e consultoria.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {generalPricingPlans.map((plan, index) => (
-              <PricingCard key={index} {...plan} />
-            ))}
-          </div>
-        </section>
-
-        {/* Seção Por Que Contratar */}
-        <WhyChooseUsSection />
-
-        {/* Seção Sobre o CEO */}
-        <CEOSection />
-
-        {/* Seção de Contato */}
-        <ContactForm />
-      </main>
-
-      <MadeWithDyad />
-    </div>
+      {/* Seção de Planos Gerais */}
+      <section id="pricing-section" className="text-center bg-gray-100 p-10 rounded-lg shadow-inner">
+        <h2 className="text-4xl font-bold mb-6 text-blue-700">Escolha o Plano Ideal para Seus Projetos</h2>
+        <p className="text-xl text-gray-700 mb-12 max-w-3xl mx-auto">
+          Temos planos flexíveis para se adequar ao seu orçamento e objetivos gerais de desenvolvimento e consultoria.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {generalPricingPlans.map((plan, index) => (
+            <PricingCard key={index} {...plan} />
+          ))}
+        </div>
+      </section>
+    </Layout>
   );
 };
 
