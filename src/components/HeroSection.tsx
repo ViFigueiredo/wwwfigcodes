@@ -2,22 +2,34 @@
 
 import React from 'react';
 import { Button } from "@/components/ui/button";
+import { ArrowRight } from 'lucide-react';
 
 const HeroSection = () => {
   return (
-    <section className="relative w-full h-[60vh] flex items-center justify-center text-center bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4">
-      <div className="max-w-3xl space-y-6">
-        <h1 className="text-5xl md:text-6xl font-extrabold leading-tight">
-          Seus Serviços, Nossa Expertise
-        </h1>
-        <p className="text-xl md:text-2xl opacity-90">
-          Oferecemos soluções personalizadas para impulsionar o seu sucesso. Descubra como podemos ajudar!
-        </p>
-        <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100 hover:text-blue-700 text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300"
-          onClick={() => document.getElementById('contact-section')?.scrollIntoView({ behavior: 'smooth' })}
-        >
-          Entre em Contato
-        </Button>
+    <section id="hero-section" className="relative w-full min-h-screen flex items-center justify-center text-center bg-gradient-to-r from-blue-700 to-purple-700 text-white p-4 pt-20 md:pt-0">
+      <div className="container mx-auto flex flex-col md:flex-row items-center justify-center gap-12 max-w-6xl">
+        <div className="md:w-1/2 text-left space-y-6">
+          <h1 className="text-5xl md:text-6xl font-extrabold leading-tight animate-fade-in-up">
+            Automação Inteligente para Negócios de Verdade.
+          </h1>
+          <p className="text-xl md:text-2xl opacity-90 animate-fade-in-up animation-delay-200">
+            Impulsione seu sucesso com soluções personalizadas em tecnologia, automação e comunicação digital.
+          </p>
+          <Button
+            size="lg"
+            className="bg-white text-blue-700 hover:bg-gray-100 hover:text-blue-800 text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center gap-2 animate-fade-in-up animation-delay-400"
+            onClick={() => document.getElementById('contact-section')?.scrollIntoView({ behavior: 'smooth' })}
+          >
+            Solicite uma Proposta <ArrowRight className="h-5 w-5" />
+          </Button>
+        </div>
+        <div className="md:w-1/2 flex justify-center items-center animate-fade-in-up animation-delay-600">
+          <img
+            src="/placeholder-tech.svg" // Placeholder for conceptual image
+            alt="Tecnologia, Automação e Comunicação Digital"
+            className="w-full max-w-md h-auto object-contain"
+          />
+        </div>
       </div>
     </section>
   );
