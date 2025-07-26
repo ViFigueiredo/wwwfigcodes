@@ -11,14 +11,6 @@ export const MadeWithDyad: React.FC = () => {
         <Link to="/termos-de-uso" className="hover:underline text-blue-600">Termos de Uso</Link>
         <Link to="/politica-de-privacidade" className="hover:underline text-blue-600">Política de Privacidade</Link>
       </div>
-      <a
-        href="https://www.dyad.sh/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-blue-600 hover:underline"
-      >
-        Made with Dyad
-      </a>
     </div>
   );
 };
