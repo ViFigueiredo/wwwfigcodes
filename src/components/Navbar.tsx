@@ -6,12 +6,14 @@ import { Menu, X } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useSession } from '@/components/SessionContextProvider'; // Import useSession
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isMobile = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
+  const { session } = useSession(); // Get session from context
 
   const handleNavLinkClick = (path: string, sectionId?: string) => {
     setIsMenuOpen(false); // Close menu on click for mobile
@@ -56,12 +58,21 @@ const Navbar = () => {
                 {link.name}
               </button>
             ))}
-            <Button
-              onClick={() => navigate("/login")} // Navigate to the new login page
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
-            >
-              Área do Cliente
-            </Button>
+            {session ? (
+              <Button
+                onClick={() => navigate("/admin/dashboard")} // Navigate to admin dashboard if logged in
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+              >
+                Painel Admin
+              </Button>
+            ) : (
+              <Button
+                onClick={() => navigate("/login")} // Navigate to the login page
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+              >
+                Área do Cliente
+              </Button>
+            )}
           </div>
         )}
 
@@ -91,12 +102,21 @@ const Navbar = () => {
                 {link.name}
               </button>
             ))}
-            <Button
-              onClick={() => navigate("/login")} // Navigate to the new login page
-              className="w-3/4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
-            >
-              Área do Cliente
-            </Button>
+            {session ? (
+              <Button
+                onClick={() => navigate("/admin/dashboard")}
+                className="w-3/4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+              >
+                Painel Admin
+              </Button>
+            ) : (
+              <Button
+                onClick={() => navigate("/login")}
+                className="w-3/4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+              >
+                Área do Cliente
+              </Button>
+            )}
           </div>
         </div>
       )}

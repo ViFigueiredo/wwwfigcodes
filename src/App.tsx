@@ -6,9 +6,12 @@ import Index from './pages/Index';
 import WhatsUpLeadsPage from './pages/WhatsUpLeadsPage';
 import TermsOfUsePage from './pages/TermsOfUsePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import LoginPage from './pages/LoginPage'; // New import
-import { SessionContextProvider } from './components/SessionContextProvider'; // New import
-import NotFound from './pages/NotFound'; // Import NotFound page
+import LoginPage from './pages/LoginPage';
+import { SessionContextProvider } from './components/SessionContextProvider';
+import NotFound from './pages/NotFound';
+import AdminDashboardPage from './pages/AdminDashboardPage'; // New import
+import AdminClientsPage from './pages/AdminClientsPage';     // New import
+import AdminBillingPage from './pages/AdminBillingPage';     // New import
 
 function App() {
   return (
@@ -19,8 +22,12 @@ function App() {
           <Route path="/whatsupleads" element={<WhatsUpLeadsPage />} />
           <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
-          <Route path="/login" element={<LoginPage />} /> {/* New route for login */}
-          <Route path="*" element={<NotFound />} /> {/* Catch-all for 404 */}
+          <Route path="/login" element={<LoginPage />} />
+          {/* Admin Routes */}
+          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+          <Route path="/admin/clients" element={<AdminClientsPage />} />
+          <Route path="/admin/billing" element={<AdminBillingPage />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </SessionContextProvider>
     </Router>
