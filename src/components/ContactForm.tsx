@@ -41,7 +41,6 @@ const ContactForm = () => {
       </p>
       <Card className="w-full max-w-2xl mx-auto p-6 shadow-lg">
         <CardHeader className="text-center pb-6">
-          <CardTitle className="text-3xl font-bold text-blue-600">Entre em Contato</CardTitle>
           <CardDescription className="text-gray-600 text-lg">
             Preencha o formulário abaixo ou utilize o botão de WhatsApp.
           </CardDescription>
