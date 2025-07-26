@@ -3,92 +3,66 @@
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Menu, X } from 'lucide-react';
-import { cn } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const isMobile = useIsMobile();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false); // Close menu on click for mobile
-    }
-  };
-
-  const navLinks = [
-    { name: "Início", id: "hero-section" },
-    { name: "Serviços", id: "services-section" },
-    { name: "WhatsUpLeads", id: "whatsupleads-section" },
-    { name: "Por que contratar?", id: "why-choose-us-section" },
-    { name: "Sobre o CEO", id: "ceo-section" },
-    { name: "Fale Conosco", id: "contact-section" },
+  const navItems = [
+    { name: "Início", href: "#hero-section" },
+    { name: "Serviços", href: "#services-section" },
+    { name: "Portfólio", href: "#portfolio-section" },
+    { name: "Sobre Nós", href: "#about-section" },
+    { name: "Contato", href: "#contact-section" },
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
-      <div className="container mx-auto px-4 py-4 flex justify-between items-center">
+    <nav className="bg-white shadow-md fixed w-full z-50 top-0">
+      <div className="container mx-auto px-4 py-3 flex justify-between items-center">
         {/* Logo */}
         <div className="flex items-center">
           <img src="/placeholder-logo.png" alt="Figcodes Logo" className="h-10 mr-3" /> {/* Placeholder for logo */}
-          <span className="text-2xl font-bold text-blue-700">Figcodes</span>
         </div>
 
         {/* Desktop Menu */}
-        {!isMobile && (
-          <div className="flex items-center space-x-6">
-            {navLinks.map((link) => (
-              <button
-                key={link.id}
-                onClick={() => scrollToSection(link.id)}
-                className="text-gray-700 hover:text-blue-600 font-medium transition-colors duration-300"
-              >
-                {link.name}
-              </button>
-            ))}
-            <Button
-              onClick={() => scrollToSection("client-area-placeholder")} // Placeholder for client area
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+        <div className="hidden md:flex space-x-8">
+          {navItems.map((item) => (
+            <a
+              key={item.name}
+              href={item.href}
+              className="text-gray-700 hover:text-blue-600 text-lg font-medium transition-colors duration-300"
             >
-              Área do Cliente
-            </Button>
-          </div>
-        )}
+              {item.name}
+            </a>
+          ))}
+        </div>
 
         {/* Mobile Menu Button */}
-        {isMobile && (
-          <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        <div className="md:hidden">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </Button>
-        )}
+        </div>
       </div>
 
       {/* Mobile Menu */}
-      {isMobile && (
-        <div
-          className={cn(
-            "overflow-hidden transition-all duration-300 ease-in-out",
-            isMenuOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
-          )}
-        >
-          <div className="flex flex-col items-center py-4 space-y-4 bg-gray-50 border-t border-gray-200">
-            {navLinks.map((link) => (
-              <button
-                key={link.id}
-                onClick={() => scrollToSection(link.id)}
-                className="text-gray-700 hover:text-blue-600 font-medium w-full text-center py-2"
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-white shadow-lg pb-4">
+          <div className="flex flex-col items-center space-y-4">
+            {navItems.map((item) => (
+              <a
+                key={item.name}
+                href={item.href}
+                className="text-gray-700 hover:text-blue-600 text-lg font-medium transition-colors duration-300 w-full text-center py-2"
+                onClick={() => setIsMobileMenuOpen(false)} // Close menu on item click
               >
-                {link.name}
-              </button>
+                {item.name}
+              </a>
             ))}
-            <Button
-              onClick={() => scrollToSection("client-area-placeholder")} // Placeholder for client area
-              className="w-3/4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
-            >
-              Área do Cliente
-            </Button>
           </div>
         </div>
       )}
