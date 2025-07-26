@@ -28,7 +28,7 @@ const ContactForm: React.FC = () => {
           </p>
           <p className="flex items-center text-lg">
             <Phone className="mr-3 text-blue-500" size={24} />
-            (XX) XXXX-XXXX (WhatsApp)
+            (81) XXXX-XXXX (WhatsApp)
           </p>
           <p className="text-lg">
             Estamos disponíveis para atendê-lo de segunda a sexta-feira, das 9h às 18h. Sábado de 8h as 12h.
