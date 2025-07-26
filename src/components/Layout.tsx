@@ -7,7 +7,8 @@ import CEOSection from "@/components/CEOSection";
 import ContactForm from "@/components/ContactForm";
 import { MadeWithDyad } from "@/components/made-with-dyad";
 import { useLocation } from 'react-router-dom';
-// WhyChooseUsSection removed from here
+import WhyChooseUsSection from "@/components/WhyChooseUsSection";
+import ScrollToTopButton from "@/components/ScrollToTopButton"; // New import
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -39,12 +40,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         {children} {/* Page-specific content will be rendered here */}
 
         {/* Common Sections */}
-        {/* WhyChooseUsSection removed from here */}
+        {/* WhyChooseUsSection is now added per page as needed */}
         <CEOSection />
         <ContactForm />
       </main>
 
       <MadeWithDyad />
+      <ScrollToTopButton /> {/* Added the scroll to top button here */}
     </div>
   );
 };
