@@ -4,7 +4,7 @@ import React from 'react';
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/integrations/supabase/client';
-import { Link } from 'react-router-dom'; // Add Link import
+// Removed Link import as it's no longer needed on this page
 
 const LoginPage: React.FC = () => {
   return (
@@ -61,11 +61,7 @@ const LoginPage: React.FC = () => {
             },
           }}
         />
-        <div className="mt-4 text-center">
-          <Link to="/login/admin" className="text-blue-600 hover:underline text-sm">
-            Login para Administradores
-          </Link>
-        </div>
+        {/* Removed the admin login link from here */}
       </div>
     </div>
   );
