@@ -80,12 +80,16 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
         const response = await fetch(webhookUrl);
         if (!response.ok) throw new Error('Failed to fetch clients');
         const responseData = await response.json();
-        if (Array.isArray(responseData) && responseData.length > 0 && responseData[0].data) {
+        // Safer check to prevent crash
+        if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
           setClients(responseData[0].data.map((c: any) => ({ id: c.id, name: c.name })));
+        } else {
+          setClients([]);
         }
       } catch (error) {
         console.error("Erro ao carregar clientes:", error);
         showError("Erro ao carregar clientes para associação.");
+        setClients([]);
       }
     };
     fetchClients();

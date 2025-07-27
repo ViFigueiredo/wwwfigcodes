@@ -10,7 +10,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import UserRegistrationForm from '@/components/UserRegistrationForm';
 import { supabase } from '@/integrations/supabase/client';
 import { showError, showSuccess } from '@/utils/toast';
-import { User } from '@supabase/supabase-js';
 
 interface UserProfile {
   id: string;
@@ -31,20 +30,9 @@ const AdminUsersPage: React.FC = () => {
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      // Fetch all user profiles
-      const { data: profiles, error: profilesError } = await supabase
-        .from('profiles')
-        .select('id, first_name, last_name, role, client_id')
-        .order('first_name', { ascending: true });
-
-      if (profilesError) throw profilesError;
-
-      // Fetch all auth users to get their emails
-      const { data: authUsersData, error: authUsersError } = await supabase.auth.admin.listUsers();
-      if (authUsersError) throw authUsersError;
-      const authUsersMap = new Map<string, string>(
-        authUsersData.users.map((u: User): [string, string] => [u.id, u.email || ''])
-      );
+      // Call the edge function to get combined user and profile data
+      const { data: usersData, error: usersError } = await supabase.functions.invoke('get-users');
+      if (usersError) throw usersError;
 
       // Fetch all clients to map client_id to client_name
       const webhookUrl = import.meta.env.VITE_WEBHOOK_CLIENTES;
@@ -53,20 +41,19 @@ const AdminUsersPage: React.FC = () => {
         const response = await fetch(webhookUrl);
         if (response.ok) {
           const responseData = await response.json();
-          if (Array.isArray(responseData) && responseData.length > 0 && responseData[0].data) {
+          if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
             clientsMap = new Map(responseData[0].data.map((c: any): [string, string] => [c.id, c.name]));
           }
         }
       }
 
-      // Combine all data
-      const combinedUsers: UserProfile[] = profiles.map(profile => ({
-        ...profile,
-        email: authUsersMap.get(profile.id) || 'Email não disponível',
-        client_name: profile.client_id ? clientsMap.get(profile.client_id) || 'Cliente não encontrado' : 'N/A',
+      // Add client_name to each user
+      const combinedUsersWithClients: UserProfile[] = usersData.map((user: any) => ({
+        ...user,
+        client_name: user.client_id ? clientsMap.get(user.client_id) || 'Cliente não encontrado' : 'N/A',
       }));
 
-      setUsers(combinedUsers);
+      setUsers(combinedUsersWithClients);
     } catch (error: any) {
       console.error('Error fetching users:', error);
       showError(`Erro ao carregar usuários: ${error.message}`);
@@ -104,7 +91,7 @@ const AdminUsersPage: React.FC = () => {
   };
 
   const filteredUsers = users.filter(user =>
-    user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (user.email && user.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (user.first_name && user.first_name.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (user.last_name && user.last_name.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (user.client_name && user.client_name.toLowerCase().includes(searchTerm.toLowerCase()))
