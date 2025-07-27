@@ -50,14 +50,19 @@ const AdminClientsPage: React.FC = () => {
         }
         const responseData = await response.json();
         
-        // Handle different possible API response structures
+        // Handle different possible API response structures correctly
         let clientsFromWebhook: ExternalClient[] = [];
-        if (Array.isArray(responseData)) {
-          clientsFromWebhook = responseData;
-        } else if (responseData && Array.isArray(responseData.data)) {
-          clientsFromWebhook = responseData.data;
-        } else if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
+        // Case 1: [ { data: [...] } ] - As provided by the user
+        if (Array.isArray(responseData) && responseData.length > 0 && responseData[0] && Array.isArray(responseData[0].data)) {
           clientsFromWebhook = responseData[0].data;
+        } 
+        // Case 2: { data: [...] }
+        else if (responseData && Array.isArray(responseData.data)) {
+          clientsFromWebhook = responseData.data;
+        } 
+        // Case 3: [...] (a simple array of clients)
+        else if (Array.isArray(responseData)) {
+          clientsFromWebhook = responseData;
         }
         setExternalClients(clientsFromWebhook);
       } else {
