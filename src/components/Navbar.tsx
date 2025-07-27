@@ -41,7 +41,7 @@ const Navbar = () => {
           <img 
             src="/logo.png" 
             alt="Figcodes Logo" 
-            className="h-full w-auto object-contain" 
+            className="h-full object-contain" 
           />
         </Link>
 
