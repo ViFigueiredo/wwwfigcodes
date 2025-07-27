@@ -7,24 +7,23 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Search } from 'lucide-react';
 import { showError } from '@/utils/toast';
 
-// Define a interface para o cliente conforme a resposta da API Asaas
+// Define a interface para o cliente conforme a resposta da API Asaas/Webhook
 interface AsaasClient {
-  id: string; // Asaas customer ID
+  id: string;
   name: string;
   email: string | null;
   phone: string | null;
   mobilePhone: string | null;
-  cpfCnpj: string | null; // Changed from 'document' to 'cpfCnpj'
-  personType: 'FISICA' | 'JURIDICA'; // 'FISICA' for PF, 'JURIDICA' for PJ
+  cpfCnpj: string | null;
+  personType: 'FISICA' | 'JURIDICA';
   address: string | null;
   addressNumber: string | null;
   complement: string | null;
   province: string | null; // Bairro
-  city: string | null; // This might be city ID
-  cityName: string | null; // This is the city name
-  state: string | null; // This is the state abbreviation
-  postalCode: string | null; // CEP
-  company: string | null; // Added based on API response
+  city: string | null;
+  cityName: string | null;
+  state: string | null;
+  postalCode: string | null;
 }
 
 const AdminClientsPage: React.FC = () => {
@@ -32,52 +31,51 @@ const AdminClientsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Reading variables using Vite's standard import.meta.env
-  const asaasBaseUrl = import.meta.env.VITE_ASAAS_API_URL;
-  // Add the problematic '$' back to the token from the env var
-  const asaasAccessToken = `$` + import.meta.env.VITE_ASAAS_ACCESS_TOKEN;
+  const webhookUrl = import.meta.env.VITE_WEBHOOK_CLIENTES;
 
   const fetchClients = async () => {
     setLoading(true);
-    console.log('Attempting to fetch clients directly from Asaas API...');
-    console.log('Asaas Base URL:', asaasBaseUrl);
-    console.log('Access Token (first 5 chars):', asaasAccessToken ? asaasAccessToken.substring(0, 5) + '...' : 'Not set');
+    console.log('Attempting to fetch clients from webhook...');
+    console.log('Webhook URL:', webhookUrl);
 
     try {
-      if (!asaasBaseUrl || !import.meta.env.VITE_ASAAS_ACCESS_TOKEN) {
-        const errorMessage = "Variáveis de ambiente VITE_ASAAS_API_URL ou VITE_ASAAS_ACCESS_TOKEN não configuradas.";
+      if (!webhookUrl) {
+        const errorMessage = "Variável de ambiente VITE_WEBHOOK_CLIENTES não configurada.";
         console.error(errorMessage);
         showError(errorMessage);
         setClients([]);
         return;
       }
 
-      const fullUrl = `${asaasBaseUrl}/customers`;
-      console.log('Full API URL for direct fetch:', fullUrl);
-
-      const response = await fetch(fullUrl, {
+      const response = await fetch(webhookUrl, {
         method: 'GET',
         headers: {
           'accept': 'application/json',
-          'access_token': asaasAccessToken,
         },
       });
 
-      console.log('API Response Status:', response.status);
-      console.log('API Response OK:', response.ok);
+      console.log('Webhook Response Status:', response.status);
+      console.log('Webhook Response OK:', response.ok);
 
       if (!response.ok) {
-        const errorData = await response.json();
-        console.error('API Error Data:', errorData);
-        throw new Error(`Erro ao buscar clientes da Asaas: ${errorData.errors?.[0]?.description || response.statusText}`);
+        const errorText = await response.text();
+        console.error('Webhook Error Data:', errorText);
+        throw new Error(`Erro ao buscar clientes do webhook: ${response.statusText}`);
       }
 
-      const data = await response.json();
-      console.log('API Response Data:', data);
-      setClients(data.data || []);
-      console.log('Clients loaded:', data.data ? data.data.length : 0);
+      const responseData = await response.json();
+      console.log('Webhook Response Data:', responseData);
+
+      // The expected response is an array with one object, which contains the actual client list in a 'data' property.
+      if (Array.isArray(responseData) && responseData.length > 0 && responseData[0].data) {
+        setClients(responseData[0].data || []);
+        console.log('Clients loaded:', responseData[0].data ? responseData[0].data.length : 0);
+      } else {
+        console.warn('Webhook response format is not as expected. Setting clients to empty array.');
+        setClients([]);
+      }
     } catch (error: any) {
-      console.error('Error fetching clients from Asaas:', error);
+      console.error('Error fetching clients from webhook:', error);
       showError(`Erro ao carregar clientes: ${error.message || 'Erro desconhecido.'}`);
       setClients([]);
     } finally {
@@ -97,7 +95,7 @@ const AdminClientsPage: React.FC = () => {
 
   return (
     <AdminLayout>
-      <h1 className="text-4xl font-bold mb-8 text-blue-700">Gerenciar Clientes (Asaas)</h1>
+      <h1 className="text-4xl font-bold mb-8 text-blue-700">Gerenciar Clientes</h1>
 
       <div className="flex justify-between items-center mb-6">
         <div className="relative w-full max-w-md">
