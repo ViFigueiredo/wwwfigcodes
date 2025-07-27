@@ -38,9 +38,17 @@ const AdminClientsPage: React.FC = () => {
 
   const fetchClients = async () => {
     setLoading(true);
+    console.log('Fetching clients from Asaas API...');
+    console.log('API URL:', asaasApiUrl);
+    console.log('Access Token (first 5 chars):', asaasAccessToken ? asaasAccessToken.substring(0, 5) + '...' : 'Not set');
+
     try {
       if (!asaasApiUrl || !asaasAccessToken) {
-        throw new Error("Variáveis de ambiente VITE_ASAAS_API_URL ou VITE_ASAAS_ACCESS_TOKEN não configuradas.");
+        const errorMessage = "Variáveis de ambiente VITE_ASAAS_API_URL ou VITE_ASAAS_ACCESS_TOKEN não configuradas.";
+        console.error(errorMessage);
+        showError(errorMessage);
+        setClients([]);
+        return;
       }
 
       const response = await fetch(asaasApiUrl, {
@@ -51,13 +59,19 @@ const AdminClientsPage: React.FC = () => {
         },
       });
 
+      console.log('API Response Status:', response.status);
+      console.log('API Response OK:', response.ok);
+
       if (!response.ok) {
         const errorData = await response.json();
+        console.error('API Error Data:', errorData);
         throw new Error(`Erro ao buscar clientes da Asaas: ${errorData.errors?.[0]?.description || response.statusText}`);
       }
 
       const data = await response.json();
+      console.log('API Response Data:', data); // Log the full response data
       setClients(data.data || []); // Asaas API returns data in a 'data' array
+      console.log('Clients loaded:', data.data ? data.data.length : 0);
     } catch (error: any) {
       console.error('Error fetching clients from Asaas:', error);
       showError(`Erro ao carregar clientes: ${error.message || 'Erro desconhecido'}`);
