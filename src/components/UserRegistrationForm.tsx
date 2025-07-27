@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import *s z from 'zod';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch"; // Import Switch component
+import { Switch } from "@/components/ui/switch";
 import { supabase } from '@/integrations/supabase/client';
 import { showSuccess, showError } from '@/utils/toast';
 
@@ -74,8 +74,6 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
     },
   });
 
-  const selectedRole = form.watch("role");
-
   useEffect(() => {
     const fetchClients = async () => {
       if (!webhookUrl) return;
@@ -115,8 +113,8 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
       if (authError) throw authError;
       if (!authData.user) throw new Error("User not created in Auth.");
 
-      // Determine client_id to send to Supabase: null if "none" or admin role, otherwise the selected ID
-      const clientIdForDb = values.role === 'user' && values.client_id !== "none" ? values.client_id : null;
+      // Determine client_id to send to Supabase: null if "none", otherwise the selected ID
+      const clientIdForDb = values.client_id !== "none" ? values.client_id : null;
 
       // 2. Update the profile created by the trigger with role and client_id
       // The is_active field is handled by the default value in the database for new users
@@ -221,39 +219,38 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
           )}
         />
 
-        {selectedRole === "user" && (
-          <FormField
-            control={form.control}
-            name="client_id"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="text-lg">Associar a Cliente (Opcional)</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione um cliente" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {clients.length === 0 ? (
-                      <SelectItem value="none" disabled>Nenhum cliente disponível</SelectItem>
-                    ) : (
-                      <>
-                        <SelectItem value="none">Nenhum (Usuário sem cliente específico)</SelectItem>
-                        {clients.map((client) => (
-                          <SelectItem key={client.id} value={client.id}>
-                            {client.name}
-                          </SelectItem>
-                        ))}
-                      </>
-                    )}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        )}
+        {/* Client ID field is now always visible */}
+        <FormField
+          control={form.control}
+          name="client_id"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-lg">Associar a Cliente (Opcional)</FormLabel>
+              <Select onValueChange={field.onChange} value={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione um cliente" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {clients.length === 0 ? (
+                    <SelectItem value="none" disabled>Nenhum cliente disponível</SelectItem>
+                  ) : (
+                    <>
+                      <SelectItem value="none">Nenhum (Usuário sem cliente específico)</SelectItem>
+                      {clients.map((client) => (
+                        <SelectItem key={client.id} value={client.id}>
+                          {client.name}
+                        </SelectItem>
+                      ))}
+                    </>
+                  )}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <FormField
           control={form.control}

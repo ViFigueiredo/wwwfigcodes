@@ -1,4 +1,3 @@
-/// <reference lib="deno.ns" />
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
@@ -13,7 +12,7 @@ serve(async (req) => {
   }
 
   try {
-    const { userId, email, password, first_name, last_name, role, client_id, is_active } = await req.json() // Added is_active
+    const { userId, email, password, first_name, last_name, role, client_id, is_active } = await req.json()
 
     if (!userId) {
       return new Response(JSON.stringify({ error: 'User ID is required.' }), {
@@ -40,6 +39,9 @@ serve(async (req) => {
 
     if (authError) throw authError
 
+    // Determine client_id to send to Supabase: null if "none", otherwise the provided ID
+    const clientIdForDb = client_id === "none" ? null : client_id;
+
     // 2. Update the user's profile in the public.profiles table
     const { error: profileError } = await supabaseAdmin
       .from('profiles')
@@ -47,8 +49,8 @@ serve(async (req) => {
         first_name: first_name,
         last_name: last_name,
         role: role,
-        client_id: role === 'user' ? client_id || null : null, // Only set client_id for 'user' role
-        is_active: is_active, // Update is_active
+        client_id: clientIdForDb, // Always set client_id based on the provided value
+        is_active: is_active,
       })
       .eq('id', userId)
 
