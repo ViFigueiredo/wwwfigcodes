@@ -9,7 +9,7 @@ interface Profile {
   last_name: string | null;
   role: 'admin' | 'user';
   client_id: string | null;
-  is_active: boolean; // Added is_active
+  is_active: boolean;
 }
 
 const corsHeaders = {
@@ -36,18 +36,32 @@ serve(async (req) => {
     // Fetch all profiles and type the response
     const { data: profiles, error: profilesError } = await supabaseAdmin
       .from('profiles')
-      .select('id, first_name, last_name, role, client_id, is_active') // Select is_active
-      .returns<Profile[]>() // Explicitly type the response from Supabase
+      .select('id, first_name, last_name, role, client_id, is_active')
+      .returns<Profile[]>()
 
     if (profilesError) throw profilesError
     if (!profiles) throw new Error("Profiles data is null")
+
+    // Fetch all clients from the public.clients table to map client_id to client_name
+    const { data: clientsData, error: clientsError } = await supabaseAdmin
+      .from('clients')
+      .select('id, name');
+
+    if (clientsError) throw clientsError;
+
+    const clientsMap = new Map<string, string>();
+    if (clientsData) {
+      clientsData.forEach(client => {
+        clientsMap.set(client.id, client.name);
+      });
+    }
 
     // Create a map of profiles by user ID for easy lookup, explicitly typing the map
     const profilesMap = new Map<string, Profile>(profiles.map((p: Profile) => [p.id, p]))
 
     // Combine auth user data with profile data
     const combinedUsers = authUsersData.users.map(user => {
-      const profile = profilesMap.get(user.id) // profile is now correctly typed as Profile | undefined
+      const profile = profilesMap.get(user.id)
       return {
         id: user.id,
         email: user.email,
@@ -55,7 +69,8 @@ serve(async (req) => {
         last_name: profile?.last_name || null,
         role: profile?.role || 'user',
         client_id: profile?.client_id || null,
-        is_active: profile?.is_active ?? true, // Default to true if not found
+        client_name: profile?.client_id ? clientsMap.get(profile.client_id) || 'Cliente não encontrado' : 'N/A',
+        is_active: profile?.is_active ?? true,
       }
     })
 
@@ -64,6 +79,7 @@ serve(async (req) => {
       status: 200,
     })
   } catch (error) {
+    console.error("Edge Function 'get-users': Erro geral:", error);
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,

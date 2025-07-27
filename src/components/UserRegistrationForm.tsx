@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod'; // Corrigido de '*s z' para '* as z'
+import * as z from 'zod';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -53,13 +53,12 @@ interface UserRegistrationFormProps {
 }
 
 interface Client {
-  id: string;
+  id: string; // This should be UUID from your Supabase 'clients' table
   name: string;
 }
 
 const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, onCancel }) => {
   const [clients, setClients] = useState<Client[]>([]);
-  const webhookUrl = import.meta.env.VITE_WEBHOOK_CLIENTES;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -76,25 +75,23 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
 
   useEffect(() => {
     const fetchClients = async () => {
-      if (!webhookUrl) return;
       try {
-        const response = await fetch(webhookUrl);
-        if (!response.ok) throw new Error('Failed to fetch clients');
-        const responseData = await response.json();
-        // Safer check to prevent crash
-        if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
-          setClients(responseData[0].data.map((c: any) => ({ id: c.id, name: c.name })));
-        } else {
-          setClients([]);
-        }
-      } catch (error) {
+        // Fetch clients directly from your Supabase 'clients' table
+        const { data, error } = await supabase
+          .from('clients')
+          .select('id, name');
+
+        if (error) throw error;
+        
+        setClients(data || []);
+      } catch (error: any) {
         console.error("Erro ao carregar clientes:", error);
-        showError("Erro ao carregar clientes para associação.");
+        showError(`Erro ao carregar clientes para associação: ${error.message || 'Erro desconhecido'}`);
         setClients([]);
       }
     };
     fetchClients();
-  }, [webhookUrl]);
+  }, []);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
