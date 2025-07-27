@@ -9,11 +9,11 @@ import { Search, Download, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { showError, showSuccess } from '@/utils/toast';
 
-// Interface para clientes vindos do webhook (Asaas)
+// Interface para clientes vindos do webhook (Asaas) - com campos opcionais para segurança
 interface ExternalClient {
   id: string; // asaas_customer_id, ex: "cus_..."
-  name: string;
-  email: string;
+  name: string | null;
+  email: string | null;
   phone: string | null;
   cpfCnpj: string | null;
 }
@@ -80,6 +80,10 @@ const AdminClientsPage: React.FC = () => {
   }, [localClients]);
 
   const handleImportClient = async (client: ExternalClient) => {
+    if (!client.name || !client.email) {
+      showError("Não é possível importar um cliente sem nome ou email.");
+      return;
+    }
     setImportingId(client.id);
     try {
       const { error } = await supabase.from('clients').insert([
@@ -104,7 +108,7 @@ const AdminClientsPage: React.FC = () => {
   };
 
   const filteredClients = externalClients.filter(client =>
-    client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (client.name && client.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (client.email && client.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (client.cpfCnpj && client.cpfCnpj.includes(searchTerm))
   );
@@ -157,7 +161,7 @@ const AdminClientsPage: React.FC = () => {
             ) : (
               filteredClients.map((client) => (
                 <TableRow key={client.id}>
-                  <TableCell className="font-medium">{client.name}</TableCell>
+                  <TableCell className="font-medium">{client.name || 'N/A'}</TableCell>
                   <TableCell>{client.cpfCnpj || 'N/A'}</TableCell>
                   <TableCell>{client.email || 'N/A'}</TableCell>
                   <TableCell>{client.phone || 'N/A'}</TableCell>
