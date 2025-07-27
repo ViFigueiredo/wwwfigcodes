@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch"; // Import Switch component
 import { supabase } from '@/integrations/supabase/client';
 import { showSuccess, showError } from '@/utils/toast';
 
@@ -43,6 +44,7 @@ const formSchema = z.object({
     required_error: "Por favor, selecione um papel para o usuário.",
   }),
   client_id: z.string().optional(), // Optional, as admin users might not have a client_id
+  is_active: z.boolean().default(true), // Added is_active with default true
 });
 
 interface UserRegistrationFormProps {
@@ -68,6 +70,7 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
       last_name: "",
       role: "user", // Default role
       client_id: "none", // Set default to "none" for the Select component
+      is_active: true, // Explicitly set default for form
     },
   });
 
@@ -116,6 +119,7 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
       const clientIdForDb = values.role === 'user' && values.client_id !== "none" ? values.client_id : null;
 
       // 2. Update the profile created by the trigger with role and client_id
+      // The is_active field is handled by the default value in the database for new users
       const { error: profileError } = await supabase
         .from('profiles')
         .update({
@@ -224,7 +228,7 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-lg">Associar a Cliente (Opcional)</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}> {/* Use field.value directly */}
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um cliente" />
@@ -250,6 +254,24 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
             )}
           />
         )}
+
+        <FormField
+          control={form.control}
+          name="is_active"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+              <div className="space-y-0.5">
+                <FormLabel className="text-base">Status do Usuário</FormLabel>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
 
         <div className="flex justify-end space-x-4 mt-8">
           <Button type="button" variant="outline" onClick={onCancel}>

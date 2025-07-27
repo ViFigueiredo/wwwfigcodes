@@ -20,6 +20,7 @@ interface UserProfile {
   role: 'admin' | 'user';
   client_id: string | null;
   client_name?: string;
+  is_active: boolean; // Added is_active
 }
 
 const AdminUsersPage: React.FC = () => {
@@ -42,7 +43,9 @@ const AdminUsersPage: React.FC = () => {
       let clientsMap = new Map<string, string>();
       if (webhookUrl) {
         const response = await fetch(webhookUrl);
-        if (response.ok) {
+        if (!response.ok) {
+          console.warn('Failed to fetch clients from webhook for user mapping.');
+        } else {
           const responseData = await response.json();
           if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
             clientsMap = new Map(responseData[0].data.map((c: any): [string, string] => [c.id, c.name]));
@@ -128,16 +131,17 @@ const AdminUsersPage: React.FC = () => {
               Adicionar Usuário
             </Button>
           </DialogTrigger>
-          {/* DialogContent should always be rendered, its visibility is controlled by Dialog's 'open' prop */}
-          <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-bold text-blue-700">Cadastrar Novo Usuário</DialogTitle>
-            </DialogHeader>
-            <UserRegistrationForm
-              onSuccess={handleAddUserSuccess}
-              onCancel={() => setIsAddModalOpen(false)}
-            />
-          </DialogContent>
+          {isAddModalOpen && (
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-bold text-blue-700">Cadastrar Novo Usuário</DialogTitle>
+              </DialogHeader>
+              <UserRegistrationForm
+                onSuccess={handleAddUserSuccess}
+                onCancel={() => setIsAddModalOpen(false)}
+              />
+            </DialogContent>
+          )}
         </Dialog>
       </div>
 
@@ -149,17 +153,18 @@ const AdminUsersPage: React.FC = () => {
               <TableHead>Nome Completo</TableHead>
               <TableHead>Papel</TableHead>
               <TableHead>Cliente Associado</TableHead>
+              <TableHead>Status</TableHead> {/* New TableHead for Status */}
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-gray-500">Carregando...</TableCell>
+                <TableCell colSpan={6} className="text-center py-8 text-gray-500">Carregando...</TableCell>
               </TableRow>
             ) : filteredUsers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-gray-500">Nenhum usuário encontrado.</TableCell>
+                <TableCell colSpan={6} className="text-center py-8 text-gray-500">Nenhum usuário encontrado.</TableCell>
               </TableRow>
             ) : (
               filteredUsers.map((user) => (
@@ -168,6 +173,13 @@ const AdminUsersPage: React.FC = () => {
                   <TableCell>{user.first_name} {user.last_name}</TableCell>
                   <TableCell>{user.role === 'admin' ? 'Administrador' : 'Usuário Comum'}</TableCell>
                   <TableCell>{user.client_name}</TableCell>
+                  <TableCell>
+                    <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                      user.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                    }`}>
+                      {user.is_active ? 'Ativo' : 'Inativo'}
+                    </span>
+                  </TableCell> {/* Display Status */}
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" onClick={() => handleEditUser(user)} className="mr-2">
                       <Edit className="h-5 w-5 text-blue-500" />

@@ -1,3 +1,4 @@
+/// <reference lib="deno.ns" />
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
@@ -8,6 +9,7 @@ interface Profile {
   last_name: string | null;
   role: 'admin' | 'user';
   client_id: string | null;
+  is_active: boolean; // Added is_active
 }
 
 const corsHeaders = {
@@ -34,7 +36,7 @@ serve(async (req) => {
     // Fetch all profiles and type the response
     const { data: profiles, error: profilesError } = await supabaseAdmin
       .from('profiles')
-      .select('id, first_name, last_name, role, client_id')
+      .select('id, first_name, last_name, role, client_id, is_active') // Select is_active
       .returns<Profile[]>() // Explicitly type the response from Supabase
 
     if (profilesError) throw profilesError
@@ -53,6 +55,7 @@ serve(async (req) => {
         last_name: profile?.last_name || null,
         role: profile?.role || 'user',
         client_id: profile?.client_id || null,
+        is_active: profile?.is_active ?? true, // Default to true if not found
       }
     })
 

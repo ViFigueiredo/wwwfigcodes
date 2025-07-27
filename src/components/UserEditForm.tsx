@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch"; // Import Switch component
 import { supabase } from '@/integrations/supabase/client';
 import { showSuccess, showError } from '@/utils/toast';
 
@@ -43,6 +44,7 @@ const formSchema = z.object({
     required_error: "Por favor, selecione um papel para o usuário.",
   }),
   client_id: z.string().optional(), // Optional, as admin users might not have a client_id
+  is_active: z.boolean(), // Added is_active
 });
 
 interface UserEditFormProps {
@@ -53,6 +55,7 @@ interface UserEditFormProps {
     last_name: string | null;
     role: 'admin' | 'user';
     client_id: string | null;
+    is_active: boolean; // Added is_active to initialData
   };
   onSuccess: () => void;
   onCancel: () => void;
@@ -76,6 +79,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
       last_name: initialData.last_name || "",
       role: initialData.role,
       client_id: initialData.client_id || "none", // Set default to "none" if client_id is null
+      is_active: initialData.is_active, // Set initial value for is_active
     },
   });
 
@@ -115,6 +119,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
         last_name: values.last_name,
         role: values.role,
         client_id: clientIdForDb,
+        is_active: values.is_active, // Pass is_active to the edge function
       };
 
       const { data, error } = await supabase.functions.invoke('update-user', {
@@ -220,7 +225,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-lg">Associar a Cliente (Opcional)</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}> {/* Use field.value directly */}
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um cliente" />
@@ -246,6 +251,24 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
             )}
           />
         )}
+
+        <FormField
+          control={form.control}
+          name="is_active"
+          render={({ field }) => (
+            <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+              <div className="space-y-0.5">
+                <FormLabel className="text-base">Status do Usuário</FormLabel>
+              </div>
+              <FormControl>
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                />
+              </FormControl>
+            </FormItem>
+          )}
+        />
 
         <div className="flex justify-end space-x-4 mt-8">
           <Button type="button" variant="outline" onClick={onCancel}>
