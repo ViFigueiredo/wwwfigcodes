@@ -43,7 +43,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         {/* Logo */}
         <Link to="/" className="flex items-center">
-          <img src="/placeholder-logo.png" alt="Figcodes Logo" className="h-10 mr-3" /> {/* Placeholder for logo */}
+          <img src="/logo.png" alt="Figcodes Logo" className="h-10" />
         </Link>
 
         {/* Desktop Menu */}
