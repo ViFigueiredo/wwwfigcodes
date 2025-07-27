@@ -32,9 +32,9 @@ const AdminClientsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Reading variables from process.env, as defined in the new vite.config.ts
-  const asaasBaseUrl = process.env.VITE_ASAAS_API_URL;
-  const asaasAccessToken = process.env.VITE_ASAAS_ACCESS_TOKEN;
+  // Reading variables using Vite's standard import.meta.env
+  const asaasBaseUrl = import.meta.env.VITE_ASAAS_API_URL;
+  const asaasAccessToken = import.meta.env.VITE_ASAAS_ACCESS_TOKEN;
 
   const fetchClients = async () => {
     setLoading(true);
