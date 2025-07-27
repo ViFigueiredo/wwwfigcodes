@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Search } from 'lucide-react';
 import { showError } from '@/utils/toast';
-// Removed supabase import as it's no longer used for Edge Function invocation here
 
 // Define a interface para o cliente conforme a resposta da API Asaas
 interface AsaasClient {
@@ -26,7 +25,6 @@ interface AsaasClient {
   state: string | null; // This is the state abbreviation
   postalCode: string | null; // CEP
   company: string | null; // Added based on API response
-  // Other fields from Asaas API response can be added if needed for display
 }
 
 const AdminClientsPage: React.FC = () => {
@@ -34,9 +32,9 @@ const AdminClientsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Re-adding environment variables for direct fetch attempt
-  const asaasBaseUrl = import.meta.env.VITE_ASAAS_API_URL;
-  const asaasAccessToken = import.meta.env.VITE_ASAAS_ACCESS_TOKEN;
+  // Reading variables from process.env, as defined in the new vite.config.ts
+  const asaasBaseUrl = process.env.VITE_ASAAS_API_URL;
+  const asaasAccessToken = process.env.VITE_ASAAS_ACCESS_TOKEN;
 
   const fetchClients = async () => {
     setLoading(true);
@@ -78,8 +76,8 @@ const AdminClientsPage: React.FC = () => {
       setClients(data.data || []);
       console.log('Clients loaded:', data.data ? data.data.length : 0);
     } catch (error: any) {
-      console.error('Error fetching clients from Asaas (likely CORS):', error);
-      showError(`Erro ao carregar clientes: ${error.message || 'Erro de CORS. Não é possível buscar diretamente do navegador.'}`);
+      console.error('Error fetching clients from Asaas:', error);
+      showError(`Erro ao carregar clientes: ${error.message || 'Erro desconhecido.'}`);
       setClients([]);
     } finally {
       setLoading(false);
@@ -135,7 +133,7 @@ const AdminClientsPage: React.FC = () => {
             ) : filteredClients.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={6} className="text-center py-8 text-gray-500">
-                  Nenhum cliente encontrado. (Verifique o console para erros de CORS)
+                  Nenhum cliente encontrado.
                 </TableCell>
               </TableRow>
             ) : (
