@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,18 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import UserRegistrationForm from '@/components/UserRegistrationForm';
 import { supabase } from '@/integrations/supabase/client';
 import { showError, showSuccess } from '@/utils/toast';
-import { User } from '@supabase/supabase-js'; // Import User type from Supabase
-
-// Define a interface para o perfil do usuário como retornado pelo Supabase
-interface ProfileFromSupabase {
-  id: string;
-  first_name: string | null;
-  last_name: string | null;
-  role: 'admin' | 'user';
-  client_id: string | null;
-  // Ajustado para ser um array de objetos ou null, conforme o erro de compilação
-  clients: Array<{ name: string }> | null;
-}
+import { User } from '@supabase/supabase-js';
 
 interface UserProfile {
   id: string;
@@ -30,63 +19,65 @@ interface UserProfile {
   last_name: string | null;
   role: 'admin' | 'user';
   client_id: string | null;
-  client_name?: string; // To store the associated client's name
+  client_name?: string;
 }
 
 const AdminUsersPage: React.FC = () => {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const fetchUsers = async () => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select(`
-        id,
-        first_name,
-        last_name,
-        role,
-        client_id,
-        clients ( name )
-      `)
-      .order('first_name', { ascending: true });
+  const fetchUsers = useCallback(async () => {
+    setLoading(true);
+    try {
+      // Fetch all user profiles
+      const { data: profiles, error: profilesError } = await supabase
+        .from('profiles')
+        .select('id, first_name, last_name, role, client_id')
+        .order('first_name', { ascending: true });
 
-    if (error) {
-      console.error('Error fetching users:', error);
-      showError('Erro ao carregar usuários.');
-    } else {
-      const profilesData = data as ProfileFromSupabase[]; // Cast to the defined interface
-      const usersWithClientNames: UserProfile[] = profilesData.map(profile => ({
-        id: profile.id,
-        email: profile.id, // Temporary placeholder for email
-        first_name: profile.first_name,
-        last_name: profile.last_name,
-        role: profile.role,
-        client_id: profile.client_id,
-        // Acessa o nome do cliente do primeiro elemento do array, se existir
-        client_name: profile.clients?.[0]?.name || 'N/A',
+      if (profilesError) throw profilesError;
+
+      // Fetch all auth users to get their emails
+      const { data: authUsersData, error: authUsersError } = await supabase.auth.admin.listUsers();
+      if (authUsersError) throw authUsersError;
+      const authUsersMap = new Map<string, string>(
+        authUsersData.users.map((u: User): [string, string] => [u.id, u.email || ''])
+      );
+
+      // Fetch all clients to map client_id to client_name
+      const webhookUrl = import.meta.env.VITE_WEBHOOK_CLIENTES;
+      let clientsMap = new Map<string, string>();
+      if (webhookUrl) {
+        const response = await fetch(webhookUrl);
+        if (response.ok) {
+          const responseData = await response.json();
+          if (Array.isArray(responseData) && responseData.length > 0 && responseData[0].data) {
+            clientsMap = new Map(responseData[0].data.map((c: any): [string, string] => [c.id, c.name]));
+          }
+        }
+      }
+
+      // Combine all data
+      const combinedUsers: UserProfile[] = profiles.map(profile => ({
+        ...profile,
+        email: authUsersMap.get(profile.id) || 'Email não disponível',
+        client_name: profile.client_id ? clientsMap.get(profile.client_id) || 'Cliente não encontrado' : 'N/A',
       }));
 
-      // Fetch actual emails from auth.users for display
-      const { data: authUsersData, error: authUsersError } = await supabase.auth.admin.listUsers();
-      if (authUsersError) {
-        console.error('Error fetching auth users:', authUsersError);
-        // Proceed without emails if there's an error
-      } else {
-        // Garante que o map retorne tuplas [string, string] para o construtor do Map
-        const authUsersMap = new Map(authUsersData.users.map((u: User) => [u.id, u.email || ''] as [string, string]));
-        usersWithClientNames.forEach(user => {
-          // Isso agora está correto, pois authUsersMap é tipado como Map<string, string>
-          user.email = authUsersMap.get(user.id) || 'Email não disponível';
-        });
-      }
-      setUsers(usersWithClientNames);
+      setUsers(combinedUsers);
+    } catch (error: any) {
+      console.error('Error fetching users:', error);
+      showError(`Erro ao carregar usuários: ${error.message}`);
+    } finally {
+      setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   const handleAddUserSuccess = () => {
     setIsModalOpen(false);
@@ -101,15 +92,10 @@ const AdminUsersPage: React.FC = () => {
   const handleDeleteUser = async (userId: string) => {
     if (window.confirm('Tem certeza que deseja deletar este usuário? Esta ação é irreversível.')) {
       try {
-        // Delete user from auth.users, which should cascade to profiles table
         const { error } = await supabase.auth.admin.deleteUser(userId);
-
-        if (error) {
-          throw error;
-        }
-
+        if (error) throw error;
         showSuccess('Usuário deletado com sucesso!');
-        fetchUsers(); // Refresh the list
+        fetchUsers();
       } catch (error: any) {
         console.error('Error deleting user:', error);
         showError(`Erro ao deletar usuário: ${error.message || 'Erro desconhecido'}`);
@@ -170,11 +156,13 @@ const AdminUsersPage: React.FC = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredUsers.length === 0 ? (
+            {loading ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
-                  Nenhum usuário encontrado.
-                </TableCell>
+                <TableCell colSpan={5} className="text-center py-8 text-gray-500">Carregando...</TableCell>
+              </TableRow>
+            ) : filteredUsers.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-8 text-gray-500">Nenhum usuário encontrado.</TableCell>
               </TableRow>
             ) : (
               filteredUsers.map((user) => (

@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, Users, DollarSign, LogOut, User } from 'lucide-react'; // Import User icon
+import { Home, Users, DollarSign, LogOut, User as UserIcon } from 'lucide-react'; // Renamed User to UserIcon
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/components/SessionContextProvider';
 import { cn } from '@/lib/utils';
@@ -23,7 +23,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   useEffect(() => {
     const checkAdminRole = async () => {
       if (!session) {
-        navigate('/login/admin'); // Redirect to admin login if not authenticated
+        navigate('/login/admin');
         return;
       }
 
@@ -35,8 +35,8 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
       if (error || profile?.role !== 'admin') {
         console.error('Access Denied: User is not an admin or profile not found.', error);
-        await supabase.auth.signOut(); // Log out non-admin trying to access admin routes
-        navigate('/'); // Redirect to home or a forbidden page
+        await supabase.auth.signOut();
+        navigate('/');
       }
     };
 
@@ -45,13 +45,13 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate('/login/admin'); // Changed this line to redirect to admin login
+    navigate('/login/admin');
   };
 
   const navItems = [
     { name: 'Dashboard', icon: Home, path: '/admin/dashboard' },
     { name: 'Clientes', icon: Users, path: '/admin/clients' },
-    { name: 'Usuários', icon: User, path: '/admin/users' }, // New navigation item
+    { name: 'Usuários', icon: UserIcon, path: '/admin/users' }, // New navigation item
     { name: 'Cobranças', icon: DollarSign, path: '/admin/billing' },
   ];
 
@@ -90,7 +90,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   );
 
   if (!session) {
-    return null; // Or a loading spinner, as SessionContextProvider already handles loading state
+    return null;
   }
 
   return (

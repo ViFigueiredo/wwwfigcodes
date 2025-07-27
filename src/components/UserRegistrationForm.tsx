@@ -57,6 +57,8 @@ interface Client {
 
 const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, onCancel }) => {
   const [clients, setClients] = useState<Client[]>([]);
+  const webhookUrl = import.meta.env.VITE_WEBHOOK_CLIENTES;
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -73,20 +75,21 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
 
   useEffect(() => {
     const fetchClients = async () => {
-      const { data, error } = await supabase
-        .from('clients')
-        .select('id, name')
-        .order('name', { ascending: true });
-
-      if (error) {
+      if (!webhookUrl) return;
+      try {
+        const response = await fetch(webhookUrl);
+        if (!response.ok) throw new Error('Failed to fetch clients');
+        const responseData = await response.json();
+        if (Array.isArray(responseData) && responseData.length > 0 && responseData[0].data) {
+          setClients(responseData[0].data.map((c: any) => ({ id: c.id, name: c.name })));
+        }
+      } catch (error) {
         console.error("Erro ao carregar clientes:", error);
         showError("Erro ao carregar clientes para associação.");
-      } else {
-        setClients(data || []);
       }
     };
     fetchClients();
-  }, []);
+  }, [webhookUrl]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
@@ -98,24 +101,27 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
           data: {
             first_name: values.first_name,
             last_name: values.last_name,
-            role: values.role,
-            client_id: values.client_id || null, // Pass client_id to user metadata
           },
         },
       });
 
-      if (authError) {
-        throw authError;
-      }
+      if (authError) throw authError;
+      if (!authData.user) throw new Error("User not created in Auth.");
 
-      // The handle_new_user trigger should automatically create the profile.
-      // We just need to ensure the client_id is passed correctly in metadata.
-      // If the trigger doesn't handle client_id, we'd need a separate insert here.
-      // For now, assuming the trigger handles it via raw_user_meta_data.
+      // 2. Update the profile created by the trigger with role and client_id
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .update({
+          role: values.role,
+          client_id: values.role === 'user' ? values.client_id || null : null,
+        })
+        .eq('id', authData.user.id);
+
+      if (profileError) throw profileError;
 
       showSuccess("Usuário cadastrado com sucesso!");
       form.reset();
-      onSuccess(); // Call onSuccess to close modal and refresh list
+      onSuccess();
     } catch (error: any) {
       console.error("Erro ao cadastrar usuário:", error);
       showError(`Erro ao cadastrar usuário: ${error.message || 'Erro desconhecido'}`);
