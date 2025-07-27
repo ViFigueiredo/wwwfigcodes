@@ -34,7 +34,8 @@ const AdminClientsPage: React.FC = () => {
 
   // Reading variables using Vite's standard import.meta.env
   const asaasBaseUrl = import.meta.env.VITE_ASAAS_API_URL;
-  const asaasAccessToken = import.meta.env.VITE_ASAAS_ACCESS_TOKEN;
+  // Add the problematic '$' back to the token from the env var
+  const asaasAccessToken = `$` + import.meta.env.VITE_ASAAS_ACCESS_TOKEN;
 
   const fetchClients = async () => {
     setLoading(true);
@@ -43,7 +44,7 @@ const AdminClientsPage: React.FC = () => {
     console.log('Access Token (first 5 chars):', asaasAccessToken ? asaasAccessToken.substring(0, 5) + '...' : 'Not set');
 
     try {
-      if (!asaasBaseUrl || !asaasAccessToken) {
+      if (!asaasBaseUrl || !import.meta.env.VITE_ASAAS_ACCESS_TOKEN) {
         const errorMessage = "Variáveis de ambiente VITE_ASAAS_API_URL ou VITE_ASAAS_ACCESS_TOKEN não configuradas.";
         console.error(errorMessage);
         showError(errorMessage);
