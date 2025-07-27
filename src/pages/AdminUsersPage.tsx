@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PlusCircle, Search, Edit, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import UserRegistrationForm from '@/components/UserRegistrationForm';
+import UserEditForm from '@/components/UserEditForm'; // New import
 import { supabase } from '@/integrations/supabase/client';
 import { showError, showSuccess } from '@/utils/toast';
 
@@ -23,7 +24,9 @@ interface UserProfile {
 
 const AdminUsersPage: React.FC = () => {
   const [users, setUsers] = useState<UserProfile[]>([]);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false); // New state for edit modal
+  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null); // New state for selected user
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -67,13 +70,19 @@ const AdminUsersPage: React.FC = () => {
   }, [fetchUsers]);
 
   const handleAddUserSuccess = () => {
-    setIsModalOpen(false);
+    setIsAddModalOpen(false);
     fetchUsers(); // Refresh the list
   };
 
-  const handleEditUser = (userId: string) => {
-    console.log(`Editar usuário com ID: ${userId}`);
-    showError('Funcionalidade de edição de usuário ainda não implementada.');
+  const handleEditUser = (user: UserProfile) => {
+    setSelectedUser(user);
+    setIsEditModalOpen(true);
+  };
+
+  const handleEditUserSuccess = () => {
+    setIsEditModalOpen(false);
+    setSelectedUser(null);
+    fetchUsers(); // Refresh the list
   };
 
   const handleDeleteUser = async (userId: string) => {
@@ -112,7 +121,7 @@ const AdminUsersPage: React.FC = () => {
           />
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
         </div>
-        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
           <DialogTrigger asChild>
             <Button className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2">
               <PlusCircle className="h-5 w-5" />
@@ -125,7 +134,7 @@ const AdminUsersPage: React.FC = () => {
             </DialogHeader>
             <UserRegistrationForm
               onSuccess={handleAddUserSuccess}
-              onCancel={() => setIsModalOpen(false)}
+              onCancel={() => setIsAddModalOpen(false)}
             />
           </DialogContent>
         </Dialog>
@@ -159,7 +168,7 @@ const AdminUsersPage: React.FC = () => {
                   <TableCell>{user.role === 'admin' ? 'Administrador' : 'Usuário Comum'}</TableCell>
                   <TableCell>{user.client_name}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => handleEditUser(user.id)} className="mr-2">
+                    <Button variant="ghost" size="icon" onClick={() => handleEditUser(user)} className="mr-2">
                       <Edit className="h-5 w-5 text-blue-500" />
                     </Button>
                     <Button variant="ghost" size="icon" onClick={() => handleDeleteUser(user.id)}>
@@ -172,6 +181,23 @@ const AdminUsersPage: React.FC = () => {
           </TableBody>
         </Table>
       </div>
+
+      {/* Edit User Dialog */}
+      {selectedUser && (
+        <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+          <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-blue-700">Editar Usuário</DialogTitle>
+            </DialogHeader>
+            <UserEditForm
+              userId={selectedUser.id}
+              initialData={selectedUser}
+              onSuccess={handleEditUserSuccess}
+              onCancel={() => setIsEditModalOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </AdminLayout>
   );
 };
