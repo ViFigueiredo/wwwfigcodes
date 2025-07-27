@@ -42,9 +42,7 @@ const AdminUsersPage: React.FC = () => {
       let clientsMap = new Map<string, string>();
       if (webhookUrl) {
         const response = await fetch(webhookUrl);
-        if (!response.ok) {
-          console.warn('Failed to fetch clients from webhook for user mapping.');
-        } else {
+        if (response.ok) {
           const responseData = await response.json();
           if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
             clientsMap = new Map(responseData[0].data.map((c: any): [string, string] => [c.id, c.name]));
@@ -130,17 +128,16 @@ const AdminUsersPage: React.FC = () => {
               Adicionar Usuário
             </Button>
           </DialogTrigger>
-          {isAddModalOpen && ( {/* Conditionally render DialogContent */}
-            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
-              <DialogHeader>
-                <DialogTitle className="text-2xl font-bold text-blue-700">Cadastrar Novo Usuário</DialogTitle>
-              </DialogHeader>
-              <UserRegistrationForm
-                onSuccess={handleAddUserSuccess}
-                onCancel={() => setIsAddModalOpen(false)}
-              />
-            </DialogContent>
-          )}
+          {/* DialogContent should always be rendered, its visibility is controlled by Dialog's 'open' prop */}
+          <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
+            <DialogHeader>
+              <DialogTitle className="text-2xl font-bold text-blue-700">Cadastrar Novo Usuário</DialogTitle>
+            </DialogHeader>
+            <UserRegistrationForm
+              onSuccess={handleAddUserSuccess}
+              onCancel={() => setIsAddModalOpen(false)}
+            />
+          </DialogContent>
         </Dialog>
       </div>
 
