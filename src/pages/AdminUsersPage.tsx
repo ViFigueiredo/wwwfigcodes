@@ -21,6 +21,7 @@ interface UserProfile {
   client_id: string | null;
   client_name?: string;
   is_active: boolean;
+  asaas_customer_id: string | null;
 }
 
 const AdminUsersPage: React.FC = () => {

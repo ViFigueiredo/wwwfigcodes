@@ -1,14 +1,13 @@
-/// <reference lib="deno.ns" />
+// @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
-// Define an interface for the profile data for type safety
 interface Profile {
   id: string;
   first_name: string | null;
   last_name: string | null;
   role: 'admin' | 'user';
-  client_id: string | null;
+  client_id: string | null; // This is the local client UUID
   is_active: boolean;
 }
 
@@ -23,17 +22,14 @@ serve(async (req) => {
   }
 
   try {
-    // Create a Supabase client with the service role key to perform admin actions
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     )
 
-    // Fetch all auth users
     const { data: authUsersData, error: authError } = await supabaseAdmin.auth.admin.listUsers()
     if (authError) throw authError
 
-    // Fetch all profiles and type the response
     const { data: profiles, error: profilesError } = await supabaseAdmin
       .from('profiles')
       .select('id, first_name, last_name, role, client_id, is_active')
@@ -42,34 +38,34 @@ serve(async (req) => {
     if (profilesError) throw profilesError
     if (!profiles) throw new Error("Profiles data is null")
 
-    // Fetch all clients from the public.clients table to map client_id to client_name
     const { data: clientsData, error: clientsError } = await supabaseAdmin
       .from('clients')
-      .select('id, name');
+      .select('id, name, asaas_customer_id');
 
     if (clientsError) throw clientsError;
 
-    const clientsMap = new Map<string, string>();
+    const clientsMap = new Map<string, { name: string, asaas_customer_id: string }>();
     if (clientsData) {
       clientsData.forEach(client => {
-        clientsMap.set(client.id, client.name);
+        clientsMap.set(client.id, { name: client.name, asaas_customer_id: client.asaas_customer_id });
       });
     }
 
-    // Create a map of profiles by user ID for easy lookup, explicitly typing the map
     const profilesMap = new Map<string, Profile>(profiles.map((p: Profile) => [p.id, p]))
 
-    // Combine auth user data with profile data
     const combinedUsers = authUsersData.users.map(user => {
       const profile = profilesMap.get(user.id)
+      const clientInfo = profile?.client_id ? clientsMap.get(profile.client_id) : null;
+
       return {
         id: user.id,
         email: user.email,
-        first_name: profile?.first_name || null,
-        last_name: profile?.last_name || null,
+        first_name: profile?.first_name || user.user_metadata?.first_name || null,
+        last_name: profile?.last_name || user.user_metadata?.last_name || null,
         role: profile?.role || 'user',
-        client_id: profile?.client_id || null,
-        client_name: profile?.client_id ? clientsMap.get(profile.client_id) || 'Cliente não encontrado' : 'N/A',
+        client_id: profile?.client_id || null, // local client UUID
+        asaas_customer_id: clientInfo?.asaas_customer_id || null, // asaas client ID
+        client_name: clientInfo?.name || 'N/A',
         is_active: profile?.is_active ?? true,
       }
     })
