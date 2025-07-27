@@ -1,49 +1,70 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Search } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import ClientRegistrationForm from '@/components/ClientRegistrationForm';
+import { Search, Download, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { showError } from '@/utils/toast';
+import { showError, showSuccess } from '@/utils/toast';
 
-// Interface para o cliente da tabela 'clients' do Supabase
-interface Client {
-  id: string;
+// Interface para clientes vindos do webhook (Asaas)
+interface ExternalClient {
+  id: string; // asaas_customer_id, ex: "cus_..."
   name: string;
   email: string;
   phone: string | null;
-  document: string | null;
-  type: 'pf' | 'pj';
-  address_street: string | null;
-  address_number: string | null;
-  address_neighborhood: string | null;
-  address_city: string | null;
+  cpfCnpj: string | null;
+}
+
+// Interface para clientes no banco de dados local
+interface LocalClient {
+  id: string; // uuid
+  asaas_customer_id: string | null;
 }
 
 const AdminClientsPage: React.FC = () => {
-  const [clients, setClients] = useState<Client[]>([]);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [externalClients, setExternalClients] = useState<ExternalClient[]>([]);
+  const [localClients, setLocalClients] = useState<LocalClient[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
+  const [importingId, setImportingId] = useState<string | null>(null);
 
-  const fetchClients = useCallback(async () => {
+  const fetchAllClients = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      // 1. Fetch from local DB to know who is already imported
+      const { data: localData, error: localError } = await supabase
         .from('clients')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('id, asaas_customer_id');
+      if (localError) throw localError;
+      setLocalClients(localData || []);
 
-      if (error) throw error;
-
-      setClients(data || []);
+      // 2. Fetch from external webhook
+      const webhookUrl = import.meta.env.VITE_WEBHOOK_CLIENTES;
+      if (webhookUrl) {
+        const response = await fetch(webhookUrl);
+        if (!response.ok) {
+          throw new Error(`Falha ao buscar clientes do webhook (status: ${response.status})`);
+        }
+        const responseData = await response.json();
+        
+        // Handle different possible API response structures
+        let clientsFromWebhook: ExternalClient[] = [];
+        if (Array.isArray(responseData)) {
+          clientsFromWebhook = responseData;
+        } else if (responseData && Array.isArray(responseData.data)) {
+          clientsFromWebhook = responseData.data;
+        } else if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
+          clientsFromWebhook = responseData[0].data;
+        }
+        setExternalClients(clientsFromWebhook);
+      } else {
+        showError("A URL do webhook de clientes não está configurada.");
+      }
     } catch (error: any) {
-      console.error('Error fetching clients from Supabase:', error);
+      console.error('Error fetching clients:', error);
       showError(`Erro ao carregar clientes: ${error.message}`);
     } finally {
       setLoading(false);
@@ -51,23 +72,46 @@ const AdminClientsPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchClients();
-  }, [fetchClients]);
+    fetchAllClients();
+  }, [fetchAllClients]);
 
-  const handleAddClientSuccess = () => {
-    setIsAddModalOpen(false);
-    fetchClients(); // Atualiza a lista após o sucesso
+  const importedAsaasIds = useMemo(() => {
+    return new Set(localClients.map(c => c.asaas_customer_id).filter(Boolean));
+  }, [localClients]);
+
+  const handleImportClient = async (client: ExternalClient) => {
+    setImportingId(client.id);
+    try {
+      const { error } = await supabase.from('clients').insert([
+        {
+          name: client.name,
+          email: client.email,
+          document: client.cpfCnpj,
+          phone: client.phone,
+          asaas_customer_id: client.id,
+          type: client.cpfCnpj && client.cpfCnpj.length > 14 ? 'pj' : 'pf', // CNPJ has 14 digits + punctuation
+        }
+      ]);
+      if (error) throw error;
+      showSuccess(`Cliente "${client.name}" importado com sucesso!`);
+      fetchAllClients(); // Refresh the entire list
+    } catch (error: any) {
+      console.error('Error importing client:', error);
+      showError(`Erro ao importar cliente: ${error.message}`);
+    } finally {
+      setImportingId(null);
+    }
   };
 
-  const filteredClients = clients.filter(client =>
+  const filteredClients = externalClients.filter(client =>
     client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     (client.email && client.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (client.document && client.document.toLowerCase().includes(searchTerm.toLowerCase()))
+    (client.cpfCnpj && client.cpfCnpj.includes(searchTerm))
   );
 
   return (
     <AdminLayout>
-      <h1 className="text-4xl font-bold mb-8 text-blue-700">Gerenciar Clientes</h1>
+      <h1 className="text-4xl font-bold mb-8 text-blue-700">Gerenciar Clientes (Asaas)</h1>
 
       <div className="flex justify-between items-center mb-6">
         <div className="relative w-full max-w-md">
@@ -80,64 +124,57 @@ const AdminClientsPage: React.FC = () => {
           />
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
         </div>
-        <Dialog open={isAddModalOpen} onOpenChange={setIsAddModalOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2">
-              <PlusCircle className="h-5 w-5" />
-              Adicionar Cliente
-            </Button>
-          </DialogTrigger>
-          {isAddModalOpen && (
-            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
-              <DialogHeader>
-                <DialogTitle className="text-2xl font-bold text-blue-700">Cadastrar Novo Cliente</DialogTitle>
-              </DialogHeader>
-              <ClientRegistrationForm
-                onSuccess={handleAddClientSuccess}
-                onCancel={() => setIsAddModalOpen(false)}
-              />
-            </DialogContent>
-          )}
-        </Dialog>
+        <Button onClick={fetchAllClients} variant="outline" className="flex items-center gap-2">
+          <RefreshCw className={`h-5 w-5 ${loading ? 'animate-spin' : ''}`} />
+          Atualizar Lista
+        </Button>
       </div>
 
       <div className="bg-white rounded-lg shadow-md overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Tipo</TableHead>
               <TableHead>Nome/Razão Social</TableHead>
               <TableHead>Documento</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Telefone</TableHead>
-              <TableHead>Endereço</TableHead>
+              <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-gray-500">
-                  Carregando clientes...
+                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                  Carregando clientes do webhook...
                 </TableCell>
               </TableRow>
             ) : filteredClients.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-8 text-gray-500">
-                  Nenhum cliente cadastrado. Clique em "Adicionar Cliente" para começar.
+                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                  Nenhum cliente encontrado no webhook.
                 </TableCell>
               </TableRow>
             ) : (
               filteredClients.map((client) => (
                 <TableRow key={client.id}>
-                  <TableCell>{client.type.toUpperCase()}</TableCell>
                   <TableCell className="font-medium">{client.name}</TableCell>
-                  <TableCell>{client.document || 'N/A'}</TableCell>
+                  <TableCell>{client.cpfCnpj || 'N/A'}</TableCell>
                   <TableCell>{client.email || 'N/A'}</TableCell>
                   <TableCell>{client.phone || 'N/A'}</TableCell>
-                  <TableCell>
-                    {client.address_street ? (
-                      `${client.address_street}, ${client.address_number || ''} - ${client.address_neighborhood || ''}, ${client.address_city || ''}`
-                    ) : 'N/A'}
+                  <TableCell className="text-right">
+                    {importedAsaasIds.has(client.id) ? (
+                      <Button variant="ghost" disabled>Importado</Button>
+                    ) : (
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => handleImportClient(client)}
+                        disabled={importingId === client.id}
+                        className="bg-blue-600 hover:bg-blue-700 text-white"
+                      >
+                        {importingId === client.id ? 'Importando...' : <><Download className="h-4 w-4 mr-2" /> Importar</>}
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))
