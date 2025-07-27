@@ -6,26 +6,21 @@ import { Menu, X } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useSession } from '@/components/SessionContextProvider'; // Import useSession
+import { useSession } from '@/components/SessionContextProvider';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isMobile = useIsMobile();
   const location = useLocation();
   const navigate = useNavigate();
-  const { session } = useSession(); // Get session from context
+  const { session } = useSession();
 
   const handleNavLinkClick = (path: string, sectionId?: string) => {
-    setIsMenuOpen(false); // Close menu on click for mobile
-
+    setIsMenuOpen(false);
     if (sectionId && location.pathname === path) {
-      // If on the same page and sectionId exists, scroll to it
       const element = document.getElementById(sectionId);
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
+      if (element) element.scrollIntoView({ behavior: 'smooth' });
     } else {
-      // If navigating to a different page or no specific section, just navigate
       navigate(sectionId ? `${path}#${sectionId}` : path);
     }
   };
@@ -40,35 +35,39 @@ const Navbar = () => {
 
   return (
     <nav className="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
-      <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        {/* Logo */}
-        <Link to="/" className="flex items-center">
-          <img src="/logo.png" alt="Figcodes Logo" className="h-10" />
+      <div className="container mx-auto px-4 py-3 flex justify-between items-center">
+        {/* Logo - Ajustado tamanho e espaçamento */}
+        <Link to="/" className="flex items-center h-12">
+          <img 
+            src="/logo.png" 
+            alt="Figcodes Logo" 
+            className="h-full w-auto object-contain" 
+          />
         </Link>
 
         {/* Desktop Menu */}
         {!isMobile && (
-          <div className="flex items-center space-x-6">
+          <div className="flex items-center space-x-6 h-full">
             {navLinks.map((link) => (
               <button
                 key={link.name}
                 onClick={() => handleNavLinkClick(link.path, link.sectionId)}
-                className="text-gray-700 hover:text-blue-600 font-medium transition-colors duration-300"
+                className="text-gray-700 hover:text-blue-600 font-medium transition-colors duration-300 h-full flex items-center"
               >
                 {link.name}
               </button>
             ))}
             {session ? (
               <Button
-                onClick={() => navigate("/admin/dashboard")} // Navigate to admin dashboard if logged in
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+                onClick={() => navigate("/admin/dashboard")}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300 h-10"
               >
                 Painel Admin
               </Button>
             ) : (
               <Button
-                onClick={() => navigate("/login")} // Navigate to the login page
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300"
+                onClick={() => navigate("/login")}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md transition-colors duration-300 h-10"
               >
                 Área do Cliente
               </Button>
@@ -78,7 +77,7 @@ const Navbar = () => {
 
         {/* Mobile Menu Button */}
         {isMobile && (
-          <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+          <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(!isMenuOpen)} className="h-10 w-10">
             {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </Button>
         )}
@@ -86,12 +85,10 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       {isMobile && (
-        <div
-          className={cn(
-            "overflow-hidden transition-all duration-300 ease-in-out",
-            isMenuOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
-          )}
-        >
+        <div className={cn(
+          "overflow-hidden transition-all duration-300 ease-in-out",
+          isMenuOpen ? "max-h-screen opacity-100" : "max-h-0 opacity-0"
+        )}>
           <div className="flex flex-col items-center py-4 space-y-4 bg-gray-50 border-t border-gray-200">
             {navLinks.map((link) => (
               <button
