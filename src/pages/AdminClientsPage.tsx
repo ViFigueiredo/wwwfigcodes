@@ -33,17 +33,17 @@ const AdminClientsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
 
-  const asaasApiUrl = import.meta.env.VITE_ASAAS_API_URL;
+  const asaasBaseUrl = import.meta.env.VITE_ASAAS_API_URL;
   const asaasAccessToken = import.meta.env.VITE_ASAAS_ACCESS_TOKEN;
 
   const fetchClients = async () => {
     setLoading(true);
     console.log('Fetching clients from Asaas API...');
-    console.log('API URL:', asaasApiUrl);
+    console.log('Asaas Base URL:', asaasBaseUrl);
     console.log('Access Token (first 5 chars):', asaasAccessToken ? asaasAccessToken.substring(0, 5) + '...' : 'Not set');
 
     try {
-      if (!asaasApiUrl || !asaasAccessToken) {
+      if (!asaasBaseUrl || !asaasAccessToken) {
         const errorMessage = "Variáveis de ambiente VITE_ASAAS_API_URL ou VITE_ASAAS_ACCESS_TOKEN não configuradas.";
         console.error(errorMessage);
         showError(errorMessage);
@@ -51,7 +51,11 @@ const AdminClientsPage: React.FC = () => {
         return;
       }
 
-      const response = await fetch(asaasApiUrl, {
+      // Construct the full URL by appending the endpoint
+      const fullUrl = `${asaasBaseUrl}/customers`;
+      console.log('Full API URL:', fullUrl);
+
+      const response = await fetch(fullUrl, {
         method: 'GET',
         headers: {
           'accept': 'application/json',
