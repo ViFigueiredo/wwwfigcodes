@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Search } from 'lucide-react';
 import { showError } from '@/utils/toast';
+import { supabase } from '@/integrations/supabase/client'; // Import supabase client
 
 // Define a interface para o cliente conforme a resposta da API Asaas
 interface AsaasClient {
@@ -33,51 +34,30 @@ const AdminClientsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
 
-  const asaasBaseUrl = import.meta.env.VITE_ASAAS_API_URL;
-  const asaasAccessToken = import.meta.env.VITE_ASAAS_ACCESS_TOKEN;
+  // The Asaas API URL and Access Token are now handled by the Edge Function
+  // const asaasApiUrl = import.meta.env.VITE_ASAAS_API_URL;
+  // const asaasAccessToken = import.meta.env.VITE_ASAAS_ACCESS_TOKEN;
 
   const fetchClients = async () => {
     setLoading(true);
-    console.log('Fetching clients from Asaas API...');
-    console.log('Asaas Base URL:', asaasBaseUrl);
-    console.log('Access Token (first 5 chars):', asaasAccessToken ? asaasAccessToken.substring(0, 5) + '...' : 'Not set');
+    console.log('Fetching clients via Supabase Edge Function...');
 
     try {
-      if (!asaasBaseUrl || !asaasAccessToken) {
-        const errorMessage = "Variáveis de ambiente VITE_ASAAS_API_URL ou VITE_ASAAS_ACCESS_TOKEN não configuradas.";
-        console.error(errorMessage);
-        showError(errorMessage);
-        setClients([]);
-        return;
-      }
-
-      // Construct the full URL by appending the endpoint
-      const fullUrl = `${asaasBaseUrl}/customers`;
-      console.log('Full API URL:', fullUrl);
-
-      const response = await fetch(fullUrl, {
+      // Invoke the Supabase Edge Function
+      const { data, error } = await supabase.functions.invoke('asaas-proxy', {
         method: 'GET',
-        headers: {
-          'accept': 'application/json',
-          'access_token': asaasAccessToken,
-        },
       });
 
-      console.log('API Response Status:', response.status);
-      console.log('API Response OK:', response.ok);
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('API Error Data:', errorData);
-        throw new Error(`Erro ao buscar clientes da Asaas: ${errorData.errors?.[0]?.description || response.statusText}`);
+      if (error) {
+        throw new Error(`Erro ao invocar Edge Function: ${error.message}`);
       }
 
-      const data = await response.json();
-      console.log('API Response Data:', data); // Log the full response data
+      // The 'data' from the Edge Function is the JSON response from Asaas
+      console.log('Edge Function Response Data:', data); 
       setClients(data.data || []); // Asaas API returns data in a 'data' array
       console.log('Clients loaded:', data.data ? data.data.length : 0);
     } catch (error: any) {
-      console.error('Error fetching clients from Asaas:', error);
+      console.error('Error fetching clients:', error);
       showError(`Erro ao carregar clientes: ${error.message || 'Erro desconhecido'}`);
       setClients([]); // Clear clients on error
     } finally {
