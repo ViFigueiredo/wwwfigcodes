@@ -11,19 +11,21 @@ import { showError } from '@/utils/toast';
 interface AsaasClient {
   id: string; // Asaas customer ID
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   mobilePhone: string | null;
-  document: string | null; // CPF or CNPJ
+  cpfCnpj: string | null; // Changed from 'document' to 'cpfCnpj'
   personType: 'FISICA' | 'JURIDICA'; // 'FISICA' for PF, 'JURIDICA' for PJ
   address: string | null;
   addressNumber: string | null;
   complement: string | null;
   province: string | null; // Bairro
-  city: string | null;
-  state: string | null;
+  city: string | null; // This might be city ID
+  cityName: string | null; // This is the city name
+  state: string | null; // This is the state abbreviation
   postalCode: string | null; // CEP
-  // Add other fields from Asaas API response if needed for display
+  company: string | null; // Added based on API response
+  // Other fields from Asaas API response can be added if needed for display
 }
 
 const AdminClientsPage: React.FC = () => {
@@ -71,8 +73,8 @@ const AdminClientsPage: React.FC = () => {
 
   const filteredClients = clients.filter(client =>
     client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    client.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (client.document && client.document.toLowerCase().includes(searchTerm.toLowerCase()))
+    (client.email && client.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
+    (client.cpfCnpj && client.cpfCnpj.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (
@@ -124,12 +126,12 @@ const AdminClientsPage: React.FC = () => {
                 <TableRow key={client.id}>
                   <TableCell>{client.personType === 'FISICA' ? 'PF' : 'PJ'}</TableCell>
                   <TableCell className="font-medium">{client.name}</TableCell>
-                  <TableCell>{client.document || 'N/A'}</TableCell>
-                  <TableCell>{client.email}</TableCell>
+                  <TableCell>{client.cpfCnpj || 'N/A'}</TableCell>
+                  <TableCell>{client.email || 'N/A'}</TableCell>
                   <TableCell>{client.mobilePhone || client.phone || 'N/A'}</TableCell>
                   <TableCell>
                     {client.address ? (
-                      `${client.address}, ${client.addressNumber}${client.complement ? ` - ${client.complement}` : ''}, ${client.province}, ${client.city} - ${client.state}, ${client.postalCode}`
+                      `${client.address}, ${client.addressNumber}${client.complement ? ` - ${client.complement}` : ''}, ${client.province}, ${client.cityName || client.city} - ${client.state}, ${client.postalCode}`
                     ) : 'N/A'}
                   </TableCell>
                 </TableRow>
