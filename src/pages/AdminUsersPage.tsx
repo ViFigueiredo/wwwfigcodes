@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PlusCircle, Search, Edit, Trash2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import UserRegistrationForm from '@/components/UserRegistrationForm';
-import UserEditForm from '@/components/UserEditForm'; // New import
+import UserEditForm from '@/components/UserEditForm';
 import { supabase } from '@/integrations/supabase/client';
 import { showError, showSuccess } from '@/utils/toast';
 
@@ -25,8 +25,8 @@ interface UserProfile {
 const AdminUsersPage: React.FC = () => {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false); // New state for edit modal
-  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null); // New state for selected user
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -42,7 +42,9 @@ const AdminUsersPage: React.FC = () => {
       let clientsMap = new Map<string, string>();
       if (webhookUrl) {
         const response = await fetch(webhookUrl);
-        if (response.ok) {
+        if (!response.ok) {
+          console.warn('Failed to fetch clients from webhook for user mapping.');
+        } else {
           const responseData = await response.json();
           if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
             clientsMap = new Map(responseData[0].data.map((c: any): [string, string] => [c.id, c.name]));
@@ -128,15 +130,17 @@ const AdminUsersPage: React.FC = () => {
               Adicionar Usuário
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-bold text-blue-700">Cadastrar Novo Usuário</DialogTitle>
-            </DialogHeader>
-            <UserRegistrationForm
-              onSuccess={handleAddUserSuccess}
-              onCancel={() => setIsAddModalOpen(false)}
-            />
-          </DialogContent>
+          {isAddModalOpen && ( {/* Conditionally render DialogContent */}
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto p-6">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-bold text-blue-700">Cadastrar Novo Usuário</DialogTitle>
+              </DialogHeader>
+              <UserRegistrationForm
+                onSuccess={handleAddUserSuccess}
+                onCancel={() => setIsAddModalOpen(false)}
+              />
+            </DialogContent>
+          )}
         </Dialog>
       </div>
 
