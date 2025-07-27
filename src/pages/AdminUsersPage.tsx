@@ -20,7 +20,7 @@ interface UserProfile {
   role: 'admin' | 'user';
   client_id: string | null;
   client_name?: string;
-  is_active: boolean; // Added is_active
+  is_active: boolean;
 }
 
 const AdminUsersPage: React.FC = () => {
@@ -34,33 +34,14 @@ const AdminUsersPage: React.FC = () => {
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      // Call the edge function to get combined user and profile data
+      // Call the edge function which returns fully combined user data
       const { data: usersData, error: usersError } = await supabase.functions.invoke('get-users');
       if (usersError) throw usersError;
 
-      // Fetch all clients to map client_id to client_name
-      const webhookUrl = import.meta.env.VITE_WEBHOOK_CLIENTES;
-      let clientsMap = new Map<string, string>();
-      if (webhookUrl) {
-        const response = await fetch(webhookUrl);
-        if (!response.ok) {
-          console.warn('Failed to fetch clients from webhook for user mapping.');
-        } else {
-          const responseData = await response.json();
-          if (Array.isArray(responseData) && responseData.length > 0 && Array.isArray(responseData[0].data)) {
-            clientsMap = new Map(responseData[0].data.map((c: any): [string, string] => [c.id, c.name]));
-          }
-        }
-      }
-
-      // Add client_name to each user
-      const combinedUsersWithClients: UserProfile[] = usersData.map((user: any) => ({
-        ...user,
-        client_name: user.client_id ? clientsMap.get(user.client_id) || 'Cliente não encontrado' : 'N/A',
-      }));
-
-      setUsers(combinedUsersWithClients);
-    } catch (error: any) {
+      // The data from the edge function is already complete, just set it to state
+      setUsers(usersData || []);
+    } catch (error: any)
+    {
       console.error('Error fetching users:', error);
       showError(`Erro ao carregar usuários: ${error.message}`);
     } finally {
@@ -153,7 +134,7 @@ const AdminUsersPage: React.FC = () => {
               <TableHead>Nome Completo</TableHead>
               <TableHead>Papel</TableHead>
               <TableHead>Cliente Associado</TableHead>
-              <TableHead>Status</TableHead> {/* New TableHead for Status */}
+              <TableHead>Status</TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
@@ -179,7 +160,7 @@ const AdminUsersPage: React.FC = () => {
                     }`}>
                       {user.is_active ? 'Ativo' : 'Inativo'}
                     </span>
-                  </TableCell> {/* Display Status */}
+                  </TableCell>
                   <TableCell className="text-right">
                     <Button variant="ghost" size="icon" onClick={() => handleEditUser(user)} className="mr-2">
                       <Edit className="h-5 w-5 text-blue-500" />
