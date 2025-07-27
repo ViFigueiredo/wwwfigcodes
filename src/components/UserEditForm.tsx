@@ -75,7 +75,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
       first_name: initialData.first_name || "",
       last_name: initialData.last_name || "",
       role: initialData.role,
-      client_id: initialData.client_id || "",
+      client_id: initialData.client_id || "none", // Set default to "none" if client_id is null
     },
   });
 
@@ -104,6 +104,9 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
+      // Determine client_id to send to Supabase: null if "none" or admin role, otherwise the selected ID
+      const clientIdForDb = values.role === 'user' && values.client_id !== "none" ? values.client_id : null;
+
       const payload = {
         userId: userId,
         email: values.email,
@@ -111,7 +114,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
         first_name: values.first_name,
         last_name: values.last_name,
         role: values.role,
-        client_id: values.role === 'user' ? values.client_id || null : null,
+        client_id: clientIdForDb,
       };
 
       const { data, error } = await supabase.functions.invoke('update-user', {
@@ -217,7 +220,7 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-lg">Associar a Cliente (Opcional)</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value || ""}>
+                <Select onValueChange={field.onChange} value={field.value}> {/* Use field.value directly */}
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um cliente" />
@@ -225,10 +228,10 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
                   </FormControl>
                   <SelectContent>
                     {clients.length === 0 ? (
-                      <SelectItem value="" disabled>Nenhum cliente disponível</SelectItem>
+                      <SelectItem value="none" disabled>Nenhum cliente disponível</SelectItem>
                     ) : (
                       <>
-                        <SelectItem value="">Nenhum (Usuário sem cliente específico)</SelectItem>
+                        <SelectItem value="none">Nenhum (Usuário sem cliente específico)</SelectItem>
                         {clients.map((client) => (
                           <SelectItem key={client.id} value={client.id}>
                             {client.name}

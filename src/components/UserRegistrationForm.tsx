@@ -67,7 +67,7 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
       first_name: "",
       last_name: "",
       role: "user", // Default role
-      client_id: "",
+      client_id: "none", // Set default to "none" for the Select component
     },
   });
 
@@ -112,12 +112,15 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
       if (authError) throw authError;
       if (!authData.user) throw new Error("User not created in Auth.");
 
+      // Determine client_id to send to Supabase: null if "none" or admin role, otherwise the selected ID
+      const clientIdForDb = values.role === 'user' && values.client_id !== "none" ? values.client_id : null;
+
       // 2. Update the profile created by the trigger with role and client_id
       const { error: profileError } = await supabase
         .from('profiles')
         .update({
           role: values.role,
-          client_id: values.role === 'user' ? values.client_id || null : null,
+          client_id: clientIdForDb,
         })
         .eq('id', authData.user.id);
 
@@ -221,7 +224,7 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-lg">Associar a Cliente (Opcional)</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value || ""}>
+                <Select onValueChange={field.onChange} value={field.value}> {/* Use field.value directly */}
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um cliente" />
@@ -229,10 +232,10 @@ const UserRegistrationForm: React.FC<UserRegistrationFormProps> = ({ onSuccess, 
                   </FormControl>
                   <SelectContent>
                     {clients.length === 0 ? (
-                      <SelectItem value="" disabled>Nenhum cliente disponível</SelectItem>
+                      <SelectItem value="none" disabled>Nenhum cliente disponível</SelectItem>
                     ) : (
                       <>
-                        <SelectItem value="">Nenhum (Usuário sem cliente específico)</SelectItem>
+                        <SelectItem value="none">Nenhum (Usuário sem cliente específico)</SelectItem>
                         {clients.map((client) => (
                           <SelectItem key={client.id} value={client.id}>
                             {client.name}
