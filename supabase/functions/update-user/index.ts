@@ -1,3 +1,4 @@
+/// <reference lib="deno.ns" />
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
@@ -12,7 +13,10 @@ serve(async (req) => {
   }
 
   try {
-    const { userId, email, password, first_name, last_name, role, client_id, is_active } = await req.json()
+    const payload = await req.json()
+    console.log("Edge Function 'update-user': Payload recebido:", payload);
+
+    const { userId, email, password, first_name, last_name, role, client_id, is_active } = payload
 
     if (!userId) {
       return new Response(JSON.stringify({ error: 'User ID is required.' }), {
@@ -37,7 +41,12 @@ serve(async (req) => {
       authUpdates
     )
 
-    if (authError) throw authError
+    if (authError) {
+      console.error("Edge Function 'update-user': Erro ao atualizar usuário no Auth:", authError);
+      throw authError
+    }
+    console.log("Edge Function 'update-user': Usuário Auth atualizado:", authData.user?.id);
+
 
     // Determine client_id to send to Supabase: null if "none", otherwise the provided ID
     const clientIdForDb = client_id === "none" ? null : client_id;
@@ -49,18 +58,24 @@ serve(async (req) => {
         first_name: first_name,
         last_name: last_name,
         role: role,
-        client_id: clientIdForDb, // Always set client_id based on the provided value
+        client_id: clientIdForDb,
         is_active: is_active,
       })
       .eq('id', userId)
 
-    if (profileError) throw profileError
+    if (profileError) {
+      console.error("Edge Function 'update-user': Erro ao atualizar perfil:", profileError);
+      throw profileError
+    }
+    console.log("Edge Function 'update-user': Perfil atualizado para userId:", userId);
+
 
     return new Response(JSON.stringify({ message: 'User updated successfully', user: authData.user }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
     })
   } catch (error) {
+    console.error("Edge Function 'update-user': Erro geral:", error);
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod'; // Corrigido de '*s z' para '* as z'
+import * as z from 'zod';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -120,16 +120,23 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
         is_active: values.is_active,
       };
 
+      console.log("UserEditForm: Enviando payload para a função Edge 'update-user':", payload);
+
       const { data, error } = await supabase.functions.invoke('update-user', {
         body: payload,
       });
 
-      if (error) throw error;
+      if (error) {
+        console.error("UserEditForm: Erro ao invocar função Edge 'update-user':", error);
+        throw error;
+      }
+
+      console.log("UserEditForm: Resposta da função Edge 'update-user':", data);
 
       showSuccess("Usuário atualizado com sucesso!");
       onSuccess();
     } catch (error: any) {
-      console.error("Erro ao atualizar usuário:", error);
+      console.error("UserEditForm: Erro ao atualizar usuário:", error);
       showError(`Erro ao atualizar usuário: ${error.message || 'Erro desconhecido'}`);
     }
   };
