@@ -2,14 +2,58 @@
 
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input } => "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Mail, Phone } from 'lucide-react';
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"; // Import RadioGroup components
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { supabase } from '@/integrations/supabase/client';
+import { showSuccess, showError, showLoading, dismissToast } from '@/utils/toast';
 
 const ContactForm: React.FC = () => {
-  const [personType, setPersonType] = useState<string>("pf"); // State for PF/PJ selection
+  const [personType, setPersonType] = useState<string>("pf");
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    message: '',
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData({ ...formData, [e.target.id]: e.target.value });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    const loadingToastId = showLoading("Enviando mensagem...");
+
+    try {
+      const { data, error } = await supabase.functions.invoke('send-contact-email', {
+        body: {
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+          personType: personType,
+        },
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      dismissToast(loadingToastId);
+      showSuccess("Mensagem enviada com sucesso! Em breve entraremos em contato.");
+      setFormData({ name: '', email: '', message: '' }); // Clear form
+      setPersonType("pf"); // Reset person type
+    } catch (error: any) {
+      dismissToast(loadingToastId);
+      console.error("Erro ao enviar mensagem:", error);
+      showError(`Falha ao enviar mensagem: ${error.message || 'Erro desconhecido'}`);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <section id="contact-form" className="container mx-auto px-4 py-16 bg-white rounded-lg shadow-lg">
@@ -39,7 +83,7 @@ const ContactForm: React.FC = () => {
         </div>
 
         {/* Contact Form */}
-        <form className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* PF/PJ Selection */}
           <div>
             <Label className="text-lg mb-2 block">Você é:</Label>
@@ -57,18 +101,46 @@ const ContactForm: React.FC = () => {
 
           <div>
             <Label htmlFor="name" className="text-lg">Nome Completo</Label>
-            <Input id="name" type="text" placeholder="Seu nome" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" />
+            <Input 
+              id="name" 
+              type="text" 
+              placeholder="Seu nome" 
+              className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" 
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
           </div>
           <div>
             <Label htmlFor="email" className="text-lg">Email</Label>
-            <Input id="email" type="email" placeholder="seu.email@exemplo.com" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" />
+            <Input 
+              id="email" 
+              type="email" 
+              placeholder="seu.email@exemplo.com" 
+              className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" 
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
           </div>
           <div>
             <Label htmlFor="message" className="text-lg">Mensagem</Label>
-            <Textarea id="message" placeholder="Sua mensagem..." rows={5} className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" />
+            <Textarea 
+              id="message" 
+              placeholder="Sua mensagem..." 
+              rows={5} 
+              className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" 
+              value={formData.message}
+              onChange={handleChange}
+              required
+            />
           </div>
-          <Button type="submit" className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
-            Enviar Mensagem
+          <Button 
+            type="submit" 
+            className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Enviando..." : "Enviar Mensagem"}
           </Button>
         </form>
       </div>
