@@ -1,39 +1,52 @@
 "use client";
 
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import Index from './pages/Index';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import HeroSection from './components/HeroSection';
+import WhyChooseUsSection from './components/WhyChooseUsSection';
+import ServicesSection from './components/ServicesSection'; // Updated import
+import TestimonialsSection from './components/TestimonialsSection';
+import CeoSection from './components/CeoSection';
+import ContactForm from './components/ContactForm';
+import Footer from './components/Footer';
 import WhatsUpLeadsPage from './pages/WhatsUpLeadsPage';
-import TermsOfUsePage from './pages/TermsOfUsePage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import LoginPage from './pages/LoginPage';
-import { SessionContextProvider } from './components/SessionContextProvider';
-import NotFound from './pages/NotFound';
-import AdminDashboardPage from './pages/AdminDashboardPage';
-import AdminClientsPage from './pages/AdminClientsPage';
-import AdminBillingPage from './pages/AdminBillingPage';
-import AdminLoginPage from './pages/AdminLoginPage';
-import AdminUsersPage from './pages/AdminUsersPage'; // New import
+import ScrollToTop from './components/ScrollToTop';
+
+const Home = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash) {
+      const element = document.getElementById(location.hash.substring(1));
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  }, [location]);
+
+  return (
+    <>
+      <HeroSection />
+      <WhyChooseUsSection />
+      <ServicesSection /> {/* Updated component name */}
+      <TestimonialsSection />
+      <CeoSection />
+      <ContactForm />
+    </>
+  );
+};
 
 function App() {
   return (
     <Router>
-      <SessionContextProvider>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/whatsupleads" element={<WhatsUpLeadsPage />} />
-          <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
-          <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/login/admin" element={<AdminLoginPage />} />
-          {/* Admin Routes */}
-          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-          <Route path="/admin/clients" element={<AdminClientsPage />} />
-          <Route path="/admin/users" element={<AdminUsersPage />} /> {/* New admin users route */}
-          <Route path="/admin/billing" element={<AdminBillingPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </SessionContextProvider>
+      <ScrollToTop />
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/whatsupleads" element={<WhatsUpLeadsPage />} />
+      </Routes>
+      <Footer />
     </Router>
   );
 }
