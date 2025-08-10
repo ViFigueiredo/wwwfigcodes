@@ -1,15 +1,62 @@
 "use client";
 
 import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Mail, Phone } from 'lucide-react';
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"; // Import RadioGroup components
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { supabase } from '@/integrations/supabase/client';
+import { showSuccess, showError } from '@/utils/toast';
+
+// Esquema de validação com Zod
+const formSchema = z.object({
+  name: z.string().min(2, { message: "Por favor, insira seu nome completo." }),
+  email: z.string().email({ message: "Por favor, insira um email válido." }),
+  message: z.string().min(10, { message: "A mensagem deve ter pelo menos 10 caracteres." }),
+  personType: z.enum(["pf", "pj"], { message: "Por favor, selecione o tipo de pessoa." }),
+});
 
 const ContactForm: React.FC = () => {
-  const [personType, setPersonType] = useState<string>("pf"); // State for PF/PJ selection
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      message: "",
+      personType: "pf", // Default para Pessoa Física
+    },
+  });
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    try {
+      const { error } = await supabase.functions.invoke('send-contact-email', {
+        body: values,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      showSuccess("Sua mensagem foi enviada com sucesso! Em breve entraremos em contato.");
+      form.reset(); // Limpa o formulário após o envio
+    } catch (error: any) {
+      console.error("Erro ao enviar mensagem:", error);
+      showError(`Erro ao enviar mensagem: ${error.message || 'Tente novamente mais tarde.'}`);
+    }
+  };
 
   return (
     <section id="contact-form" className="container mx-auto px-4 py-16 bg-white rounded-lg shadow-lg">
@@ -24,7 +71,7 @@ const ContactForm: React.FC = () => {
           <h3 className="text-2xl font-semibold text-blue-600">Informações de Contato</h3>
           <p className="flex items-center text-lg">
             <Mail className="mr-3 text-blue-500" size={24} />
-            figcodes@outlook.com.br
+            contato@figcodes.tech
           </p>
           <p className="flex items-center text-lg">
             <Phone className="mr-3 text-blue-500" size={24} />
@@ -39,38 +86,80 @@ const ContactForm: React.FC = () => {
         </div>
 
         {/* Contact Form */}
-        <form className="space-y-6">
-          {/* PF/PJ Selection */}
-          <div>
-            <Label className="text-lg mb-2 block">Você é:</Label>
-            <RadioGroup defaultValue="pf" onValueChange={setPersonType} className="flex space-x-4">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="pf" id="pf" />
-                <Label htmlFor="pf">Pessoa Física</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="pj" id="pj" />
-                <Label htmlFor="pj">Pessoa Jurídica</Label>
-              </div>
-            </RadioGroup>
-          </div>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {/* PF/PJ Selection */}
+            <FormField
+              control={form.control}
+              name="personType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg mb-2 block">Você é:</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex space-x-4"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="pf" id="pf" />
+                        <Label htmlFor="pf">Pessoa Física</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="pj" id="pj" />
+                        <Label htmlFor="pj">Pessoa Jurídica</Label>
+                      </div>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <div>
-            <Label htmlFor="name" className="text-lg">Nome Completo</Label>
-            <Input id="name" type="text" placeholder="Seu nome" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" />
-          </div>
-          <div>
-            <Label htmlFor="email" className="text-lg">Email</Label>
-            <Input id="email" type="email" placeholder="seu.email@exemplo.com" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" />
-          </div>
-          <div>
-            <Label htmlFor="message" className="text-lg">Mensagem</Label>
-            <Textarea id="message" placeholder="Sua mensagem..." rows={5} className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" />
-          </div>
-          <Button type="submit" className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
-            Enviar Mensagem
-          </Button>
-        </form>
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="name" className="text-lg">Nome Completo</FormLabel>
+                  <FormControl>
+                    <Input id="name" type="text" placeholder="Seu nome" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="email" className="text-lg">Email</FormLabel>
+                  <FormControl>
+                    <Input id="email" type="email" placeholder="seu.email@exemplo.com" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="message"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="message" className="text-lg">Mensagem</FormLabel>
+                  <FormControl>
+                    <Textarea id="message" placeholder="Sua mensagem..." rows={5} className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
+              Enviar Mensagem
+            </Button>
+          </form>
+        </Form>
       </div>
     </section>
   );
