@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { Mailer, MailerSend } from "https://esm.sh/mailer@1.0.1";
+import nodemailer from "https://esm.sh/nodemailer";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -33,57 +33,53 @@ serve(async (req) => {
       throw new Error('SMTP credentials are not configured in environment variables.');
     }
 
-    const mailer = new Mailer({
-      hostname: smtpHost,
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
       port: smtpPort,
-      username: smtpUsername,
-      password: smtpPassword,
-      useSsl: smtpPort === 465, // Use SSL for port 465, STARTTLS for others
+      secure: smtpPort === 465, // true for 465, false for other ports
+      auth: {
+        user: smtpUsername,
+        pass: smtpPassword,
+      },
     });
 
-    const fromEmail = smtpUsername;
-
     // --- 1. Send Notification Email to Admin ---
-    const adminEmailBody = `
-      Nova mensagem do formulário de contato do site:
-      Nome: ${name}
-      Email: ${email}
-      Tipo de Pessoa: ${personType === 'pf' ? 'Pessoa Física' : 'Pessoa Jurídica'}
-      Mensagem:
-      ${message}
-    `;
-
-    const adminMail: MailerSend = {
-      from: fromEmail,
+    const adminMailOptions = {
+      from: `"${name}" <${smtpUsername}>`,
       to: adminEmail,
       subject: `Nova Mensagem de Contato - ${name}`,
-      content: adminEmailBody,
+      text: `
+        Nova mensagem do formulário de contato do site:
+        Nome: ${name}
+        Email: ${email}
+        Tipo de Pessoa: ${personType === 'pf' ? 'Pessoa Física' : 'Pessoa Jurídica'}
+        Mensagem:
+        ${message}
+      `,
       replyTo: email,
     };
-    await mailer.send(adminMail);
+    await transporter.sendMail(adminMailOptions);
     console.log(`Admin notification sent to ${adminEmail}`);
 
     // --- 2. Send Confirmation Email to Customer ---
-    const customerEmailBody = `
-      Olá ${name},
-      Obrigado por entrar em contato com a Figcodes!
-      Recebemos sua mensagem e nossa equipe entrará em contato com você em breve.
-      Resumo da sua mensagem:
-      --------------------------------
-      ${message}
-      --------------------------------
-      Atenciosamente,
-      Equipe Figcodes
-    `;
-
-    const customerMail: MailerSend = {
-      from: fromEmail,
+    const customerMailOptions = {
+      from: `"Figcodes" <${smtpUsername}>`,
       to: email,
       subject: 'Recebemos sua mensagem - Figcodes',
-      content: customerEmailBody,
+      text: `
+        Olá ${name},
+        Obrigado por entrar em contato com a Figcodes!
+        Recebemos sua mensagem e nossa equipe entrará em contato com você em breve.
+        Resumo da sua mensagem:
+        --------------------------------
+        ${message}
+        --------------------------------
+        Atenciosamente,
+        Equipe Figcodes
+      `,
       replyTo: adminEmail,
     };
-    await mailer.send(customerMail);
+    await transporter.sendMail(customerMailOptions);
     console.log(`Confirmation email sent to ${email}`);
 
     return new Response(JSON.stringify({ message: 'Emails sent successfully!' }), {
