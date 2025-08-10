@@ -1,12 +1,9 @@
-import { Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
+import { Instagram } from 'lucide-react';
 import { Link as ScrollLink } from 'react-scroll';
 
 const Footer = () => {
   const socialLinks = [
-    { icon: <Facebook />, href: "#", name: "Facebook" },
     { icon: <Instagram />, href: "#", name: "Instagram" },
-    { icon: <Linkedin />, href: "#", name: "LinkedIn" },
-    { icon: <Twitter />, href: "#", name: "Twitter" },
   ];
 
   const navLinks = [
