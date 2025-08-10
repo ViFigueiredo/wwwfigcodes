@@ -58,7 +58,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-sidebar text-sidebar-foreground border-r border-sidebar-border p-4">
       <div className="flex items-center justify-center h-16 border-b border-sidebar-border mb-6">
-        <img src="/logo.png" alt="Figcodes Logo" className="h-12" />
+        <img src="/figcodes.png" alt="Figcodes Logo" className="h-12" />
       </div>
       <nav className="flex-grow space-y-2">
         {navItems.map((item) => (
