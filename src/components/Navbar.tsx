@@ -10,7 +10,7 @@ const Navbar = () => {
   const navLinks = [
     { to: 'hero-section', label: 'Início' },
     { to: 'services-section', label: 'Serviços' },
-    { to: 'about-section', label: 'Sobre Nós' },
+    { to: 'ceo-section', label: 'Sobre Nós' },
     { to: 'testimonials-section', label: 'Depoimentos' },
   ];
 
