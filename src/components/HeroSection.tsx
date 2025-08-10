@@ -1,42 +1,36 @@
-"use client";
-
-import React from 'react';
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from 'lucide-react';
-import { Dialog, DialogTrigger } from "@/components/ui/dialog"; // Import Dialog and DialogTrigger
-import PlanSimulatorModal from './PlanSimulatorModal'; // Import PlanSimulatorModal
-import { servicesData } from './ServicesSection'; // Import servicesData
+import { ArrowRight } from "lucide-react";
 
 const HeroSection = () => {
-  const phoneNumber = "558182180172";
-
   return (
-    <section id="hero-section" className="relative w-full min-h-screen flex items-center justify-center text-center bg-gradient-to-r from-blue-700 to-purple-700 text-white p-4 pt-20 md:pt-0">
-      <div className="container mx-auto flex flex-col md:flex-row items-center justify-center gap-12 max-w-6xl">
+    <section id="hero-section" className="relative w-full min-h-screen flex items-center justify-center text-center bg-gradient-to-r from-blue-700 to-purple-700 text-white p-4 pt-20 md:pt-0 overflow-hidden">
+      {/* Background Image Overlay */}
+      <div 
+        className="absolute top-0 right-0 h-full w-full md:w-1/2 bg-[url('/bg.png')] bg-cover bg-center opacity-20 pointer-events-none"
+      ></div>
+      
+      <div className="relative container mx-auto flex flex-col md:flex-row items-center justify-center gap-12 max-w-6xl z-10">
         <div className="md:w-1/2 text-left space-y-6">
           <h1 className="text-5xl md:text-6xl font-extrabold leading-tight animate-fade-in-up">
-            Automação Inteligente para Negócios de Verdade
+            Transformando Ideias em Soluções Digitais Inovadoras
           </h1>
-          <p className="text-xl md:text-2xl opacity-90 animate-fade-in-up animation-delay-200">
-            Impulsione seu sucesso com soluções personalizadas em tecnologia, automação e comunicação digital.
+          <p className="text-lg md:text-xl text-gray-200 animate-fade-in-up animation-delay-300">
+            Na Figcodes, criamos softwares, automações e websites que impulsionam o seu negócio. Tecnologia de ponta para resultados extraordinários.
           </p>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button
-                size="lg"
-                className="bg-white text-blue-700 hover:bg-gray-100 hover:text-blue-800 text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center gap-2 animate-fade-in-up animation-delay-400"
-              >
-                Solicite uma Proposta <ArrowRight className="h-5 w-5" />
-              </Button>
-            </DialogTrigger>
-            <PlanSimulatorModal services={servicesData} phoneNumber={phoneNumber} />
-          </Dialog>
+          <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up animation-delay-600">
+            <Button size="lg" className="bg-white text-blue-700 hover:bg-gray-200 transition-transform transform hover:scale-105">
+              Nossos Serviços
+            </Button>
+            <Button size="lg" variant="outline" className="text-white border-white hover:bg-white hover:text-blue-700 transition-transform transform hover:scale-105">
+              Fale Conosco <ArrowRight className="ml-2 h-5 w-5" />
+            </Button>
+          </div>
         </div>
-        <div className="md:w-1/2 flex justify-center items-center animate-fade-in-up animation-delay-600">
-          <img
-            src="/placeholder-tech.svg" // Placeholder for conceptual image
-            alt="Tecnologia, Automação e Comunicação Digital"
-            className="w-full max-w-md h-auto object-contain"
+        <div className="md:w-1/2 flex justify-center items-center animate-fade-in-up animation-delay-900">
+          <img 
+            src="/hero-image.svg" 
+            alt="Ilustração de tecnologia e desenvolvimento" 
+            className="w-full max-w-md"
           />
         </div>
       </div>
