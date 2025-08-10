@@ -14,7 +14,7 @@ interface PricingCardProps {
 
 const PricingCard: React.FC<PricingCardProps> = ({ planName, price, features, isPopular = false }) => {
   // Substitua '5511999999999' pelo seu número de WhatsApp, incluindo o código do país e DDD.
-  const phoneNumber = "5511999999999"; 
+  const phoneNumber = "558182180172";
   const message = encodeURIComponent(`Olá! Tenho interesse no plano "${planName}" que custa ${price}. Gostaria de mais informações.`);
 
   return (

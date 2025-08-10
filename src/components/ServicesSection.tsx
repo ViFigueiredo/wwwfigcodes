@@ -64,7 +64,7 @@ const servicesData = [
 ];
 
 const ServicesSection = () => {
-  const phoneNumber = "5511999999999";
+  const phoneNumber = "558182180172";
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
   const [selectedIndex, setSelectedIndex] = React.useState(0);

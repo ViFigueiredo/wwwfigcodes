@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react';
 
 const HeroSection = () => {
   // Substitua '5511999999999' pelo seu número de WhatsApp, incluindo o código do país e DDD.
-  const phoneNumber = "5511999999999"; 
+  const phoneNumber = "558182180172";
   const message = encodeURIComponent("Olá! Tenho interesse em solicitar uma proposta. Poderíamos conversar?");
 
   return (
