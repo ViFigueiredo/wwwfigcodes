@@ -7,7 +7,7 @@ const HeroSection = () => {
     <section id="hero-section" className="relative w-full min-h-screen flex items-center justify-center text-center bg-gradient-to-r from-blue-700 to-purple-700 text-white p-4 pt-20 md:pt-0 overflow-hidden">
       {/* Background Image Overlay */}
       <div 
-        className="absolute top-0 right-0 h-full w-full md:w-1/2 bg-[url('/bg.png')] bg-cover bg-center opacity-20 pointer-events-none"
+        className="absolute top-0 right-0 h-full w-full bg-[url('/bg.webp')] bg-cover bg-center opacity-20 pointer-events-none"
       ></div>
       
       <div className="relative container mx-auto flex flex-col md:flex-row items-center justify-center gap-12 max-w-6xl z-10">
@@ -25,19 +25,13 @@ const HeroSection = () => {
               </Button>
             </ScrollLink>
             <ScrollLink to="contact-form" spy={true} smooth={true} offset={-80} duration={500}>
-              <Button size="lg" variant="outline" className="text-white border-white hover:bg-white hover:text-blue-700 transition-all duration-300 transform hover:scale-105">
+              <Button size="lg" className="bg-white text-blue-700 hover:bg-gray-200 transition-all duration-300 transform hover:scale-105">
                 Fale Conosco <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </ScrollLink>
           </div>
         </div>
-        <div className="md:w-1/2 flex justify-center items-center animate-fade-in-up animation-delay-900">
-          <img 
-            src="/hero-image.svg" 
-            alt="Ilustração de tecnologia e desenvolvimento" 
-            className="w-full max-w-md"
-          />
-        </div>
+        <div className="md:w-1/2 flex justify-center items-center animate-fade-in-up animation-delay-900"></div>
       </div>
     </section>
   );
