@@ -60,27 +60,27 @@ const ContactForm: React.FC = () => {
 
   return (
     <section id="contact-form" className="container mx-auto px-4 py-16 bg-white rounded-lg shadow-lg">
-      <h2 className="text-4xl font-bold mb-6 text-blue-700 text-center">Fale Conosco</h2>
-      <p className="text-xl text-gray-700 mb-12 max-w-3xl mx-auto text-center">
+      <h2 className="text-3xl md:text-4xl font-bold mb-6 text-blue-700 text-center">Fale Conosco</h2>
+      <p className="text-lg md:text-xl text-gray-700 mb-12 max-w-3xl mx-auto text-center">
         Tem alguma dúvida, sugestão ou quer saber mais sobre como podemos ajudar seu negócio? Entre em contato!
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
         {/* Contact Information */}
         <div className="space-y-6 text-gray-700">
-          <h3 className="text-2xl font-semibold text-blue-600">Informações de Contato</h3>
-          <p className="flex items-center text-lg">
+          <h3 className="text-xl md:text-2xl font-semibold text-blue-600">Informações de Contato</h3>
+          <p className="flex items-center text-base md:text-lg">
             <Mail className="mr-3 text-blue-500" size={24} />
             contato@figcodes.tech
           </p>
-          <p className="flex items-center text-lg">
+          <p className="flex items-center text-base md:text-lg">
             <Phone className="mr-3 text-blue-500" size={24} />
             (81) 81 98218-0172 (WhatsApp)
           </p>
-          <p className="text-lg">
+          <p className="text-base md:text-lg">
             Estamos disponíveis para atendê-lo de segunda a sexta-feira, das 9h às 18h. Sábado de 8h as 12h.
           </p>
-          <p className="text-lg">
+          <p className="text-base md:text-lg">
             Ou preencha o formulário ao lado e entraremos em contato o mais breve possível.
           </p>
         </div>
@@ -94,7 +94,7 @@ const ContactForm: React.FC = () => {
               name="personType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-lg mb-2 block">Você é:</FormLabel>
+                  <FormLabel className="text-base md:text-lg mb-2 block">Você é:</FormLabel>
                   <FormControl>
                     <RadioGroup
                       onValueChange={field.onChange}
@@ -121,7 +121,7 @@ const ContactForm: React.FC = () => {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel htmlFor="name" className="text-lg">Nome Completo</FormLabel>
+                  <FormLabel htmlFor="name" className="text-base md:text-lg">Nome Completo</FormLabel>
                   <FormControl>
                     <Input id="name" type="text" placeholder="Seu nome" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
                   </FormControl>
@@ -134,7 +134,7 @@ const ContactForm: React.FC = () => {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel htmlFor="email" className="text-lg">Email</FormLabel>
+                  <FormLabel htmlFor="email" className="text-base md:text-lg">Email</FormLabel>
                   <FormControl>
                     <Input id="email" type="email" placeholder="seu.email@exemplo.com" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
                   </FormControl>
@@ -147,7 +147,7 @@ const ContactForm: React.FC = () => {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel htmlFor="message" className="text-lg">Mensagem</FormLabel>
+                  <FormLabel htmlFor="message" className="text-base md:text-lg">Mensagem</FormLabel>
                   <FormControl>
                     <Textarea id="message" placeholder="Sua mensagem..." rows={5} className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
                   </FormControl>
@@ -155,7 +155,7 @@ const ContactForm: React.FC = () => {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
+            <Button type="submit" className="w-full py-3 text-base md:text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
               Enviar Mensagem
             </Button>
           </form>
