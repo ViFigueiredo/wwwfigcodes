@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { send } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
+import { SmtpClient } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -12,6 +12,8 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
+
+  const client = new SmtpClient();
 
   try {
     const { name, email, message, personType } = await req.json();
@@ -33,6 +35,13 @@ serve(async (req) => {
       throw new Error('SMTP credentials are not configured in environment variables.');
     }
 
+    await client.connect({
+      hostname: smtpHost,
+      port: smtpPort,
+      username: smtpUsername,
+      password: smtpPassword,
+    });
+
     // --- 1. Send Notification Email to Admin ---
     const adminMailContent = `
       Nova mensagem do formulário de contato do site:
@@ -42,19 +51,12 @@ serve(async (req) => {
       Mensagem:
       ${message}
     `;
-    await send({
+    await client.send({
       from: `"${name}" <${smtpUsername}>`,
       to: adminEmail,
       replyTo: email,
       subject: `Nova Mensagem de Contato - ${name}`,
       content: adminMailContent,
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465,
-      auth: {
-        user: smtpUsername,
-        pass: smtpPassword,
-      },
     });
     console.log(`Admin notification sent to ${adminEmail}`);
 
@@ -70,19 +72,12 @@ serve(async (req) => {
       Atenciosamente,
       Equipe Figcodes
     `;
-    await send({
+    await client.send({
       from: `"Figcodes" <${smtpUsername}>`,
       to: email,
       replyTo: adminEmail,
       subject: 'Recebemos sua mensagem - Figcodes',
       content: customerMailContent,
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465,
-      auth: {
-        user: smtpUsername,
-        pass: smtpPassword,
-      },
     });
     console.log(`Confirmation email sent to ${email}`);
 
@@ -97,5 +92,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     });
+  } finally {
+    await client.close();
   }
 });
