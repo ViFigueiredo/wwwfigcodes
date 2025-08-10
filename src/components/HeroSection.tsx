@@ -25,7 +25,7 @@ const HeroSection = () => {
               </Button>
             </ScrollLink>
             <ScrollLink to="contact-form" spy={true} smooth={true} offset={-80} duration={500}>
-              <Button size="lg" variant="outline" className="text-white border-white hover:bg-white hover:text-blue-700 transition-all duration-300 transform hover:scale-105">
+              <Button size="lg" variant="outline" className="text-white border-white hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
                 Fale Conosco <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </ScrollLink>
