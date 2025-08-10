@@ -11,7 +11,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+// Removed Textarea import as it's no longer needed
 import { ArrowRight } from 'lucide-react';
 
 interface Service {
@@ -38,7 +38,7 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [whatsappConnections, setWhatsappConnections] = useState<number>(1);
   const [numUsers, setNumUsers] = useState<number>(1);
-  const [generatedMessage, setGeneratedMessage] = useState<string>("");
+  // Removed generatedMessage state as it's no longer needed for display
 
   const handleServiceChange = useCallback((serviceTitle: string, checked: boolean) => {
     setSelectedServices(prev =>
@@ -56,7 +56,12 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
     setNumUsers(isNaN(value) || value < 1 ? 1 : value);
   }, []);
 
-  const generateQuoteMessage = useCallback(() => {
+  const sendToWhatsApp = useCallback((message: string) => {
+    const encodedMessage = encodeURIComponent(message);
+    window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, "_blank");
+  }, [phoneNumber]);
+
+  const generateAndSendQuoteMessage = useCallback(() => {
     let code = "#";
     selectedServices.sort((a, b) => {
       const codeA = serviceCodes[a] || "";
@@ -84,15 +89,8 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
     message += `Número de Usuários: ${numUsers}\n\n`;
     message += `Aguardando seu contato para mais detalhes. Código: ${code}`;
 
-    setGeneratedMessage(message);
-  }, [selectedServices, whatsappConnections, numUsers]);
-
-  const sendToWhatsApp = useCallback(() => {
-    if (generatedMessage) {
-      const encodedMessage = encodeURIComponent(generatedMessage);
-      window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, "_blank");
-    }
-  }, [generatedMessage, phoneNumber]);
+    sendToWhatsApp(message);
+  }, [selectedServices, whatsappConnections, numUsers, sendToWhatsApp]);
 
   return (
     <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
@@ -147,30 +145,9 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
           />
         </div>
 
-        <Button onClick={generateQuoteMessage} className="mt-4 bg-blue-600 hover:bg-blue-700 text-white">
+        <Button onClick={generateAndSendQuoteMessage} className="mt-4 bg-blue-600 hover:bg-blue-700 text-white">
           Solicitar Orçamento
         </Button>
-
-        {generatedMessage && (
-          <div className="grid gap-2 mt-4">
-            <Label htmlFor="generated-message" className="text-lg font-semibold">
-              Mensagem Gerada
-            </Label>
-            <Textarea
-              id="generated-message"
-              value={generatedMessage}
-              readOnly
-              rows={8}
-              className="resize-none"
-            />
-            <Button
-              onClick={sendToWhatsApp}
-              className="mt-2 bg-green-500 hover:bg-green-600 text-white flex items-center justify-center gap-2"
-            >
-              Enviar para WhatsApp <ArrowRight className="h-5 w-5" />
-            </Button>
-          </div>
-        )}
       </div>
     </DialogContent>
   );
