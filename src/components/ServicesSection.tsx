@@ -109,14 +109,14 @@ const ServicesSection = () => {
                       to={`${service.linkTo}#${service.linkSectionId}`}
                       className="mt-auto w-full"
                     >
-                      <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full text-lg">
+                      <Button variant="ghost" className="text-blue-600 hover:underline px-6 py-3 rounded-full text-lg">
                         Saiba Mais
                       </Button>
                     </Link>
                   ) : (
                     <Dialog>
                       <DialogTrigger asChild>
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full text-lg mt-auto w-full">
+                        <Button variant="ghost" className="text-blue-600 hover:underline px-6 py-3 rounded-full text-lg mt-auto w-full">
                           Saiba Mais
                         </Button>
                       </DialogTrigger>
