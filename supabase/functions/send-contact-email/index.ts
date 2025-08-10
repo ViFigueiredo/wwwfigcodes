@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { SmtpClient } from "https://deno.land/x/denomail@v2.0.0/mod.ts";
+import { SmtpClient } from "https://esm.sh/denomail@2.0.0";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
