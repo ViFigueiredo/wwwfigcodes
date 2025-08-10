@@ -7,7 +7,7 @@ const CEOSection = () => {
         <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-12">
           <div className="flex-shrink-0">
             <img 
-              src="/team/vinicius.jpeg" 
+              src="/vifigueiredo.jpeg" 
               alt="Vinicius Figueiredo, CEO da Figcodes" 
               className="w-48 h-48 md:w-64 md:h-64 rounded-full object-cover shadow-lg border-4 border-blue-500"
             />
