@@ -12,7 +12,7 @@ const HeroSection = () => {
       
       <div className="relative container mx-auto flex flex-col md:flex-row items-center justify-center gap-12 max-w-6xl z-10">
         <div className="md:w-1/2 text-center md:text-left space-y-6">
-          <h1 className="text-5xl md:text-6xl font-extrabold leading-tight animate-fade-in-up">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight animate-fade-in-up">
             Transformando Ideias em Soluções Digitais Inovadoras
           </h1>
           <p className="text-lg md:text-xl text-gray-200 animate-fade-in-up animation-delay-300">
