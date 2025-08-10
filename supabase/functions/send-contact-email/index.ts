@@ -76,12 +76,11 @@ serve(async (req) => {
     await transporter.sendMail({
       from: `"Figcodes" <${smtpUsername}>`,
       to: email,
-      bcc: adminEmail, // Adicionado BCC para o e-mail de disparo
       replyTo: adminEmail,
       subject: 'Recebemos sua mensagem - Figcodes',
       text: customerMailContent,
     });
-    console.log(`Confirmation email sent to ${email} with BCC to ${adminEmail}`);
+    console.log(`Confirmation email sent to ${email}`);
 
     return new Response(JSON.stringify({ message: 'Emails sent successfully!' }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
