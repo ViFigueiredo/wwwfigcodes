@@ -71,7 +71,15 @@ function App() {
   return (
     <>
       <ScrollToTop />
-      <Toaster richColors position="top-right" />
+      <Toaster
+        richColors
+        position="top-right"
+        toastOptions={{
+          classNames: {
+            success: 'bg-blue-600 text-white border-blue-700',
+          },
+        }}
+      />
       <Routes>
         {/* Public pages with Navbar and Footer */}
         <Route element={<MainLayout />}>
