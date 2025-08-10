@@ -1,13 +1,13 @@
 "use client";
 
 import React from 'react';
-import { Facebook, Instagram, Linkedin, Mail, Phone } from 'lucide-react';
+import { Instagram, Linkedin, Mail, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const phoneNumber = "558182180172"; // Seu número de WhatsApp
-  const emailAddress = "contato@figcodes.com.br"; // Seu endereço de e-mail
+  const emailAddress = "contato@figcodes.tech"; // Seu endereço de e-mail atualizado
 
   return (
     <footer className="bg-gray-800 text-white py-12">
@@ -51,7 +51,6 @@ const Footer = () => {
           </ul>
           <h3 className="text-xl font-semibold mb-4 text-blue-400">Siga-nos</h3>
           <div className="flex justify-center md:justify-start space-x-4">
-            {/* Facebook icon removed */}
             <a href="https://instagram.com/figcodes" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-pink-500 transition-colors">
               <Instagram size={24} />
             </a>
