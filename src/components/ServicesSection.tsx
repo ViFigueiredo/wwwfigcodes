@@ -3,16 +3,17 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
+  Dialog, // Adicionado Dialog
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, ArrowRightCircle, MessageSquareText } from 'lucide-react'; // 'Robot' removido
+import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, ArrowRightCircle, MessageSquareText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useEmblaCarousel from 'embla-carousel-react';
+import PlanSimulatorModal from './PlanSimulatorModal'; // Importando o novo componente
 
 const servicesData = [
   {
@@ -56,7 +57,7 @@ const servicesData = [
   },
   {
     title: "Robôs Personalizados",
-    icon: Bot, // Ícone alterado para Bot
+    icon: Bot,
     modalTitle: "Robôs Personalizados",
     modalContent: "Construção de robôs personalizados de acordo com a sua demanda específica, automatizando tarefas complexas e repetitivas.",
   },
@@ -64,7 +65,7 @@ const servicesData = [
 
 const ServicesSection = () => {
   const phoneNumber = "5511999999999"; // Use o mesmo número de WhatsApp do HeroSection
-  const whatsappQuoteMessage = encodeURIComponent("Olá! Gostaria de simular um orçamento para os serviços da Figcodes. Código: ORCAMENTO_WEB");
+  // const whatsappQuoteMessage = encodeURIComponent("Olá! Gostaria de simular um orçamento para os serviços da Figcodes. Código: ORCAMENTO_WEB"); // Removido, pois a mensagem será gerada no modal
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
   const [selectedIndex, setSelectedIndex] = React.useState(0);
@@ -171,15 +172,17 @@ const ServicesSection = () => {
         <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
           Simule um orçamento personalizado e descubra como a Figcodes pode transformar sua empresa.
         </p>
-        <Button
-          asChild
-          size="lg"
-          className="bg-green-500 hover:bg-green-600 text-white text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
-        >
-          <a href={`https://wa.me/${phoneNumber}?text=${whatsappQuoteMessage}`} target="_blank" rel="noopener noreferrer">
-            Simular Orçamento <ArrowRight className="h-5 w-5" />
-          </a>
-        </Button>
+        <Dialog> {/* Adicionado Dialog para o botão de simulação */}
+          <DialogTrigger asChild>
+            <Button
+              size="lg"
+              className="bg-green-500 hover:bg-green-600 text-white text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
+            >
+              Simular Orçamento <ArrowRight className="h-5 w-5" />
+            </Button>
+          </DialogTrigger>
+          <PlanSimulatorModal services={servicesData} phoneNumber={phoneNumber} />
+        </Dialog>
       </div>
     </section>
   );
