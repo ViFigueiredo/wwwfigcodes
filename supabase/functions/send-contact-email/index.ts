@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { SmtpClient } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
+import { SmtpClient } from "https://deno.land/x/denomailer@1.0.2/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -52,9 +52,10 @@ serve(async (req) => {
     await client.connect({
       hostname: smtpHost,
       port: smtpPort,
-      tls: true, // Enable STARTTLS for port 587
       username: smtpUsername,
       password: smtpPassword,
+      // Denomailer uses useTls for STARTTLS
+      useTls: true,
     });
 
     console.log("SMTP connection successful.");
@@ -118,7 +119,7 @@ serve(async (req) => {
       status: 500,
     });
   } finally {
-    if (client) {
+    if (client && client.isConnected()) {
       try {
         await client.close();
         console.log("SMTP connection closed.");
