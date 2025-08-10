@@ -10,14 +10,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, ArrowRightCircle } from 'lucide-react';
+import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, ArrowRightCircle, MessageSquareText } from 'lucide-react'; // 'Robot' removido
 import { Link } from 'react-router-dom';
 import useEmblaCarousel from 'embla-carousel-react';
 
 const servicesData = [
   {
     title: "Chatbot",
-    icon: Bot,
+    icon: MessageSquareText,
     modalTitle: "Chatbot (Typebot)",
     modalContent: "Fluxos de atendimento robotizados para vendas ou atendimento ao cliente podendo ser integrado inteligencia artificial ou não.",
   },
@@ -56,7 +56,7 @@ const servicesData = [
   },
   {
     title: "Robôs Personalizados",
-    icon: Bot, // Using Bot icon as 'Robot' is not available
+    icon: Bot, // Ícone alterado para Bot
     modalTitle: "Robôs Personalizados",
     modalContent: "Construção de robôs personalizados de acordo com a sua demanda específica, automatizando tarefas complexas e repetitivas.",
   },

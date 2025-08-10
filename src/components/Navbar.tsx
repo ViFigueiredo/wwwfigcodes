@@ -43,7 +43,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         {/* Logo */}
         <Link to="/" className="flex items-center">
-          <img src="/logo.png" alt="Figcodes Logo" className="h-10" />
+          <img src="/figcodes.png" alt="Figcodes Logo" className="h-16 w-auto" /> {/* Caminho e tamanho da logo ajustados */}
         </Link>
 
         {/* Desktop Menu */}
