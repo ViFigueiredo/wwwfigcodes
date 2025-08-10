@@ -84,7 +84,7 @@ const TestimonialsSection = () => {
                   <div className="bg-white p-8 rounded-lg shadow-md flex flex-col md:flex-row items-center text-center md:text-left">
                     {/* Lado esquerdo - Logo */}
                     <div className="w-full md:w-1/3 mb-6 md:mb-0 md:pr-8 flex flex-col items-center">
-                      <div className="w-40 h-40 mb-4 overflow-hidden rounded-full bg-gray-100 flex items-center justify-center">
+                      <div className="w-40 h-40 mb-4 overflow-hidden rounded-md bg-gray-100 flex items-center justify-center">
                         <img src={testimonial.logoUrl} alt={`${testimonial.company} logo`} className="max-w-full max-h-full object-contain p-2" />
                       </div>
                     </div>
