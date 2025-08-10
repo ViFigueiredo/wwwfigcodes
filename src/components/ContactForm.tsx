@@ -1,10 +1,15 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { toast } from "sonner";
+import React, { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Mail, Phone } from 'lucide-react';
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Form,
   FormControl,
@@ -13,102 +18,151 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from '@/integrations/supabase/client';
+import { showSuccess, showError } from '@/utils/toast';
 
+// Esquema de validação com Zod
 const formSchema = z.object({
-  name: z.string().min(2, {
-    message: "O nome deve ter pelo menos 2 caracteres.",
-  }),
-  email: z.string().email({
-    message: "Por favor, insira um endereço de e-mail válido.",
-  }),
-  message: z.string().min(10, {
-    message: "A mensagem deve ter pelo menos 10 caracteres.",
-  }),
+  name: z.string().min(2, { message: "Por favor, insira seu nome completo." }),
+  email: z.string().email({ message: "Por favor, insira um email válido." }),
+  message: z.string().min(10, { message: "A mensagem deve ter pelo menos 10 caracteres." }),
+  personType: z.enum(["pf", "pj"], { message: "Por favor, selecione o tipo de pessoa." }),
 });
 
-export function ContactForm() {
+const ContactForm: React.FC = () => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       email: "",
       message: "",
+      personType: "pf", // Default para Pessoa Física
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    const loadingToastId = toast.loading("Enviando sua mensagem...");
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      const { data, error } = await supabase.functions.invoke('send-contact-email', {
-        body: JSON.stringify(values),
+      const { error } = await supabase.functions.invoke('send-contact-email', {
+        body: values,
       });
 
       if (error) {
         throw error;
       }
 
-      if (data && data.success) {
-        toast.success("Mensagem enviada com sucesso!", { id: loadingToastId });
-        form.reset(); // Limpa o formulário após o envio
-      } else {
-        // Handle cases where data is returned but success is false or undefined
-        throw new Error(data?.message || "Erro desconhecido ao enviar a mensagem.");
-      }
+      showSuccess("Sua mensagem foi enviada com sucesso! Em breve entraremos em contato.");
+      form.reset(); // Limpa o formulário após o envio
     } catch (error: any) {
-      console.error("Erro ao enviar e-mail:", error);
-      toast.error(`Falha ao enviar mensagem: ${error.message || "Tente novamente."}`, { id: loadingToastId });
+      console.error("Erro ao enviar mensagem:", error);
+      showError(`Erro ao enviar mensagem: ${error.message || 'Tente novamente mais tarde.'}`);
     }
-  }
+  };
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nome</FormLabel>
-              <FormControl>
-                <Input id="name" type="text" placeholder="Seu nome" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input id="email" type="email" placeholder="seu.email@exemplo.com" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="message"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Mensagem</FormLabel>
-              <FormControl>
-                <Textarea id="message" placeholder="Sua mensagem..." className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" rows={5} {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button type="submit" className="w-full py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
-          Enviar Mensagem
-        </Button>
-      </form>
-    </Form>
+    <section id="contact-form" className="container mx-auto px-4 py-16 bg-white rounded-lg shadow-lg">
+      <h2 className="text-4xl font-bold mb-6 text-blue-700 text-center">Fale Conosco</h2>
+      <p className="text-xl text-gray-700 mb-12 max-w-3xl mx-auto text-center">
+        Tem alguma dúvida, sugestão ou quer saber mais sobre como podemos ajudar seu negócio? Entre em contato!
+      </p>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        {/* Contact Information */}
+        <div className="space-y-6 text-gray-700">
+          <h3 className="text-2xl font-semibold text-blue-600">Informações de Contato</h3>
+          <p className="flex items-center text-lg">
+            <Mail className="mr-3 text-blue-500" size={24} />
+            contato@figcodes.tech
+          </p>
+          <p className="flex items-center text-lg">
+            <Phone className="mr-3 text-blue-500" size={24} />
+            (81) 81 98218-0172 (WhatsApp)
+          </p>
+          <p className="text-lg">
+            Estamos disponíveis para atendê-lo de segunda a sexta-feira, das 9h às 18h. Sábado de 8h as 12h.
+          </p>
+          <p className="text-lg">
+            Ou preencha o formulário ao lado e entraremos em contato o mais breve possível.
+          </p>
+        </div>
+
+        {/* Contact Form */}
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {/* PF/PJ Selection */}
+            <FormField
+              control={form.control}
+              name="personType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-lg mb-2 block">Você é:</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex space-x-4"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="pf" id="pf" />
+                        <Label htmlFor="pf">Pessoa Física</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="pj" id="pj" />
+                        <Label htmlFor="pj">Pessoa Jurídica</Label>
+                      </div>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="name" className="text-lg">Nome Completo</FormLabel>
+                  <FormControl>
+                    <Input id="name" type="text" placeholder="Seu nome" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="email" className="text-lg">Email</FormLabel>
+                  <FormControl>
+                    <Input id="email" type="email" placeholder="seu.email@exemplo.com" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="message"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel htmlFor="message" className="text-lg">Mensagem</FormLabel>
+                  <FormControl>
+                    <Textarea id="message" placeholder="Sua mensagem..." rows={5} className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="w-full py-3 text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
+              Enviar Mensagem
+            </Button>
+          </form>
+        </Form>
+      </div>
+    </section>
   );
-}
+};
+
+export default ContactForm;
