@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { Mailer, MailerSend } from "https://deno.land/x/mailer@1.0.1/mod.ts";
+import { Mailer, MailerSend } from "https://esm.sh/mailer@1.0.1";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
