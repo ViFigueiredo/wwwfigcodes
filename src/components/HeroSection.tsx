@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { Link as ScrollLink } from 'react-scroll';
 
 const HeroSection = () => {
   return (
@@ -18,16 +19,16 @@ const HeroSection = () => {
             Na Figcodes, criamos softwares, automações e websites que impulsionam o seu negócio. Tecnologia de ponta para resultados extraordinários.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up animation-delay-600">
-            <a href="#services-section">
+            <ScrollLink to="services-section" spy={true} smooth={true} offset={-80} duration={500}>
               <Button size="lg" className="bg-white text-blue-700 hover:bg-gray-200 transition-all duration-300 transform hover:scale-105">
                 Nossos Serviços
               </Button>
-            </a>
-            <a href="#contact-form">
+            </ScrollLink>
+            <ScrollLink to="contact-form" spy={true} smooth={true} offset={-80} duration={500}>
               <Button size="lg" variant="outline" className="text-white border-white hover:bg-white hover:text-blue-700 transition-all duration-300 transform hover:scale-105">
                 Fale Conosco <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
-            </a>
+            </ScrollLink>
           </div>
         </div>
         <div className="md:w-1/2 flex justify-center items-center animate-fade-in-up animation-delay-900">
