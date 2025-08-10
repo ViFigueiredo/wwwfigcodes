@@ -25,8 +25,9 @@ serve(async (req) => {
     }
 
     // --- SMTP Configuration ---
+    // Switching to port 587 for STARTTLS, which is better supported by the library.
     const smtpHost = Deno.env.get('SMTP_HOST');
-    const smtpPort = parseInt(Deno.env.get('SMTP_PORT') || '465');
+    const smtpPort = parseInt(Deno.env.get('SMTP_PORT') || '587');
     const smtpUsername = Deno.env.get('SMTP_USERNAME');
     const smtpPassword = Deno.env.get('SMTP_PASSWORD');
     const adminEmail = 'contato@figcodes.tech';
@@ -36,7 +37,6 @@ serve(async (req) => {
       throw new Error('SMTP credentials are not configured in environment variables.');
     }
     
-    // Use the authenticated user as the "from" address to comply with SMTP security policies.
     const fromEmail = smtpUsername;
 
     console.log(`Attempting to connect to SMTP server: ${smtpHost}:${smtpPort} with user ${smtpUsername}`);
@@ -46,7 +46,7 @@ serve(async (req) => {
     await client.connect({
       hostname: smtpHost,
       port: smtpPort,
-      tls: smtpPort === 465,
+      tls: true, // Enable STARTTLS for port 587
       username: smtpUsername,
       password: smtpPassword,
     });
@@ -69,7 +69,6 @@ serve(async (req) => {
       subject: `Nova Mensagem de Contato - ${name}`,
       content: adminEmailBody,
       headers: {
-        // When admin replies, it goes to the customer's email.
         'Reply-To': email,
       },
     });
@@ -95,7 +94,6 @@ serve(async (req) => {
       subject: 'Recebemos sua mensagem - Figcodes',
       content: customerEmailBody,
       headers: {
-        // When customer replies, it goes to the admin contact email.
         'Reply-To': adminEmail,
       }
     });
