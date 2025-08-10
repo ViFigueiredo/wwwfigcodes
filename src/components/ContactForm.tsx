@@ -67,13 +67,13 @@ const ContactForm: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
         {/* Contact Information */}
-        <div className="space-y-6 text-gray-700">
+        <div className="space-y-6 text-gray-700 text-center md:text-left">
           <h3 className="text-xl md:text-2xl font-semibold text-blue-600">Informações de Contato</h3>
-          <p className="flex items-center text-base md:text-lg">
+          <p className="flex items-center text-base md:text-lg justify-center md:justify-start">
             <Mail className="mr-3 text-blue-500" size={24} />
             contato@figcodes.tech
           </p>
-          <p className="flex items-center text-base md:text-lg">
+          <p className="flex items-center text-base md:text-lg justify-center md:justify-start">
             <Phone className="mr-3 text-blue-500" size={24} />
             (81) 81 98218-0172 (WhatsApp)
           </p>
@@ -99,7 +99,7 @@ const ContactForm: React.FC = () => {
                     <RadioGroup
                       onValueChange={field.onChange}
                       defaultValue={field.value}
-                      className="flex space-x-4"
+                      className="flex space-x-4 justify-center md:justify-start"
                     >
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="pf" id="pf" />
