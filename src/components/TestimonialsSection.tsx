@@ -70,7 +70,7 @@ const TestimonialsSection = () => {
   return (
     <section id="testimonials-section" className="py-20 bg-gray-50">
       <div className="container mx-auto px-4">
-        <h2 className="text-4xl font-bold text-center mb-4">O que nossos clientes dizem</h2>
+        <h2 className="text-4xl font-bold text-center mb-4 text-gray-800">O que nossos clientes dizem</h2>
         <p className="text-lg text-gray-600 text-center mb-12">Depoimentos de quem confia em nosso trabalho.</p>
         
         <div className="relative">
