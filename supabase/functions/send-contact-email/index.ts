@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { Mail } from "https://deno.land/x/deno_mail@v0.2.0/mod.ts";
+import { Mailer, MailerSend } from "https://deno.land/x/mailer@1.0.1/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -23,7 +23,6 @@ serve(async (req) => {
       });
     }
 
-    // --- SMTP Configuration ---
     const smtpHost = Deno.env.get('SMTP_HOST');
     const smtpPort = parseInt(Deno.env.get('SMTP_PORT') || '587');
     const smtpUsername = Deno.env.get('SMTP_USERNAME');
@@ -31,21 +30,18 @@ serve(async (req) => {
     const adminEmail = 'contato@figcodes.tech';
 
     if (!smtpHost || !smtpUsername || !smtpPassword) {
-      console.error("SMTP environment variables are not fully configured.");
       throw new Error('SMTP credentials are not configured in environment variables.');
     }
-    
-    const fromEmail = smtpUsername;
 
-    // --- Create Mail instance ---
-    const mail = new Mail({
-      smtp: {
-        host: smtpHost,
-        port: smtpPort,
-        username: smtpUsername,
-        password: smtpPassword,
-      },
+    const mailer = new Mailer({
+      hostname: smtpHost,
+      port: smtpPort,
+      username: smtpUsername,
+      password: smtpPassword,
+      useSsl: smtpPort === 465, // Use SSL for port 465, STARTTLS for others
     });
+
+    const fromEmail = smtpUsername;
 
     // --- 1. Send Notification Email to Admin ---
     const adminEmailBody = `
@@ -57,19 +53,14 @@ serve(async (req) => {
       ${message}
     `;
 
-    await mail.send({
-      from: {
-        name: "Figcodes Contato",
-        email: fromEmail,
-      },
+    const adminMail: MailerSend = {
+      from: fromEmail,
       to: adminEmail,
       subject: `Nova Mensagem de Contato - ${name}`,
       content: adminEmailBody,
-      headers: {
-        'Reply-To': email,
-      },
-    });
-
+      replyTo: email,
+    };
+    await mailer.send(adminMail);
     console.log(`Admin notification sent to ${adminEmail}`);
 
     // --- 2. Send Confirmation Email to Customer ---
@@ -85,19 +76,14 @@ serve(async (req) => {
       Equipe Figcodes
     `;
 
-    await mail.send({
-      from: {
-        name: "Figcodes",
-        email: fromEmail,
-      },
+    const customerMail: MailerSend = {
+      from: fromEmail,
       to: email,
       subject: 'Recebemos sua mensagem - Figcodes',
       content: customerEmailBody,
-      headers: {
-        'Reply-To': adminEmail,
-      }
-    });
-
+      replyTo: adminEmail,
+    };
+    await mailer.send(customerMail);
     console.log(`Confirmation email sent to ${email}`);
 
     return new Response(JSON.stringify({ message: 'Emails sent successfully!' }), {
