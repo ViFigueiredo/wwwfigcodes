@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { SmtpClient } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': 'https://figcodes.tech', // 🔹 Troque para o domínio do seu site
+  'Access-Control-Allow-Origin': '*', // Permitir qualquer origem
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
