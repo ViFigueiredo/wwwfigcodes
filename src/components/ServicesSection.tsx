@@ -3,7 +3,7 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import {
-  Dialog, // Adicionado Dialog
+  Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -13,7 +13,7 @@ import {
 import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, ArrowRightCircle, MessageSquareText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useEmblaCarousel from 'embla-carousel-react';
-import PlanSimulatorModal from './PlanSimulatorModal'; // Importando o novo componente
+import PlanSimulatorModal from './PlanSimulatorModal';
 
 const servicesData = [
   {
@@ -64,8 +64,7 @@ const servicesData = [
 ];
 
 const ServicesSection = () => {
-  const phoneNumber = "5511999999999"; // Use o mesmo número de WhatsApp do HeroSection
-  // const whatsappQuoteMessage = encodeURIComponent("Olá! Gostaria de simular um orçamento para os serviços da Figcodes. Código: ORCAMENTO_WEB"); // Removido, pois a mensagem será gerada no modal
+  const phoneNumber = "5511999999999";
 
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
   const [selectedIndex, setSelectedIndex] = React.useState(0);
@@ -97,9 +96,9 @@ const ServicesSection = () => {
 
       <div className="relative mb-16">
         <div className="overflow-hidden" ref={emblaRef}>
-          <div className="flex -ml-4"> {/* Negative margin to offset padding on items */}
+          <div className="flex -ml-4">
             {servicesData.map((service, index) => (
-              <div key={index} className="flex-none w-full sm:w-1/2 lg:w-1/3 px-4"> {/* Adjust width for responsiveness */}
+              <div key={index} className="flex-none w-full sm:w-1/2 lg:w-1/3 px-4">
                 <div
                   className="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl h-full"
                 >
@@ -172,11 +171,11 @@ const ServicesSection = () => {
         <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
           Simule um orçamento personalizado e descubra como a Figcodes pode transformar sua empresa.
         </p>
-        <Dialog> {/* Adicionado Dialog para o botão de simulação */}
+        <Dialog>
           <DialogTrigger asChild>
             <Button
               size="lg"
-              className="bg-green-500 hover:bg-green-600 text-white text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center gap-2"
+              className="bg-green-500 hover:bg-green-600 text-white text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center gap-2 mx-auto"
             >
               Simular Orçamento <ArrowRight className="h-5 w-5" />
             </Button>
