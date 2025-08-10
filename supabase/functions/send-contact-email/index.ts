@@ -25,12 +25,18 @@ serve(async (req) => {
     }
 
     // --- SMTP Configuration ---
-    // Switching to port 587 for STARTTLS, which is better supported by the library.
     const smtpHost = Deno.env.get('SMTP_HOST');
     const smtpPort = parseInt(Deno.env.get('SMTP_PORT') || '587');
     const smtpUsername = Deno.env.get('SMTP_USERNAME');
     const smtpPassword = Deno.env.get('SMTP_PASSWORD');
     const adminEmail = 'contato@figcodes.tech';
+
+    // --- Debugging Logs ---
+    console.log("--- Reading SMTP Configuration ---");
+    console.log(`Host: ${smtpHost}`);
+    console.log(`Port: ${smtpPort}`);
+    console.log(`Username: ${smtpUsername}`);
+    console.log("---------------------------------");
 
     if (!smtpHost || !smtpUsername || !smtpPassword) {
       console.error("SMTP environment variables are not fully configured.");
