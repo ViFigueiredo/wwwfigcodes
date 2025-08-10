@@ -63,7 +63,12 @@ const Footer = () => {
 
       {/* Direitos Autorais */}
       <div className="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
-        <p>&copy; {currentYear} Figcodes. Todos os direitos reservados.</p>
+        <p className="mb-2">&copy; {currentYear} Figcodes. Todos os direitos reservados.</p>
+        <div className="flex justify-center space-x-4">
+          <Link to="/termos-de-uso" className="hover:text-white transition-colors text-sm">Termos de Uso</Link>
+          <span className="text-gray-500">|</span>
+          <Link to="/politica-de-privacidade" className="hover:text-white transition-colors text-sm">Política de Privacidade</Link>
+        </div>
       </div>
     </footer>
   );

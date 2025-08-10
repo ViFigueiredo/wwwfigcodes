@@ -1,18 +1,48 @@
 "use client";
 
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, Outlet } from 'react-router-dom';
+
+// Global Components
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import ScrollToTop from './components/ScrollToTop';
+import ScrollToTopButton from './components/ScrollToTopButton';
+import { Toaster } from "@/components/ui/sonner";
+
+// Home Page Sections
 import HeroSection from './components/HeroSection';
 import WhyChooseUsSection from './components/WhyChooseUsSection';
 import ServicesSection from './components/ServicesSection';
 import TestimonialsSection from './components/TestimonialsSection';
-import CEOSection from './components/CEOSection'; // Corrigido o casing aqui
+import CEOSection from './components/CEOSection';
 import ContactForm from './components/ContactForm';
-import Footer from './components/Footer';
-import WhatsUpLeadsPage from './pages/WhatsUpLeadsPage';
-import ScrollToTop from './components/ScrollToTop';
 
+// Pages
+import WhatsUpLeadsPage from './pages/WhatsUpLeadsPage';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import TermsOfUsePage from './pages/TermsOfUsePage';
+import LoginPage from './pages/LoginPage';
+import AdminLoginPage from './pages/AdminLoginPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import AdminClientsPage from './pages/AdminClientsPage';
+import AdminUsersPage from './pages/AdminUsersPage';
+import AdminBillingPage from './pages/AdminBillingPage';
+import NotFound from './pages/NotFound';
+
+// Layout for public pages that includes Navbar and Footer
+const MainLayout = () => (
+  <>
+    <Navbar />
+    <main>
+      <Outlet />
+    </main>
+    <Footer />
+    <ScrollToTopButton />
+  </>
+);
+
+// Home Page Component
 const Home = () => {
   const location = useLocation();
 
@@ -31,7 +61,7 @@ const Home = () => {
       <WhyChooseUsSection />
       <ServicesSection />
       <TestimonialsSection />
-      <CEOSection /> {/* Usando o nome corrigido */}
+      <CEOSection />
       <ContactForm />
     </>
   );
@@ -39,15 +69,30 @@ const Home = () => {
 
 function App() {
   return (
-    <Router>
+    <>
       <ScrollToTop />
-      <Navbar />
+      <Toaster richColors position="top-right" />
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/whatsupleads" element={<WhatsUpLeadsPage />} />
+        {/* Public pages with Navbar and Footer */}
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/whatsupleads" element={<WhatsUpLeadsPage />} />
+          <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
+          <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
+        </Route>
+
+        {/* Standalone pages (Login, Admin) */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/login/admin" element={<AdminLoginPage />} />
+        <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+        <Route path="/admin/clients" element={<AdminClientsPage />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
+        <Route path="/admin/billing" element={<AdminBillingPage />} />
+
+        {/* Catch-all for 404 */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
-      <Footer />
-    </Router>
+    </>
   );
 }
 
