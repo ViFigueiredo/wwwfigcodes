@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { SmtpClient } from "https://esm.sh/denomail@2.0.0";
+import { createTransport } from "npm:nodemailer";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -12,8 +12,6 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
-
-  const client = new SmtpClient();
 
   try {
     const { name, email, message, personType } = await req.json();
@@ -35,11 +33,14 @@ serve(async (req) => {
       throw new Error('SMTP credentials are not configured in environment variables.');
     }
 
-    await client.connect({
-      hostname: smtpHost,
+    const transporter = createTransport({
+      host: smtpHost,
       port: smtpPort,
-      username: smtpUsername,
-      password: smtpPassword,
+      secure: smtpPort === 465, // true for 465, false for other ports
+      auth: {
+        user: smtpUsername,
+        pass: smtpPassword,
+      },
     });
 
     // --- 1. Send Notification Email to Admin ---
@@ -51,12 +52,12 @@ serve(async (req) => {
       Mensagem:
       ${message}
     `;
-    await client.send({
+    await transporter.sendMail({
       from: `"${name}" <${smtpUsername}>`,
       to: adminEmail,
       replyTo: email,
       subject: `Nova Mensagem de Contato - ${name}`,
-      content: adminMailContent,
+      text: adminMailContent,
     });
     console.log(`Admin notification sent to ${adminEmail}`);
 
@@ -72,12 +73,12 @@ serve(async (req) => {
       Atenciosamente,
       Equipe Figcodes
     `;
-    await client.send({
+    await transporter.sendMail({
       from: `"Figcodes" <${smtpUsername}>`,
       to: email,
       replyTo: adminEmail,
       subject: 'Recebemos sua mensagem - Figcodes',
-      content: customerMailContent,
+      text: customerMailContent,
     });
     console.log(`Confirmation email sent to ${email}`);
 
@@ -92,9 +93,5 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     });
-  } finally {
-    if (client.isConnected()) {
-      await client.close();
-    }
   }
 });
