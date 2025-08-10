@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, Settings } from 'lucide-react'; // Importando Settings
+import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, ArrowRightCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useEmblaCarousel from 'embla-carousel-react';
 
@@ -56,7 +56,7 @@ const servicesData = [
   },
   {
     title: "Robôs Personalizados",
-    icon: Settings, // Usando Settings para Robôs Personalizados
+    icon: Bot, // Using Bot icon as 'Robot' is not available
     modalTitle: "Robôs Personalizados",
     modalContent: "Construção de robôs personalizados de acordo com a sua demanda específica, automatizando tarefas complexas e repetitivas.",
   },
