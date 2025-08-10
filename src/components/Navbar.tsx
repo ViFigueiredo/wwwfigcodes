@@ -49,7 +49,7 @@ const Navbar = () => {
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         {/* Logo */}
         <RouterLink to="/" className="flex items-center">
-          <img src="/figcodes.png" alt="Figcodes Logo" className="h-16 w-auto" /> {/* Caminho e tamanho da logo ajustados */}
+          <img src="/logo.png" alt="Figcodes Logo" className="h-16 w-auto" /> {/* Caminho e tamanho da logo ajustados */}
         </RouterLink>
 
         {/* Desktop Nav */}
@@ -60,9 +60,6 @@ const Navbar = () => {
               <RouterLink to="/whatsupleads" className="text-gray-700 hover:text-blue-600 transition-colors font-medium">WhatsUpLeads</RouterLink>
             </>
           )}
-          <RouterLink to="/login">
-            <Button>Área do Cliente</Button>
-          </RouterLink>
         </div>
 
         {/* Mobile Nav Button */}

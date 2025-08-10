@@ -22,12 +22,6 @@ import ContactForm from './components/ContactForm';
 import WhatsUpLeadsPage from './pages/WhatsUpLeadsPage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsOfUsePage from './pages/TermsOfUsePage';
-import LoginPage from './pages/LoginPage';
-import AdminLoginPage from './pages/AdminLoginPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
-import AdminClientsPage from './pages/AdminClientsPage';
-import AdminUsersPage from './pages/AdminUsersPage';
-import AdminBillingPage from './pages/AdminBillingPage';
 import NotFound from './pages/NotFound';
 
 // Layout for public pages that includes Navbar and Footer
@@ -88,14 +82,6 @@ function App() {
           <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
         </Route>
-
-        {/* Standalone pages (Login, Admin) */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/login/admin" element={<AdminLoginPage />} />
-        <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-        <Route path="/admin/clients" element={<AdminClientsPage />} />
-        <Route path="/admin/users" element={<AdminUsersPage />} />
-        <Route path="/admin/billing" element={<AdminBillingPage />} />
 
         {/* Catch-all for 404 */}
         <Route path="*" element={<NotFound />} />

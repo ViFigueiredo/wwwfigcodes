@@ -19,19 +19,19 @@ export const servicesData = [ // Exporting servicesData
   {
     title: "Chatbot",
     icon: MessageSquareText,
-    modalTitle: "Chatbot (Typebot)",
+    modalTitle: "Chatbot",
     modalContent: "Fluxos de atendimento robotizados para vendas ou atendimento ao cliente podendo ser integrado inteligencia artificial ou não.",
   },
   {
     title: "Sistema de Multiatendimento",
     icon: MessageSquareMore,
-    modalTitle: "Sistema de Multiatendimento (Chatwoot)",
+    modalTitle: "Sistema de Multiatendimento",
     modalContent: "Sistema de chat que permite vários usuários conectados ao mesmo tempo em um único número de contato.",
   },
   {
     title: "Automação de Processos",
     icon: Cog,
-    modalTitle: "Automação de Processos (N8N)",
+    modalTitle: "Automação de Processos",
     modalContent: "Sistema de coleta, leitura e escrita e workflows que pode ou não utilizar inteligencia artificial para automatizar processos.",
   },
   {

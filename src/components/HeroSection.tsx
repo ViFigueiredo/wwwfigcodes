@@ -15,7 +15,7 @@ const HeroSection = () => {
       <div className="container mx-auto flex flex-col md:flex-row items-center justify-center gap-12 max-w-6xl">
         <div className="md:w-1/2 text-left space-y-6">
           <h1 className="text-5xl md:text-6xl font-extrabold leading-tight animate-fade-in-up">
-            Automação Inteligente para Negócios de Verdade.
+            Automação Inteligente para Negócios de Verdade
           </h1>
           <p className="text-xl md:text-2xl opacity-90 animate-fade-in-up animation-delay-200">
             Impulsione seu sucesso com soluções personalizadas em tecnologia, automação e comunicação digital.

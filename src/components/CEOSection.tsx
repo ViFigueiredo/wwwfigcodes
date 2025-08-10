@@ -10,7 +10,7 @@ const CEOSection = () => {
       <div className="flex flex-col md:flex-row items-center justify-center gap-8 max-w-4xl mx-auto">
         <div className="flex-shrink-0">
           <img
-            src="/placeholder-ceo.jpg" // Placeholder for CEO photo
+            src="/vifigueiredo.jpeg" // Placeholder for CEO photo
             alt="Vini Figueiredo - CEO & Founder"
             className="w-48 h-48 rounded-full object-cover shadow-lg border-4 border-blue-600"
           />
