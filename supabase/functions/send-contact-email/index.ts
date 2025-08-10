@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import nodemailer from "https://esm.sh/nodemailer";
+import { send } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -33,53 +33,57 @@ serve(async (req) => {
       throw new Error('SMTP credentials are not configured in environment variables.');
     }
 
-    const transporter = nodemailer.createTransport({
+    // --- 1. Send Notification Email to Admin ---
+    const adminMailContent = `
+      Nova mensagem do formulário de contato do site:
+      Nome: ${name}
+      Email: ${email}
+      Tipo de Pessoa: ${personType === 'pf' ? 'Pessoa Física' : 'Pessoa Jurídica'}
+      Mensagem:
+      ${message}
+    `;
+    await send({
+      from: `"${name}" <${smtpUsername}>`,
+      to: adminEmail,
+      replyTo: email,
+      subject: `Nova Mensagem de Contato - ${name}`,
+      content: adminMailContent,
       host: smtpHost,
       port: smtpPort,
-      secure: smtpPort === 465, // true for 465, false for other ports
+      secure: smtpPort === 465,
       auth: {
         user: smtpUsername,
         pass: smtpPassword,
       },
     });
-
-    // --- 1. Send Notification Email to Admin ---
-    const adminMailOptions = {
-      from: `"${name}" <${smtpUsername}>`,
-      to: adminEmail,
-      subject: `Nova Mensagem de Contato - ${name}`,
-      text: `
-        Nova mensagem do formulário de contato do site:
-        Nome: ${name}
-        Email: ${email}
-        Tipo de Pessoa: ${personType === 'pf' ? 'Pessoa Física' : 'Pessoa Jurídica'}
-        Mensagem:
-        ${message}
-      `,
-      replyTo: email,
-    };
-    await transporter.sendMail(adminMailOptions);
     console.log(`Admin notification sent to ${adminEmail}`);
 
     // --- 2. Send Confirmation Email to Customer ---
-    const customerMailOptions = {
+    const customerMailContent = `
+      Olá ${name},
+      Obrigado por entrar em contato com a Figcodes!
+      Recebemos sua mensagem e nossa equipe entrará em contato com você em breve.
+      Resumo da sua mensagem:
+      --------------------------------
+      ${message}
+      --------------------------------
+      Atenciosamente,
+      Equipe Figcodes
+    `;
+    await send({
       from: `"Figcodes" <${smtpUsername}>`,
       to: email,
-      subject: 'Recebemos sua mensagem - Figcodes',
-      text: `
-        Olá ${name},
-        Obrigado por entrar em contato com a Figcodes!
-        Recebemos sua mensagem e nossa equipe entrará em contato com você em breve.
-        Resumo da sua mensagem:
-        --------------------------------
-        ${message}
-        --------------------------------
-        Atenciosamente,
-        Equipe Figcodes
-      `,
       replyTo: adminEmail,
-    };
-    await transporter.sendMail(customerMailOptions);
+      subject: 'Recebemos sua mensagem - Figcodes',
+      content: customerMailContent,
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUsername,
+        pass: smtpPassword,
+      },
+    });
     console.log(`Confirmation email sent to ${email}`);
 
     return new Response(JSON.stringify({ message: 'Emails sent successfully!' }), {
