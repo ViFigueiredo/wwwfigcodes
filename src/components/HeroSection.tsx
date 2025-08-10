@@ -3,11 +3,12 @@
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from 'lucide-react';
+import { Dialog, DialogTrigger } from "@/components/ui/dialog"; // Import Dialog and DialogTrigger
+import PlanSimulatorModal from './PlanSimulatorModal'; // Import PlanSimulatorModal
+import { servicesData } from './ServicesSection'; // Import servicesData
 
 const HeroSection = () => {
-  // Substitua '5511999999999' pelo seu número de WhatsApp, incluindo o código do país e DDD.
   const phoneNumber = "558182180172";
-  const message = encodeURIComponent("Olá! Tenho interesse em solicitar uma proposta. Poderíamos conversar?");
 
   return (
     <section id="hero-section" className="relative w-full min-h-screen flex items-center justify-center text-center bg-gradient-to-r from-blue-700 to-purple-700 text-white p-4 pt-20 md:pt-0">
@@ -19,15 +20,17 @@ const HeroSection = () => {
           <p className="text-xl md:text-2xl opacity-90 animate-fade-in-up animation-delay-200">
             Impulsione seu sucesso com soluções personalizadas em tecnologia, automação e comunicação digital.
           </p>
-          <Button
-            asChild // Use asChild to render Button as an <a> tag
-            size="lg"
-            className="bg-white text-blue-700 hover:bg-gray-100 hover:text-blue-800 text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center gap-2 animate-fade-in-up animation-delay-400"
-          >
-            <a href={`https://wa.me/${phoneNumber}?text=${message}`} target="_blank" rel="noopener noreferrer">
-              Solicite uma Proposta <ArrowRight className="h-5 w-5" />
-            </a>
-          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                size="lg"
+                className="bg-white text-blue-700 hover:bg-gray-100 hover:text-blue-800 text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center gap-2 animate-fade-in-up animation-delay-400"
+              >
+                Solicite uma Proposta <ArrowRight className="h-5 w-5" />
+              </Button>
+            </DialogTrigger>
+            <PlanSimulatorModal services={servicesData} phoneNumber={phoneNumber} />
+          </Dialog>
         </div>
         <div className="md:w-1/2 flex justify-center items-center animate-fade-in-up animation-delay-600">
           <img

@@ -15,7 +15,7 @@ import { Link } from 'react-router-dom';
 import useEmblaCarousel from 'embla-carousel-react';
 import PlanSimulatorModal from './PlanSimulatorModal';
 
-const servicesData = [
+export const servicesData = [ // Exporting servicesData
   {
     title: "Chatbot",
     icon: MessageSquareText,
