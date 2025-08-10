@@ -10,8 +10,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight } from 'lucide-react'; // 'Robot' changed to 'Bot'
+import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, ArrowRightCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import useEmblaCarousel from 'embla-carousel-react';
 
 const servicesData = [
   {
@@ -65,6 +66,27 @@ const ServicesSection = () => {
   const phoneNumber = "5511999999999"; // Use o mesmo número de WhatsApp do HeroSection
   const whatsappQuoteMessage = encodeURIComponent("Olá! Gostaria de simular um orçamento para os serviços da Figcodes. Código: ORCAMENTO_WEB");
 
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
+  const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const [scrollSnaps, setScrollSnaps] = React.useState<number[]>([]);
+
+  const scrollTo = React.useCallback((index: number) => {
+    emblaApi && emblaApi.scrollTo(index);
+  }, [emblaApi]);
+
+  const onSelect = React.useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi, setSelectedIndex]);
+
+  React.useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    setScrollSnaps(emblaApi.scrollSnapList());
+    emblaApi.on('select', onSelect);
+    emblaApi.on('reInit', onSelect);
+  }, [emblaApi, setScrollSnaps, onSelect]);
+
   return (
     <section id="services-section" className="container mx-auto px-4 py-16 text-center">
       <h2 className="text-4xl font-bold mb-6 text-blue-700">Nossos Serviços</h2>
@@ -72,42 +94,76 @@ const ServicesSection = () => {
         Descubra as soluções inovadoras que a Figcodes oferece para impulsionar o seu negócio.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-        {servicesData.map((service, index) => (
-          <div
-            key={index}
-            className="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl"
-          >
-            {service.icon && <service.icon className="h-12 w-12 text-blue-600 mb-4" />}
-            <h3 className="text-2xl font-semibold text-gray-800 mb-4">{service.title}</h3>
-            {service.isLink ? (
-              <Link
-                to={`${service.linkTo}#${service.linkSectionId}`}
-                className="mt-auto w-full"
-              >
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full text-lg">
-                  Saiba Mais
-                </Button>
-              </Link>
-            ) : (
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full text-lg mt-auto w-full">
-                    Saiba Mais
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-[425px]">
-                  <DialogHeader>
-                    <DialogTitle>{service.modalTitle}</DialogTitle>
-                    <DialogDescription>
-                      {service.modalContent}
-                    </DialogDescription>
-                  </DialogHeader>
-                </DialogContent>
-              </Dialog>
-            )}
+      <div className="relative mb-16">
+        <div className="overflow-hidden" ref={emblaRef}>
+          <div className="flex -ml-4"> {/* Negative margin to offset padding on items */}
+            {servicesData.map((service, index) => (
+              <div key={index} className="flex-none w-full sm:w-1/2 lg:w-1/3 px-4"> {/* Adjust width for responsiveness */}
+                <div
+                  className="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl h-full"
+                >
+                  {service.icon && <service.icon className="h-12 w-12 text-blue-600 mb-4" />}
+                  <h3 className="text-2xl font-semibold text-gray-800 mb-4">{service.title}</h3>
+                  {service.isLink ? (
+                    <Link
+                      to={`${service.linkTo}#${service.linkSectionId}`}
+                      className="mt-auto w-full"
+                    >
+                      <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full text-lg">
+                        Saiba Mais
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-full text-lg mt-auto w-full">
+                          Saiba Mais
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>{service.modalTitle}</DialogTitle>
+                          <DialogDescription>
+                            {service.modalContent}
+                          </DialogDescription>
+                        </DialogHeader>
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
+
+        {/* Navigation Buttons */}
+        <Button
+          className="absolute top-1/2 left-0 -translate-y-1/2 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 shadow-md z-10"
+          onClick={() => emblaApi && emblaApi.scrollPrev()}
+          size="icon"
+        >
+          <ArrowLeft className="h-6 w-6" />
+        </Button>
+        <Button
+          className="absolute top-1/2 right-0 -translate-y-1/2 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 shadow-md z-10"
+          onClick={() => emblaApi && emblaApi.scrollNext()}
+          size="icon"
+        >
+          <ArrowRight className="h-6 w-6" />
+        </Button>
+
+        {/* Dots */}
+        <div className="flex justify-center mt-8 space-x-2">
+          {scrollSnaps.map((_, index) => (
+            <button
+              key={index}
+              className={`h-3 w-3 rounded-full transition-colors duration-200 ${
+                index === selectedIndex ? 'bg-blue-600' : 'bg-gray-300 hover:bg-gray-400'
+              }`}
+              onClick={() => scrollTo(index)}
+            />
+          ))}
+        </div>
       </div>
 
       <div className="mt-12">

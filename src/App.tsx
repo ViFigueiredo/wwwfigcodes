@@ -5,9 +5,9 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-route
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import WhyChooseUsSection from './components/WhyChooseUsSection';
-import ServicesSection from './components/ServicesSection'; // Updated import
+import ServicesSection from './components/ServicesSection';
 import TestimonialsSection from './components/TestimonialsSection';
-import CeoSection from './components/CeoSection';
+import CEOSection from './components/CEOSection'; // Corrigido o casing aqui
 import ContactForm from './components/ContactForm';
 import Footer from './components/Footer';
 import WhatsUpLeadsPage from './pages/WhatsUpLeadsPage';
@@ -29,9 +29,9 @@ const Home = () => {
     <>
       <HeroSection />
       <WhyChooseUsSection />
-      <ServicesSection /> {/* Updated component name */}
+      <ServicesSection />
       <TestimonialsSection />
-      <CeoSection />
+      <CEOSection /> {/* Usando o nome corrigido */}
       <ContactForm />
     </>
   );
