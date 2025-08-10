@@ -19,12 +19,12 @@ const HeroSection = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up animation-delay-600">
             <a href="#services-section">
-              <Button size="lg" className="bg-white text-blue-700 hover:bg-gray-200 transition-transform transform hover:scale-105">
+              <Button size="lg" className="bg-white text-blue-700 hover:bg-gray-200 transition-all duration-300 transform hover:scale-105">
                 Nossos Serviços
               </Button>
             </a>
             <a href="#contact-form">
-              <Button size="lg" variant="outline" className="text-white border-white hover:bg-white hover:text-blue-700 transition-transform transform hover:scale-105">
+              <Button size="lg" variant="outline" className="text-white border-white hover:bg-white hover:text-blue-700 transition-all duration-300 transform hover:scale-105">
                 Fale Conosco <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </a>
