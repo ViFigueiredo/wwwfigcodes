@@ -127,7 +127,7 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
         </div>
 
         <Button onClick={generateQuoteMessage} className="mt-4 bg-blue-600 hover:bg-blue-700 text-white">
-          Gerar Mensagem de Orçamento
+          Solicitar Orçamento
         </Button>
 
         {generatedMessage && (
