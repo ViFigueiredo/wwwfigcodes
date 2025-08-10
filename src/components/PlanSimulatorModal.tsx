@@ -24,6 +24,16 @@ interface PlanSimulatorModalProps {
   phoneNumber: string;
 }
 
+const serviceCodes: { [key: string]: string } = {
+  "Chatbot": "1",
+  "Sistema de Multiatendimento": "2",
+  "Automação de Processos": "3",
+  "Inteligência Artificial": "4",
+  "Sites e Landing Pages": "5",
+  "Disparo de WhatsApp": "6",
+  "Robôs Personalizados": "7",
+};
+
 const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phoneNumber }) => {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [whatsappConnections, setWhatsappConnections] = useState<number>(1);
@@ -47,7 +57,18 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
   }, []);
 
   const generateQuoteMessage = useCallback(() => {
-    let message = "Olá! Gostaria de simular um orçamento para os serviços da Figcodes com a seguinte composição:\n\n";
+    let code = "#";
+    selectedServices.sort((a, b) => {
+      const codeA = serviceCodes[a] || "";
+      const codeB = serviceCodes[b] || "";
+      return codeA.localeCompare(codeB);
+    }).forEach(service => {
+      code += serviceCodes[service] || "";
+    });
+    code += `W${whatsappConnections}`;
+    code += `U${numUsers}`;
+
+    let message = `Olá! Gostaria de simular um orçamento para os serviços da Figcodes com a seguinte composição:\n\n`;
 
     if (selectedServices.length > 0) {
       message += "Serviços Selecionados:\n";
@@ -61,7 +82,7 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
 
     message += `Conexões de WhatsApp: ${whatsappConnections}\n`;
     message += `Número de Usuários: ${numUsers}\n\n`;
-    message += "Aguardando seu contato para mais detalhes. Código: ORCAMENTO_WEB_SIMULADOR";
+    message += `Aguardando seu contato para mais detalhes. Código: ${code}`;
 
     setGeneratedMessage(message);
   }, [selectedServices, whatsappConnections, numUsers]);
