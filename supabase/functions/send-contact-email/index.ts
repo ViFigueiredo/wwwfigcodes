@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { SmtpClient } from "https://deno.land/x/denomailer@1.0.2/mod.ts";
+import { Mail } from "https://deno.land/x/deno_mail@v0.2.0/mod.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -13,7 +13,6 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  let client;
   try {
     const { name, email, message, personType } = await req.json();
 
@@ -31,13 +30,6 @@ serve(async (req) => {
     const smtpPassword = Deno.env.get('SMTP_PASSWORD');
     const adminEmail = 'contato@figcodes.tech';
 
-    // --- Debugging Logs ---
-    console.log("--- Reading SMTP Configuration ---");
-    console.log(`Host: ${smtpHost}`);
-    console.log(`Port: ${smtpPort}`);
-    console.log(`Username: ${smtpUsername}`);
-    console.log("---------------------------------");
-
     if (!smtpHost || !smtpUsername || !smtpPassword) {
       console.error("SMTP environment variables are not fully configured.");
       throw new Error('SMTP credentials are not configured in environment variables.');
@@ -45,20 +37,15 @@ serve(async (req) => {
     
     const fromEmail = smtpUsername;
 
-    console.log(`Attempting to connect to SMTP server: ${smtpHost}:${smtpPort} with user ${smtpUsername}`);
-
-    // --- Connect to SMTP Server ---
-    client = new SmtpClient();
-    await client.connect({
-      hostname: smtpHost,
-      port: smtpPort,
-      username: smtpUsername,
-      password: smtpPassword,
-      // Denomailer uses useTls for STARTTLS
-      useTls: true,
+    // --- Create Mail instance ---
+    const mail = new Mail({
+      smtp: {
+        host: smtpHost,
+        port: smtpPort,
+        username: smtpUsername,
+        password: smtpPassword,
+      },
     });
-
-    console.log("SMTP connection successful.");
 
     // --- 1. Send Notification Email to Admin ---
     const adminEmailBody = `
@@ -70,8 +57,11 @@ serve(async (req) => {
       ${message}
     `;
 
-    await client.send({
-      from: fromEmail,
+    await mail.send({
+      from: {
+        name: "Figcodes Contato",
+        email: fromEmail,
+      },
       to: adminEmail,
       subject: `Nova Mensagem de Contato - ${name}`,
       content: adminEmailBody,
@@ -95,8 +85,11 @@ serve(async (req) => {
       Equipe Figcodes
     `;
 
-    await client.send({
-      from: fromEmail,
+    await mail.send({
+      from: {
+        name: "Figcodes",
+        email: fromEmail,
+      },
       to: email,
       subject: 'Recebemos sua mensagem - Figcodes',
       content: customerEmailBody,
@@ -118,14 +111,5 @@ serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     });
-  } finally {
-    if (client && client.isConnected()) {
-      try {
-        await client.close();
-        console.log("SMTP connection closed.");
-      } catch (closeError) {
-        console.error("Error closing SMTP connection:", closeError);
-      }
-    }
   }
 });
