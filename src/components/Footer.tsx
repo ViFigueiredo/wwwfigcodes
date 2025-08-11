@@ -9,8 +9,8 @@ const Footer = () => {
   const navLinks = [
     { to: 'hero-section', label: 'Início' },
     { to: 'services-section', label: 'Serviços' },
+    { to: 'testimonials-section', label: 'Experiências' },
     { to: 'ceo-section', label: 'Sobre Nós' },
-    { to: 'testimonials-section', label: 'Depoimentos' },
     { to: 'contact-form', label: 'Contato' },
   ];
 

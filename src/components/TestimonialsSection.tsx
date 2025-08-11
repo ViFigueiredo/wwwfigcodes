@@ -1,112 +1,85 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React from 'react';
 
 const testimonials = [
   {
     id: 1,
     company: 'Salgaderia da Villa',
-    text: 'A automação de pedidos via WhatsApp que a Figcodes implementou foi um divisor de águas. Nossas vendas aumentaram e a organização dos pedidos melhorou 100%.',
     logoUrl: '/clientes/salgaderiadavila.jpg',
   },
   {
     id: 2,
     company: 'Avantti Consultoria',
-    text: 'O sistema de gestão de clientes desenvolvido pela Figcodes otimizou todos os nossos processos internos. Ganhamos em produtividade e eficiência. Excelente trabalho!',
     logoUrl: '/clientes/avantticonsultoria.jpg',
   },
   {
     id: 3,
     company: 'Selfit Academias',
-    text: 'A solução de chatbot para atendimento ao cliente superou nossas expectativas. Conseguimos atender nossos alunos de forma mais rápida e eficaz, 24 horas por dia.',
     logoUrl: '/clientes/selfit.jpeg',
   },
   {
     id: 4,
     company: 'Origo Energia',
-    text: 'A Figcodes desenvolveu uma plataforma robusta que nos ajudou a gerenciar nossas operações de forma mais inteligente. A expertise técnica da equipe é impressionante.',
     logoUrl: '/clientes/origo.png',
   },
+  {
+    id: 5,
+    company: 'ABA Global School',
+    logoUrl: '/clientes/abaschool.png',
+  }
 ];
 
-const TestimonialsSection = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  const resetTimeout = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-  };
-
-  useEffect(() => {
-    resetTimeout();
-    timeoutRef.current = setTimeout(
-      () =>
-        setCurrentIndex((prevIndex) =>
-          prevIndex === testimonials.length - 1 ? 0 : prevIndex + 1
-        ),
-      5000 // Change slide every 5 seconds
-    );
-
-    return () => {
-      resetTimeout();
-    };
-  }, [currentIndex]);
-
-  const prevTestimonial = () => {
-    const isFirstSlide = currentIndex === 0;
-    const newIndex = isFirstSlide ? testimonials.length - 1 : currentIndex - 1;
-    setCurrentIndex(newIndex);
-  };
-
-  const nextTestimonial = () => {
-    const isLastSlide = currentIndex === testimonials.length - 1;
-    const newIndex = isLastSlide ? 0 : currentIndex + 1;
-    setCurrentIndex(newIndex);
-  };
+function TestimonialsSection() {
+  // Duplicamos as logos para criar o efeito de loop infinito
+  const duplicatedLogos = [...testimonials, ...testimonials];
 
   return (
     <section id="testimonials-section" className="py-20 bg-gray-50">
       <div className="container mx-auto px-4">
-        <h2 className="text-4xl font-bold text-center mb-4 text-blue-700">O que nossos clientes dizem</h2>
-        <p className="text-lg text-gray-600 text-center mb-12">Depoimentos de quem confia em nosso trabalho.</p>
+        <h2 className="text-4xl font-bold text-center mb-4 text-blue-700">Experiência profissional com grandes empresas</h2>
         
-        <div className="relative">
-          <div className="overflow-hidden">
-            <div 
-              className="flex transition-transform ease-in-out duration-500"
-              style={{ transform: `translateX(-${currentIndex * 100}%)` }}
-            >
-              {testimonials.map((testimonial) => (
-                <div key={testimonial.id} className="flex-[0_0_100%] min-w-0 relative px-4">
-                  <div className="bg-white p-8 rounded-lg shadow-md flex flex-col md:flex-row items-center text-center md:text-left">
-                    {/* Lado esquerdo - Logo */}
-                    <div className="w-full md:w-1/3 mb-6 md:mb-0 md:pr-8 flex flex-col items-center">
-                      <div className="w-40 h-40 mb-4 overflow-hidden rounded-md bg-gray-100 flex items-center justify-center">
-                        <img src={testimonial.logoUrl} alt={`${testimonial.company} logo`} className="max-w-full max-h-full object-contain p-2" />
-                      </div>
-                    </div>
-                    {/* Lado direito - Depoimento */}
-                    <div className="w-full md:w-2/3">
-                      <p className="text-lg text-gray-600 italic">"{testimonial.text}"</p>
-                    </div>
+        <div className="relative overflow-hidden">
+          <div className="flex animate-marquee">
+            {duplicatedLogos.map((testimonial, index) => (
+              <div
+                key={`${testimonial.id}-${index}`}
+                className="flex-shrink-0 px-4"
+                style={{ width: '33.333%' }}
+              >
+                <div className="bg-white p-6 md:p-8 rounded-lg shadow-md flex items-center justify-center">
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 md:w-36 md:h-36 lg:w-40 lg:h-40 overflow-hidden rounded-md bg-gray-100 flex items-center justify-center">
+                    <img
+                      src={testimonial.logoUrl}
+                      alt={`${testimonial.company} logo`}
+                      className="max-w-full max-h-full object-contain p-2 filter grayscale hover:grayscale-0 transition-all duration-300"
+                    />
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
-
-          {/* Navigation Buttons */}
-          <button onClick={prevTestimonial} className="absolute top-1/2 left-0 transform -translate-y-1/2 bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors z-10 hidden sm:block">
-            <ChevronLeft className="h-6 w-6 text-gray-700" />
-          </button>
-          <button onClick={nextTestimonial} className="absolute top-1/2 right-0 transform -translate-y-1/2 bg-white rounded-full p-2 shadow-md hover:bg-gray-100 transition-colors z-10 hidden sm:block">
-            <ChevronRight className="h-6 w-6 text-gray-700" />
-          </button>
         </div>
       </div>
+
+      <style>{`
+        @keyframes marquee {
+          0% {
+            transform: translateX(0%);
+          }
+          100% {
+            transform: translateX(-50%);
+          }
+        }
+        
+        .animate-marquee {
+          animation: marquee 15s linear infinite;
+        }
+        
+        .animate-marquee:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
     </section>
   );
 };
