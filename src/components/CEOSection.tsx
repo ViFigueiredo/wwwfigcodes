@@ -17,7 +17,7 @@ const CEOSection = () => {
               <CardTitle className="text-2xl md:text-3xl font-bold text-blue-600">Vinicius Figueiredo</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-base md:text-lg text-gray-700 mb-4">
+              <p className="text-base text-justify md:text-lg text-gray-700 mb-4">
                 "Na Figcodes, nossa missão é transformar ideias em realidade digital. Combinamos paixão por tecnologia com um compromisso inabalável com o sucesso de nossos clientes. Cada projeto é uma oportunidade de inovar e entregar soluções que não apenas atendem, mas superam as expectativas."
               </p>
               <p className="text-base text-gray-600 font-medium">

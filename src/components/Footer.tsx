@@ -62,6 +62,7 @@ const Footer = () => {
 
         <div className="mt-8 border-t border-gray-700 pt-8 text-center text-gray-400">
           <p>&copy; {new Date().getFullYear()} Figcodes. Todos os direitos reservados.</p>
+          <p>CNPJ 59.682.924/0001-68</p>
         </div>
       </div>
     </footer>
