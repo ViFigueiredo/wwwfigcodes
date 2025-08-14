@@ -75,7 +75,7 @@ const ContactForm: React.FC = () => {
           </p>
           <p className="flex items-center text-base md:text-lg justify-center md:justify-start">
             <Phone className="mr-3 text-blue-500" size={24} />
-            (81) 81 98218-0172 (WhatsApp)
+            (81) 98218-0172 (WhatsApp)
           </p>
           <p className="text-base md:text-lg">
             Estamos disponíveis para atendê-lo de segunda a sexta-feira, das 9h às 18h. Sábado de 8h as 12h.
