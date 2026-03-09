@@ -15,11 +15,6 @@ const solutions = [
     description: 'Sistema de chatbot multiusuário',
     link: '/figchat',
   },
-  {
-    title: 'Portal S4A',
-    description: 'Sistema de gerenciamento empresarial',
-    link: '/portal-s4a',
-  },
 ];
 
 const SolutionsSection = () => {
@@ -35,9 +30,9 @@ const SolutionsSection = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="flex flex-wrap justify-center gap-8">
           {solutions.map((solution, index) => (
-            <Link to={solution.link} key={index} className="group h-full block">
+            <Link to={solution.link} key={index} className="group flex flex-col w-full max-w-sm">
               <Card className="h-full flex flex-col relative overflow-hidden transition-all duration-300 ease-in-out hover:shadow-lg border-gray-200 cursor-pointer bg-white">
                 <CardHeader>
                   <CardTitle className="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
