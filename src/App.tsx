@@ -14,12 +14,15 @@ import { Toaster } from "@/components/ui/sonner";
 import HeroSection from './components/HeroSection';
 import WhyChooseUsSection from './components/WhyChooseUsSection';
 import ServicesSection from './components/ServicesSection';
+import SolutionsSection from './components/SolutionsSection';
 import TestimonialsSection from './components/TestimonialsSection';
 import CEOSection from './components/CEOSection';
 import ContactForm from './components/ContactForm';
 
 // Pages
 import WhatsUpLeadsPage from './pages/WhatsUpLeadsPage';
+import FigchatPage from './pages/FigchatPage';
+import PortalS4APage from './pages/PortalS4APage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsOfUsePage from './pages/TermsOfUsePage';
 import NotFound from './pages/NotFound';
@@ -54,6 +57,7 @@ const Home = () => {
       <HeroSection />
       <WhyChooseUsSection />
       <ServicesSection />
+      <SolutionsSection />
       <TestimonialsSection />
       <CEOSection />
       <ContactForm />
@@ -79,6 +83,8 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/whatsupleads" element={<WhatsUpLeadsPage />} />
+          <Route path="/figchat" element={<FigchatPage />} />
+          <Route path="/portal-s4a" element={<PortalS4APage />} />
           <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
         </Route>
