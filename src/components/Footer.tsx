@@ -1,5 +1,6 @@
 import { Instagram } from 'lucide-react';
 import { Link as ScrollLink } from 'react-scroll';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
   const socialLinks = [
@@ -63,6 +64,14 @@ const Footer = () => {
         <div className="mt-8 border-t border-gray-700 pt-8 text-center text-gray-400">
           <p>&copy; {new Date().getFullYear()} Figcodes. Todos os direitos reservados.</p>
           <p>CNPJ 59.682.924/0001-68</p>
+          <div className="mt-4 flex justify-center space-x-6">
+            <Link to="/politica-de-privacidade" className="hover:text-white transition-colors">
+              Política de Privacidade
+            </Link>
+            <Link to="/termos-de-uso" className="hover:text-white transition-colors">
+              Termos de Uso
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

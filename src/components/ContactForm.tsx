@@ -71,7 +71,7 @@ const ContactForm: React.FC = () => {
           <h3 className="text-xl md:text-2xl font-semibold text-blue-600">Informações de Contato</h3>
           <p className="flex items-center text-base md:text-lg justify-center md:justify-start">
             <Mail className="mr-3 text-blue-500" size={24} />
-            contato@figcodes.tech
+            contato@figocodes.tech
           </p>
           <p className="flex items-center text-base md:text-lg justify-center md:justify-start">
             <Phone className="mr-3 text-blue-500" size={24} />

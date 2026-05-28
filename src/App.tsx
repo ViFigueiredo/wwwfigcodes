@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
+import CookieConsent from './components/CookieConsent';
 import { Toaster } from "@/components/ui/sonner";
 
 // Home Page Sections
@@ -69,6 +70,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <CookieConsent />
       <Toaster
         richColors
         position="top-right"

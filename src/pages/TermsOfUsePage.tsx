@@ -4,63 +4,149 @@ import React from 'react';
 
 const TermsOfUsePage = () => {
   return (
-    <div className="container mx-auto px-4 py-16 pt-20"> {/* Add padding-top to account for fixed navbar */}
+    <div className="container mx-auto px-4 py-16 pt-20 max-w-4xl">
       <h1 className="text-4xl font-bold mb-6 text-blue-700">Termos de Uso</h1>
-      <div className="prose max-w-none">
-        <h2>1. Termos</h2>
-        <p>
-          Ao acessar a Figcodes, concorda em cumprir estes termos de serviço, todas as leis e regulamentos aplicáveis e concorda que é responsável pelo cumprimento de todas as leis locais aplicáveis. Se você não concordar com algum desses termos, está proibido de usar ou acessar este site. Os materiais contidos neste site são protegidos por leis de direitos autorais e marcas comerciais aplicáveis.
-        </p>
+      <div className="prose max-w-none text-gray-700 space-y-6">
+        <p className="text-sm text-gray-500">Última atualização: {new Date().toLocaleDateString('pt-BR')}</p>
 
-        <h2>2. Uso de Licença</h2>
-        <p>
-          É concedida permissão para baixar temporariamente uma cópia dos materiais (informações ou software) no site Figcodes, apenas para visualização transitória pessoal e não comercial. Esta é a concessão de uma licença, não uma transferência de título e, sob esta licença, você não pode:
-        </p>
-        <ol>
-          <li>modificar ou copiar os materiais;</li>
-          <li>usar os materiais para qualquer finalidade comercial ou para exibição pública (comercial ou não comercial);</li>
-          <li>tentar descompilar ou fazer engenharia reversa de qualquer software contido no site Figcodes;</li>
-          <li>remover quaisquer direitos autorais ou outras notações de propriedade dos materiais; ou</li>
-          <li>transferir os materiais para outra pessoa ou 'espelhar' os materiais em qualquer outro servidor.</li>
-        </ol>
-        <p>
-          Esta licença será automaticamente rescindida se você violar alguma dessas restrições e poderá ser rescindida pela Figcodes a qualquer momento. Ao encerrar a visualização desses materiais ou após o término desta licença, você deve apagar todos os materiais baixados em sua posse, seja em formato eletrónico ou impresso.
-        </p>
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">1. Aceitação dos Termos</h2>
+          <p>
+            Ao acessar e utilizar os serviços da <strong>Figcodes</strong> (CNPJ 59.682.924/0001-68), incluindo as plataformas WhatsUpLeads, Figchat e Portal S4A, você concorda integralmente com estes Termos de Uso. Se você não concordar com qualquer disposição, deve cessar imediatamente o uso dos serviços.
+          </p>
+        </section>
 
-        <h2>3. Isenção de responsabilidade</h2>
-        <ol>
-          <li>
-            Os materiais no site da Figcodes são fornecidos 'como estão'. A Figcodes não oferece garantias, expressas ou implícitas, e, por este meio, isenta e nega todas as outras garantias, incluindo, sem limitação, garantias implícitas ou condições de comercialização, adequação a um fim específico ou não violação de propriedade intelectual ou outra violação de direitos.
-          </li>
-          <li>
-            Além disso, a Figcodes não garante ou faz qualquer representação relativa à precisão, aos resultados prováveis ou à confiabilidade do uso dos materiais em seu site ou de outra forma relacionado a esses materiais ou em sites vinculados a este site.
-          </li>
-        </ol>
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">2. Descrição dos Serviços</h2>
+          <p>A Figcodes oferece as seguintes soluções tecnológicas:</p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li><strong>WhatsUpLeads:</strong> Hub de provider e disparador de mensagens de WhatsApp para comunicação empresarial automatizada</li>
+            <li><strong>Figchat:</strong> Sistema de chatbot multiusuário para atendimento automatizado</li>
+            <li><strong>Portal S4A:</strong> Portal de gestão e acompanhamento de serviços</li>
+            <li><strong>Serviços de desenvolvimento:</strong> Criação de sites, landing pages, automações de processos e soluções de inteligência artificial</li>
+          </ul>
+        </section>
 
-        <h2>4. Limitações</h2>
-        <p>
-          Em nenhum caso a Figcodes ou seus fornecedores serão responsáveis por quaisquer danos (incluindo, sem limitação, danos por perda de dados ou lucro ou devido a interrupção dos negócios) decorrentes do uso ou da incapacidade de usar os materiais em Figcodes, mesmo que Figcodes ou um representante autorizado da Figcodes tenha sido notificado oralmente ou por escrito da possibilidade de tais danos. Como algumas jurisdições não permitem limitações em garantias implícitas ou limitações de responsabilidade por danos conseqüentes ou incidentais, essas limitações podem não se aplicar a você.
-        </p>
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">3. Política de Uso Aceitável</h2>
 
-        <h2>5. Precisão dos materiais</h2>
-        <p>
-          Os materiais exibidos no site da Figcodes podem incluir erros técnicos, tipográficos ou fotográficos. A Figcodes não garante que qualquer material em seu site seja preciso, completo ou atual. A Figcodes pode fazer alterações nos materiais contidos em seu site a qualquer momento, sem aviso prévio. No entanto, a Figcodes não se compromete a atualizar os materiais.
-        </p>
+          <h3 className="text-xl font-semibold text-gray-800 mt-6 mb-3">3.1 Exigência de Opt-In Consentido</h3>
+          <p className="font-semibold">
+            O contratante é obrigado a possuir o consentimento prévio, explícito e documentado de cada destinatário antes de disparar qualquer mensagem por meio das plataformas da Figcodes. O envio de mensagens não solicitadas é estritamente proibido.
+          </p>
+          <p>
+            O contratante deve manter registros comprovando o consentimento de cada destinatário, incluindo data, hora e meio pelo qual o consentimento foi obtido. A Figcodes poderá solicitar a apresentação desses registros a qualquer momento.
+          </p>
 
-        <h2>6. Links</h2>
-        <p>
-          A Figcodes não analisou todos os sites vinculados ao seu site e não é responsável pelo conteúdo de nenhum site vinculado. A inclusão de qualquer link não implica endosso por Figcodes do site. O uso de qualquer site vinculado é por conta e risco do usuário.
-        </p>
+          <h3 className="text-xl font-semibold text-gray-800 mt-6 mb-3">3.2 Conteúdo Proibido</h3>
+          <p>É estritamente proibido o uso da plataforma para disseminação de:</p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>Spam e mensagens em massa não autorizadas</li>
+            <li>Phishing, golpes e tentativas de fraude</li>
+            <li>Discursos de ódio, discriminação e assédio</li>
+            <li>Conteúdo adulto não regulamentado</li>
+            <li>Jogos de azar ilegais</li>
+            <li>Qualquer atividade que viole as políticas do Google RBM, Meta/WhatsApp ou legislação aplicável</li>
+            <li>Promoção de produtos ou serviços ilícitos</li>
+          </ul>
 
-        <h3>Modificações</h3>
-        <p>
-          A Figcodes pode revisar estes termos de serviço do site a qualquer momento, sem aviso prévio. Ao usar este site, você concorda em ficar vinculado à versão atual desses termos de serviço.
-        </p>
+          <h3 className="text-xl font-semibold text-gray-800 mt-6 mb-3">3.3 Mecanismo de Opt-Out</h3>
+          <p>
+            O contratante é obrigado a respeitar e processar imediatamente os comandos de descadastramento enviados pelos destinatários (ex: quando o destinatário responde "PARAR", "STOP", "SAIR" ou equivalente). A plataforma disponibiliza mecanismos automatizados para esse processamento, e o contratante deve garantir que nenhum contato que solicitou descadastramento continue recebendo mensagens.
+          </p>
+        </section>
 
-        <h3>Lei aplicável</h3>
-        <p>
-          Estes termos e condições são regidos e interpretados de acordo com as leis da Figcodes e você se submete irrevogavelmente à jurisdição exclusiva dos tribunais naquele estado ou localidade.
-        </p>
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">4. Responsabilidades</h2>
+
+          <h3 className="text-xl font-semibold text-gray-800 mt-6 mb-3">4.1 Responsabilidade pelo Conteúdo</h3>
+          <p>
+            A responsabilidade civil e jurídica pelo teor das mensagens enviadas, pela legitimidade da base de dados de contatos e pelo cumprimento da legislação de proteção de dados é <strong>exclusivamente do contratante</strong>. A Figcodes e seus sub-processadores (incluindo Google, Meta e operadoras de telefonia) são isentos de responsabilidade por conteúdo gerado ou enviado pelo contratante.
+          </p>
+
+          <h3 className="text-xl font-semibold text-gray-800 mt-6 mb-3">4.2 Responsabilidade da Figcodes</h3>
+          <p>A Figcodes se compromete a:</p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>Manter a infraestrutura disponível e operacional conforme o SLA contratado</li>
+            <li>Proteger os dados conforme a Política de Privacidade</li>
+            <li>Fornecer suporte técnico durante o horário comercial</li>
+            <li>Notificar o contratante sobre alterações significativas nos serviços</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">5. Propriedade Intelectual</h2>
+          <p>
+            Todo o código-fonte, APIs, marcas, logotipos, dashboards, interfaces, documentação e demais propriedades intelectuais da Figcodes são de propriedade exclusiva da empresa. Nenhuma disposição destes Termos concede ao contratante direitos de propriedade intelectual sobre os serviços da Figcodes.
+          </p>
+          <p>
+            É proibido realizar engenharia reversa, descompilar, desmontar ou tentar extrair o código-fonte dos serviços, salvo quando permitido pela legislação aplicável.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">6. Pagamentos e Condições Comerciais</h2>
+          <p>
+            As condições de pagamento, preços e planos são definidos no momento da contratação e podem ser alterados mediante notificação prévia de 30 dias. O não pagamento nas condições acordadas poderá resultar na suspensão dos serviços.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">7. Rescisão e Suspensão de Conta</h2>
+
+          <h3 className="text-xl font-semibold text-gray-800 mt-6 mb-3">7.1 Suspensão Imediata</h3>
+          <p>
+            A Figcodes reserva-se o direito de bloquear, suspender ou banir imediatamente e sem aviso prévio contas de clientes que:
+          </p>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>Apresentem altos índices de denúncia de spam por parte dos destinatários</li>
+            <li>Violem as regras de conformidade do Google RBM, Meta/WhatsApp ou destes Termos</li>
+            <li>Utilizem a plataforma para atividades ilegais</li>
+            <li>Comprometam a segurança ou integridade da infraestrutura</li>
+          </ul>
+
+          <h3 className="text-xl font-semibold text-gray-800 mt-6 mb-3">7.2 Rescisão pelo Contratante</h3>
+          <p>
+            O contratante pode rescindir o contrato a qualquer momento mediante solicitação formal. Os dados serão retidos conforme a Política de Privacidade e após o prazo de retenção serão eliminados de forma segura.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">8. Limitação de Responsabilidade</h2>
+          <p>
+            Em nenhuma circunstância a Figcodes será responsável por danos indiretos, incidentais, especiais, consequenciais ou punitivos, incluindo perda de lucros, dados ou oportunidades de negócio, decorrentes do uso ou da incapacidade de usar os serviços, mesmo que a Figcodes tenha sido notificada sobre a possibilidade de tais danos.
+          </p>
+          <p>
+            A responsabilidade total da Figcodes perante o contratante, por qualquer motivo e independentemente da forma de ação, não excederá o valor pago pelo contratante nos 12 meses anteriores ao evento que deu origem à reclamação.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">9. Modificações dos Termos</h2>
+          <p>
+            A Figcodes pode revisar estes Termos de Uso a qualquer momento. Alterações significativas serão comunicadas com pelo menos 15 dias de antecedência. O uso continuado dos serviços após a publicação das alterações constitui aceitação dos novos termos.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">10. Lei Aplicável e Foro</h2>
+          <p>
+            Estes Termos de Uso são regidos e interpretados de acordo com as leis da República Federativa do Brasil. Quaisquer disputas decorrentes destes Termos serão resolvidas no foro da comarca de Pernambuco, Brasil, com renúncia expressa a qualquer outro, por mais privilegiado que seja.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">11. Contato</h2>
+          <p>
+            Para dúvidas, solicitações ou comunicações relacionadas a estes Termos:
+          </p>
+          <p>
+            <strong>Figcodes</strong><br />
+            E-mail: <a href="mailto:contato@figocodes.tech" className="text-blue-600 hover:underline">contato@figocodes.tech</a><br />
+            WhatsApp: (81) 98218-0172<br />
+            Horário de atendimento: Segunda a Sexta, das 9h às 18h | Sábado, das 8h às 12h
+          </p>
+        </section>
       </div>
     </div>
   );
