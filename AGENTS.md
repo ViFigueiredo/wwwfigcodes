@@ -10,6 +10,7 @@ Este é o site institucional da FigCodes, desenvolvido como uma Single Page Appl
 - **Roteamento**: React Router DOM (v6)
 - **Gerenciamento de Estado/Data**: React Query (@tanstack/react-query)
 - **Backend/Auth**: Supabase (integração configurada)
+- **Deploy/Borda**: Cloudflare Workers + Static Assets (Wrangler v4) — API em `/api/*`
 - **Icons**: Lucide React
 - **UI Components**: Sonner (Toasts), Radix UI Primitives
 
@@ -21,6 +22,10 @@ Este é o site institucional da FigCodes, desenvolvido como uma Single Page Appl
   - `hooks/`: Custom hooks (use-mobile, use-toast).
   - `lib/`: Utilitários (utils.ts).
   - `integrations/supabase/`: Configuração do cliente Supabase.
+  - `integrations/api.ts`: cliente tipado da API de borda (`/api/*`).
+  - `worker/`: Worker Cloudflare (router, handlers, auth, env, http).
+  - `test/worker/`: contratos da API rodando em `workerd`.
+  - `test/config/`: asserções de deploy (wrangler, `_headers`, segredos).
   - `App.tsx`: Definição de rotas e layout principal.
   - `main.tsx`: Ponto de entrada da aplicação.
 
@@ -29,6 +34,11 @@ Este é o site institucional da FigCodes, desenvolvido como uma Single Page Appl
 - `pnpm build`: Gera build de produção.
 - `pnpm lint`: Executa verificação de código (ESLint).
 - `pnpm preview`: Visualiza o build de produção localmente.
+- `pnpm dev:worker`: Roda o Worker + `dist/` na borda local (`:8787`).
+- `pnpm test`: Testes (workerd) — obrigatório antes de merge.
+- `pnpm typecheck`: TypeScript da SPA + Worker.
+- `pnpm types`: Regenera `worker-configuration.d.ts`.
+- `pnpm deploy` / `pnpm deploy:staging`: Publica no Cloudflare.
 
 ## 📏 Padrões e Regras (AI Rules)
 - **Rotas**: Devem ser mantidas em `src/App.tsx`.
@@ -36,6 +46,10 @@ Este é o site institucional da FigCodes, desenvolvido como uma Single Page Appl
 - **Componentes**: Utilizar componentes do diretório `src/components/ui` (Shadcn) sempre que possível.
 - **Ícones**: Utilizar `lucide-react`.
 - **Novas Páginas**: Criar em `src/pages/` e adicionar rota em `App.tsx`.
+- **Segredos**: Nunca em `VITE_*` (vai para o bundle). Use `wrangler secret put` + `.dev.vars` local.
+- **API nova**: criar handler em `worker/handlers/`, registrar em `worker/router.ts`, cobrir com teste em `test/worker/`.
+- **Assets com hash**: cache imutável via `public/_headers`; não alterar sem revisar o SDD.
+- **Deploy/roteamento**: qualquer mudança em `wrangler.jsonc` exige `pnpm types` e `pnpm test`.
 
 ## 🔗 Rotas Atuais
 - `/`: Home (Landing Page)

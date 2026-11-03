@@ -24,6 +24,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { supabase } from '@/integrations/supabase/client';
 import { showSuccess, showError } from '@/utils/toast';
+import { fetchClients, ApiError, type ExternalClient } from '@/integrations/api';
 
 const formSchema = z.object({
   email: z.string().email().optional(),
@@ -34,14 +35,6 @@ const formSchema = z.object({
   asaasClientId: z.string().optional(),
   is_active: z.boolean(),
 });
-
-interface ExternalClient {
-  id: string;
-  name: string | null;
-  email: string | null;
-  phone: string | null;
-  cpfCnpj: string | null;
-}
 
 interface UserEditFormProps {
   userId: string;
@@ -74,24 +67,29 @@ const UserEditForm: React.FC<UserEditFormProps> = ({ userId, initialData, onSucc
   });
 
   useEffect(() => {
-    const fetchClients = async () => {
+    let active = true;
+
+    const loadClients = async () => {
       try {
-        const webhookUrl = import.meta.env.VITE_WEBHOOK_CLIENTES;
-        if (!webhookUrl) {
-          showError("URL do webhook de clientes não configurada.");
-          return;
-        }
-        const response = await fetch(webhookUrl);
-        if (!response.ok) throw new Error("Falha ao buscar clientes");
-        const responseData = await response.json();
-        const clientsFromWebhook = responseData?.data || responseData || [];
-        setClients(clientsFromWebhook);
-      } catch (error: any) {
-        console.error("Erro ao carregar clientes:", error);
-        showError(`Erro ao carregar clientes: ${error.message}`);
+        const externalClients = await fetchClients();
+        if (active) setClients(externalClients);
+      } catch (error) {
+        if (!active) return;
+        const code = error instanceof ApiError ? error.code : "unknown";
+        console.error("Erro ao carregar clientes:", code);
+        showError(
+          `Erro ao carregar clientes: ${
+            error instanceof Error ? error.message : "tente novamente mais tarde."
+          }`,
+        );
       }
     };
-    fetchClients();
+
+    loadClients();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {

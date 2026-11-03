@@ -17,10 +17,16 @@ Aplicação web institucional da Figcodes, construída com React + Vite + TypeSc
 src/
 	components/           # seções e componentes compartilhados
 	pages/                # páginas roteadas
-	integrations/supabase # cliente Supabase no front-end
+	integrations/         # cliente Supabase e cliente da API de borda (/api/*)
+worker/                 # Worker Cloudflare: API de borda em /api/*
+test/                   # testes (workerd + asserções de deploy)
 supabase/functions/     # funções serverless (create-user, get-users, etc.)
-docs/                   # documentação técnica
+docs/specs/             # SDD das features
 ```
+
+O site é publicado como **Cloudflare Worker com Static Assets**: o `dist/` é servido
+pela borda (comportamento equivalente ao Pages) e `worker/index.ts` atende `/api/*`
+na mesma origem.
 
 ## Pré-requisitos
 
@@ -36,12 +42,19 @@ pnpm install
 
 ## Variáveis de ambiente
 
-Crie um arquivo `.env` na raiz com:
+Build (públicas por design, entram no bundle do navegador) — em `.env`:
 
 ```env
 VITE_SUPABASE_URL=...
 VITE_SUPABASE_ANON_KEY=...
 ```
+
+Runtime do Worker (nunca no bundle) — em `.dev.vars` local e via `wrangler secret put`
+em produção:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `CLIENTES_WEBHOOK_URL` (**segredo**: endpoint interno de clientes)
 
 Para Edge Functions, configure também no ambiente do Supabase:
 
@@ -54,11 +67,16 @@ Para Edge Functions, configure também no ambiente do Supabase:
 
 ## Scripts
 
-- `pnpm dev` — inicia ambiente de desenvolvimento
-- `pnpm build` — build de produção
+- `pnpm dev` — SPA em desenvolvimento (Vite + HMR)
+- `pnpm build` — build de produção (`dist/`)
 - `pnpm build:dev` — build em modo development
 - `pnpm preview` — pré-visualiza build local
+- `pnpm dev:worker` — sobe o Worker + assets em `http://localhost:8787`
+- `pnpm test` — testes no runtime real (workerd) + asserções de deploy
+- `pnpm typecheck` — TypeScript da SPA e do Worker
+- `pnpm types` — regenera `worker-configuration.d.ts`
 - `pnpm lint` — executa ESLint
+- `pnpm deploy` / `pnpm deploy:staging` — publica no Cloudflare
 
 ## Rotas principais
 
@@ -69,16 +87,53 @@ Para Edge Functions, configure também no ambiente do Supabase:
 
 ## Documentação técnica
 
+- `docs/specs/cloudflare-workers.md` — SDD do deploy em Cloudflare (contratos, segurança, rollout)
 - `docs/SYSTEM_DESIGN.md` — visão de arquitetura e componentes
 - `docs/SCALING.md` — estratégia de escalabilidade
 - `docs/TRADEOFFS.md` — decisões técnicas e trade-offs
 
-## Deploy (resumo)
+## Deploy (Cloudflare Workers + Wrangler)
 
-1. Configurar variáveis de ambiente do front-end.
-2. Configurar segredos das Edge Functions no Supabase.
-3. Publicar front-end (Vercel/Netlify/outro host estático).
-4. Fazer deploy das funções no Supabase.
+Arquitetura: um único Worker (`figcodes-web`) serve `dist/` via Static Assets e expõe
+`/api/*`. Roteamento SPA é feito por `assets.not_found_handling = "single-page-application"`.
+Detalhes em `docs/specs/cloudflare-workers.md`.
+
+### 1. Pré-requisitos
+
+```bash
+pnpm install
+pnpm exec wrangler login   # ou defina CLOUDFLARE_API_TOKEN no CI
+```
+
+### 2. Segredos do Worker (por ambiente)
+
+```bash
+pnpm exec wrangler secret put SUPABASE_URL
+pnpm exec wrangler secret put SUPABASE_ANON_KEY
+pnpm exec wrangler secret put CLIENTES_WEBHOOK_URL   # segredo: endpoint interno
+```
+
+### 3. Publicar
+
+```bash
+pnpm deploy            # produção  -> https://figcodes.tech
+pnpm deploy:staging    # staging    -> --env staging
+```
+
+### 4. Pós-deploy
+
+1. Configure o Custom Domain (`figcodes.tech` / `www.figcodes.tech`) no painel do Worker.
+2. Ative Rate limiting (30 req/min por IP) em `/api/*` e Bot Fight Mode.
+3. Monitore `observability` (5xx e p95) por 24h.
+4. Rollback: `pnpm exec wrangler rollback`.
+
+### Funções Supabase
+
+Continuam sendo o backend de domínio; faça o deploy separado:
+
+```bash
+pnpm exec supabase functions deploy
+```
 
 ---
 

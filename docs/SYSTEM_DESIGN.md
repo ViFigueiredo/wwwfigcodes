@@ -11,11 +11,34 @@ Site institucional com páginas públicas, formulário de contato e fluxo admini
 - **UI** composta por componentes reutilizáveis em `src/components` e base shadcn/ui.
 - **Backend BaaS** no Supabase para autenticação, persistência e funções serverless.
 
+## Borda (Cloudflare)
+
+O site é publicado como **um Worker** (`figcodes-web`) com Static Assets:
+
+- `dist/` (SPA compilada) é servido pela CDN da Cloudflare.
+- Rotas client-side usam `assets.not_found_handling = "single-page-application"`
+  (deep links e refresh nunca caem em 404).
+- `assets.run_worker_first = ["/api/*"]`: somente a API invoca o Worker;
+  navegação e assets são servidos direto pela borda (menos invocações faturáveis).
+- `public/_headers` define CSP, HSTS, `nosniff`, `frame-ancestors 'none'` e política
+  de cache (assets hasheados imutáveis; `index.html` sempre revalidado).
+
+### API de borda
+
+| Rota | Auth | Função |
+|---|---|---|
+| `GET /api/health` | pública | status/versão do deploy |
+| `GET /api/clientes` | JWT Supabase + `role = admin` | proxy do endpoint interno de clientes (URL real fica em secret) |
+
+Contrato completo, ameaças e rollout: `docs/specs/cloudflare-workers.md`.
+
 ## Diagrama de arquitetura (alto nível)
 
 ```mermaid
 flowchart LR
-  U[Usuário] --> FE[Front-end SPA\nReact + Vite]
+  U[Usuário] --> CF[Cloudflare Edge\nWorker + Static Assets]
+  CF --> FE[Front-end SPA\nReact + Vite]
+  CF --> API[API de borda\n/api/*]
   FE --> RT[React Router\nPáginas públicas]
   FE --> SB[(Supabase)]
 
@@ -82,6 +105,8 @@ flowchart LR
 
 - Chave `service_role` usada apenas no backend (Edge Functions).
 - Front-end usa apenas `anon key`.
+- Endpoint interno de clientes nunca vai ao bundle: fica em `CLIENTES_WEBHOOK_URL` (secret do Worker).
+- `/api/clientes` exige JWT Supabase válido e `role = admin`, com falha fechada.
 - CORS atualmente aberto (`*`) nas funções; ideal restringir em produção.
 - Validação de payload presente, mas simples (sem schema formal compartilhado).
 
