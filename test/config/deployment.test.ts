@@ -128,6 +128,19 @@ describe("gestão de segredos", () => {
   });
 });
 
+describe("diagnóstico de build sem variáveis públicas", () => {
+  it("não derruba a árvore React quando faltam as envs do Supabase", () => {
+    const client = read("src/integrations/supabase/client.ts");
+    expect(client).toContain("supabaseConfigured");
+    expect(client).toContain("missingSupabaseEnv");
+    expect(client).toContain("placeholder.invalid.supabase.co");
+
+    const main = read("src/main.tsx");
+    expect(main).toContain("MissingConfigScreen");
+    expect(main).toContain("supabaseConfigured");
+  });
+});
+
 describe("cliente de API do front-end", () => {
   it("expõe fetchClients em src/integrations/api.ts", () => {
     const path = join(ROOT, "src/integrations/api.ts");

@@ -40,6 +40,10 @@ na mesma origem.
 pnpm install
 ```
 
+> ⚠️ **`VITE_*` é resolvido em BUILD TIME.** Variáveis de *runtime* do Worker
+> (vars/secrets no painel Cloudflare) **não** entram no bundle. Se o build rodar sem
+> elas, a aplicação mostra a tela "Configuração ausente no build" — não é bug de deploy.
+
 ## Variáveis de ambiente
 
 Build (públicas por design, entram no bundle do navegador) — em `.env`:
@@ -48,6 +52,14 @@ Build (públicas por design, entram no bundle do navegador) — em `.env`:
 VITE_SUPABASE_URL=...
 VITE_SUPABASE_ANON_KEY=...
 ```
+
+### Onde configurar as variáveis de build na Cloudflare
+
+- **Workers Builds / Pages**: Settings → *Build* → **Variables and Secrets** →
+  `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` → salvar **e refazer o build**.
+- **GitHub Actions**: repository *Variables* `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`
+  (o workflow `.github/workflows/deploy.yml` já as injeta no passo de build).
+- **Deploy manual (`pnpm deploy`)**: precisam existir no `.env` local no momento do `pnpm build`.
 
 Runtime do Worker (nunca no bundle) — em `.dev.vars` local e via `wrangler secret put`
 em produção:

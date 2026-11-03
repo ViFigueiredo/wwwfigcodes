@@ -210,6 +210,13 @@ frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; 
 | `ALLOWED_ORIGINS` | `vars` | Não | allowlist de CORS |
 | `ENVIRONMENT` | `vars` por env | Não | observabilidade |
 
+> **Fronteira crítica build × runtime.** `VITE_*` é substituído pelo Vite durante o
+> `vite build`; variáveis de runtime do Worker (`vars`/`secrets`) **não** entram no bundle.
+> Por isso o build precisa das duas `VITE_*` no *build environment* (Cloudflare Build
+> Variables ou CI). Quando faltam, `src/integrations/supabase/client.ts` não lança no
+> import: expõe `supabaseConfigured`/`missingSupabaseEnv` e `src/main.tsx` renderiza
+> `MissingConfigScreen` (falha visível, em vez de tela branca).
+
 Regras:
 
 - `.dev.vars` (local) é gitignored; `.dev.vars.example` é versionado com placeholders.
