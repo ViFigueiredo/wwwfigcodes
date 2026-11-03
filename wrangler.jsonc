@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "figcodes-web",
+  "name": "wwwfigcodes",
   "compatibility_date": "2026-11-03",
   "main": "./worker/index.ts",
   "assets": {

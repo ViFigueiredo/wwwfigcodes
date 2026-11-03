@@ -1,0 +1,16 @@
+# Variáveis de ambiente
+.env
+.env.local
+.env.development
+.env.test
+
+# Configurações de desenvolvimento da IDE
+.vscode/settings.json
+.vscode/launch.json
+
+# Banco de dados local (se aplicável)
+*.db
+*.sqlite
+
+# Certificados locais
+certs/
