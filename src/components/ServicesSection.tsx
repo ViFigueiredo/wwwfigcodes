@@ -71,7 +71,7 @@ const ServicesSection = () => {
   const [scrollSnaps, setScrollSnaps] = React.useState<number[]>([]);
 
   const scrollTo = React.useCallback((index: number) => {
-    emblaApi && emblaApi.scrollTo(index);
+    emblaApi?.scrollTo(index);
   }, [emblaApi]);
 
   const onSelect = React.useCallback(() => {
