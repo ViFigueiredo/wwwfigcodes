@@ -100,6 +100,26 @@ describe("GET /api/clientes — autenticação", () => {
     expect(calls.length).toBe(0);
   });
 
+  it("identidade indisponível (410 Project removed) retorna 503, não 401", async () => {
+    installFetchMock({ authStatus: 410 });
+    const res = await SELF.fetch(`${BASE}/api/clientes`, { headers: authHeader("qualquer") });
+    const body = (await res.json()) as { error: { code: string } };
+
+    expect(res.status).toBe(503);
+    expect(body.error.code).toBe("identity_unavailable");
+  });
+
+  it("falha de rede ao validar o token retorna 503, não 401", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("network down");
+    });
+    const res = await SELF.fetch(`${BASE}/api/clientes`, { headers: authHeader("qualquer") });
+    const body = (await res.json()) as { error: { code: string } };
+
+    expect(res.status).toBe(503);
+    expect(body.error.code).toBe("identity_unavailable");
+  });
+
   it("token inválido no Supabase retorna 401", async () => {
     installFetchMock({ authStatus: 401 });
     const res = await SELF.fetch(`${BASE}/api/clientes`, { headers: authHeader(BAD_TOKEN) });
@@ -124,10 +144,22 @@ describe("GET /api/clientes — autorização", () => {
     expect(body.error.code).toBe("forbidden");
   });
 
-  it("falha na leitura do perfil nega acesso (fail-closed)", async () => {
+  it("erro 5xx ao ler o perfil nega acesso reportando indisponibilidade (fail-closed)", async () => {
     installFetchMock({ profileStatus: 500 });
     const res = await SELF.fetch(`${BASE}/api/clientes`, { headers: authHeader(USER_TOKEN) });
+    const body = (await res.json()) as { error: { code: string } };
+
+    expect(res.status).toBe(503);
+    expect(body.error.code).toBe("identity_unavailable");
+  });
+
+  it("perfil negado pelo RLS (403) retorna forbidden", async () => {
+    installFetchMock({ profileStatus: 403 });
+    const res = await SELF.fetch(`${BASE}/api/clientes`, { headers: authHeader(USER_TOKEN) });
+    const body = (await res.json()) as { error: { code: string } };
+
     expect(res.status).toBe(403);
+    expect(body.error.code).toBe("forbidden");
   });
 });
 

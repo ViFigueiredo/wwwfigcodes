@@ -127,7 +127,8 @@ Base: mesma origem do site. Todas as respostas são `application/json; charset=u
 |---|---|---|
 | Rota de API inexistente | 404 | `not_found` |
 | Método não permitido | 405 | `method_not_allowed` (+ header `Allow`) |
-| Sem/inválido `Authorization` | 401 | `unauthorized` |
+| Sem/inválido `Authorization` (Supabase respondeu 401/403) | 401 | `unauthorized` |
+| Supabase indisponível/removido ao validar token (410, 5xx, timeout) | 503 | `identity_unavailable` |
 | Autenticado sem `role = admin` | 403 | `forbidden` |
 | Excesso de requisições | 429 | `rate_limited` (+ `Retry-After`) |
 | Env de runtime ausente/inválido | 503 | `server_misconfigured` |

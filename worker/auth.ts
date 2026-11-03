@@ -2,7 +2,7 @@ import type { AppEnv } from "./env";
 
 export type AuthOutcome =
   | { ok: true; userId: string }
-  | { ok: false; reason: "unauthorized" | "forbidden" };
+  | { ok: false; reason: "unauthorized" | "forbidden" | "identity_unavailable" };
 
 const AUTH_TIMEOUT_MS = 5_000;
 const BEARER_PATTERN = /^Bearer\s+(\S+)$/i;
@@ -36,10 +36,16 @@ export async function authenticateAdmin(request: Request, env: AppEnv): Promise<
       headers: authHeaders,
     });
   } catch {
+    // Provedor inalcançável/instável não é "token inválido": é indisponibilidade.
+    return { ok: false, reason: "identity_unavailable" };
+  }
+
+  if (userResponse.status === 401 || userResponse.status === 403) {
     return { ok: false, reason: "unauthorized" };
   }
 
-  if (!userResponse.ok) return { ok: false, reason: "unauthorized" };
+  // 410 (projeto removido), 5xx, 429 etc: nunca mascarar como credencial inválida.
+  if (!userResponse.ok) return { ok: false, reason: "identity_unavailable" };
 
   const user = (await userResponse.json().catch(() => null)) as { id?: unknown } | null;
   const userId = typeof user?.id === "string" ? user.id : null;
@@ -52,10 +58,15 @@ export async function authenticateAdmin(request: Request, env: AppEnv): Promise<
       { method: "GET", headers: authHeaders },
     );
   } catch {
-    return { ok: false, reason: "forbidden" };
+    return { ok: false, reason: "identity_unavailable" };
   }
 
-  if (!profileResponse.ok) return { ok: false, reason: "forbidden" };
+  if (!profileResponse.ok) {
+    return {
+      ok: false,
+      reason: profileResponse.status >= 500 ? "identity_unavailable" : "forbidden",
+    };
+  }
 
   const profiles = (await profileResponse.json().catch(() => null)) as Array<{ role?: unknown }> | null;
   const role = Array.isArray(profiles) && profiles.length === 1 ? profiles[0]?.role : undefined;

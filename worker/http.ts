@@ -14,6 +14,7 @@ export type ErrorCode =
   | "not_found"
   | "method_not_allowed"
   | "unauthorized"
+  | "identity_unavailable"
   | "forbidden"
   | "rate_limited"
   | "server_misconfigured"
@@ -25,6 +26,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   not_found: "Recurso não encontrado.",
   method_not_allowed: "Método não permitido.",
   unauthorized: "Autenticação necessária.",
+  identity_unavailable: "Serviço de autenticação temporariamente indisponível.",
   forbidden: "Acesso negado.",
   rate_limited: "Muitas requisições. Tente novamente em instantes.",
   server_misconfigured: "Serviço temporariamente indisponível.",
@@ -37,6 +39,7 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   not_found: 404,
   method_not_allowed: 405,
   unauthorized: 401,
+  identity_unavailable: 503,
   forbidden: 403,
   rate_limited: 429,
   server_misconfigured: 503,
