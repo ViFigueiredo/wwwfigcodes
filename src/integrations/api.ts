@@ -14,6 +14,12 @@ export interface ContactMessage {
   personType: PersonType;
   /** Honeypot: sempre vazio para humanos. */
   website?: string;
+  /** Token do Cloudflare Turnstile, quando a verificação está habilitada. */
+  turnstileToken?: string;
+}
+
+export interface PublicConfig {
+  turnstileSiteKey: string | null;
 }
 
 export class ApiError extends Error {
@@ -53,4 +59,26 @@ export async function sendContactMessage(payload: ContactMessage): Promise<void>
   const message = typeof body?.error?.message === "string" ? body.error.message : FALLBACK_MESSAGE;
 
   throw new ApiError(code, message, response.status);
+}
+
+/** Configuração pública da borda (sitekey do Turnstile, quando habilitado). */
+export async function fetchPublicConfig(): Promise<PublicConfig> {
+  try {
+    const response = await fetch("/api/config", {
+      headers: { accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!response.ok) return { turnstileSiteKey: null };
+
+    const body = (await response.json()) as Partial<PublicConfig>;
+    return {
+      turnstileSiteKey:
+        typeof body.turnstileSiteKey === "string" && body.turnstileSiteKey.length > 0
+          ? body.turnstileSiteKey
+          : null,
+    };
+  } catch {
+    // Sem configuração acessível: segue sem verificação (o Worker decide se exige).
+    return { turnstileSiteKey: null };
+  }
 }

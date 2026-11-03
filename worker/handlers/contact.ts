@@ -3,6 +3,7 @@ import type { AppEnv } from "../env";
 import { hasEmailConfig } from "../env";
 import { createRateLimiter } from "../rate-limit";
 import { sendContactEmails } from "../email/brevo";
+import { verifyTurnstile } from "../bot/turnstile";
 import { jsonResponse, problemResponse, type ResponseContext } from "../http";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -18,6 +19,7 @@ const ContactSchema = z.object({
   personType: z.enum(["pf", "pj"]),
   /** Honeypot: humanos deixam vazio; robôs preenchem. */
   website: z.string().max(200).optional().default(""),
+  turnstileToken: z.string().max(2048).optional(),
 });
 
 export async function handleContact(
@@ -51,21 +53,32 @@ export async function handleContact(
   // Não devolvemos detalhes de campo: evita mapear regras para quem sonda.
   if (!parsed.success) return problemResponse("invalid_payload", context);
 
-  const { name, email, message, personType, website } = parsed.data;
+  const { name, email, message, personType, website, turnstileToken } = parsed.data;
 
   // Honeypot: resposta idêntica ao sucesso, sem revelar a detecção.
   if (website.trim().length > 0) {
     return jsonResponse({ status: "accepted" }, context, { status: 202 });
   }
 
+  // Rate limit antes do Turnstile: limita também chamadas ao siteverify.
+  const clientIp = request.headers.get("cf-connecting-ip");
+  if (isRateLimited(clientIp)) {
+    return problemResponse("rate_limited", context, {
+      headers: { "retry-after": RATE_LIMIT_HEADER },
+    });
+  }
+
   if (!hasEmailConfig(env) || !env.BREVO_API_KEY || !env.CONTACT_TO || !env.CONTACT_FROM) {
     return problemResponse("server_misconfigured", context);
   }
 
-  if (isRateLimited(request.headers.get("cf-connecting-ip"))) {
-    return problemResponse("rate_limited", context, {
-      headers: { "retry-after": RATE_LIMIT_HEADER },
-    });
+  if (env.TURNSTILE_SECRET_KEY) {
+    const token = turnstileToken?.trim();
+    if (!token) return problemResponse("bot_check_failed", context);
+
+    const check = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, token, clientIp);
+    if (check === "invalid") return problemResponse("bot_check_failed", context);
+    // "unavailable": fail-open consciente — ver docs/specs/contact-endpoint.md §8.3.
   }
 
   const delivered = await sendContactEmails({

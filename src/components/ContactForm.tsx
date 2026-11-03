@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -18,7 +18,8 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { sendContactMessage, ApiError } from '@/integrations/api';
+import { sendContactMessage, fetchPublicConfig, ApiError } from '@/integrations/api';
+import TurnstileWidget from '@/components/TurnstileWidget';
 import { showSuccess, showError } from '@/utils/toast';
 
 // Esquema de validação com Zod
@@ -42,6 +43,28 @@ const toContactMessage = (values: Partial<z.infer<typeof formSchema>>) => {
 };
 
 const ContactForm: React.FC = () => {
+  const [siteKey, setSiteKey] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [widgetNonce, setWidgetNonce] = useState(0);
+
+  const handleToken = useCallback((token: string | null) => setTurnstileToken(token), []);
+
+  useEffect(() => {
+    let active = true;
+
+    fetchPublicConfig()
+      .then((config) => {
+        if (active) setSiteKey(config.turnstileSiteKey);
+      })
+      .catch(() => {
+        if (active) setSiteKey(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -57,10 +80,19 @@ const ContactForm: React.FC = () => {
       const payload = toContactMessage(values);
       if (!payload) return;
 
-      await sendContactMessage(payload);
+      if (siteKey && !turnstileToken) {
+        showError("Conclua a verificação anti-bot antes de enviar.");
+        return;
+      }
+
+      await sendContactMessage({
+        ...payload,
+        ...(turnstileToken ? { turnstileToken } : {}),
+      });
 
       showSuccess("Sua mensagem foi enviada com sucesso! Em breve entraremos em contato.");
       form.reset(); // Limpa o formulário após o envio
+      setWidgetNonce((value) => value + 1); // token é de uso único
     } catch (error) {
       console.error(
         "Erro ao enviar mensagem:",
@@ -71,6 +103,7 @@ const ContactForm: React.FC = () => {
           error instanceof Error ? error.message : "tente novamente mais tarde."
         }`,
       );
+      setWidgetNonce((value) => value + 1);
     }
   };
 
@@ -171,6 +204,9 @@ const ContactForm: React.FC = () => {
                 </FormItem>
               )}
             />
+            {siteKey && (
+              <TurnstileWidget siteKey={siteKey} nonce={widgetNonce} onToken={handleToken} />
+            )}
             <Button type="submit" className="w-full py-3 text-base md:text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
               Enviar Mensagem
             </Button>

@@ -58,6 +58,8 @@ A única configuração vive no Worker (runtime):
 | `BREVO_API_KEY` | `wrangler secret put BREVO_API_KEY` | **sim** |
 | `CONTACT_TO` | `vars` (destinatário das notificações) | não |
 | `CONTACT_FROM` | `vars` (remetente verificado na Brevo) | não |
+| `TURNSTILE_SITE_KEY` | `vars` — só para **ativar** a verificação anti-bot | não |
+| `TURNSTILE_SECRET_KEY` | `wrangler secret put` — par do sitekey | **sim** |
 
 Para desenvolvimento local, copie `.dev.vars.example` para `.dev.vars`.
 
@@ -78,7 +80,8 @@ Para desenvolvimento local, copie `.dev.vars.example` para `.dev.vars`.
 | Rota | Método | Descrição |
 |---|---|---|
 | `/api/health` | GET | liveness (`200 ok` / `503 degraded`). Com `?deep=1`, valida a credencial na Brevo e devolve `checks.email` |
-| `/api/contact` | POST | envia o formulário de contato (validação, honeypot, rate limit) |
+| `/api/config` | GET | configuração pública (sitekey do Turnstile) |
+| `/api/contact` | POST | envia o formulário de contato (validação, honeypot, rate limit, Turnstile) |
 
 Contratos completos: `docs/specs/contact-endpoint.md`.
 
@@ -116,6 +119,10 @@ pnpm exec wrangler login   # ou defina CLOUDFLARE_API_TOKEN no CI
 ```bash
 pnpm exec wrangler secret put BREVO_API_KEY
 ```
+
+Anti-bot (opcional, recomendado): crie um widget Turnstile no dashboard, defina
+`TURNSTILE_SITE_KEY` em `wrangler.jsonc` (vars) e o secret `TURNSTILE_SECRET_KEY`.
+Sem ambos, o formulário funciona sem verificação (honeypot + rate limit ativos).
 
 `CONTACT_TO` e `CONTACT_FROM` são `vars` no `wrangler.jsonc` (não são segredos).
 

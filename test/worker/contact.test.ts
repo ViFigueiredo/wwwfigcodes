@@ -13,6 +13,8 @@ const FULL_ENV: AppEnv = {
   BREVO_API_KEY: "test-brevo-key",
   CONTACT_TO: "contato@figcodes.test",
   CONTACT_FROM: "site@figcodes.test",
+  TURNSTILE_SITE_KEY: null,
+  TURNSTILE_SECRET_KEY: null,
 };
 
 const VALID = {

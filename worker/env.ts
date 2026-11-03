@@ -22,6 +22,8 @@ const RawEnvSchema = z.object({
   BREVO_API_KEY: z.string().min(1).optional(),
   CONTACT_TO: z.string().email().optional(),
   CONTACT_FROM: z.string().email().optional(),
+  TURNSTILE_SITE_KEY: z.string().min(1).optional(),
+  TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
 });
 
 export interface AppEnv {
@@ -30,6 +32,8 @@ export interface AppEnv {
   BREVO_API_KEY: string | null;
   CONTACT_TO: string | null;
   CONTACT_FROM: string | null;
+  TURNSTILE_SITE_KEY: string | null;
+  TURNSTILE_SECRET_KEY: string | null;
 }
 
 export function parseAllowedOrigins(value: unknown): string[] {
@@ -56,6 +60,8 @@ export function parseEnv(raw: Record<string, unknown>): AppEnv {
     BREVO_API_KEY: parsed.data.BREVO_API_KEY ?? null,
     CONTACT_TO: parsed.data.CONTACT_TO ?? null,
     CONTACT_FROM: parsed.data.CONTACT_FROM ?? null,
+    TURNSTILE_SITE_KEY: parsed.data.TURNSTILE_SITE_KEY ?? null,
+    TURNSTILE_SECRET_KEY: parsed.data.TURNSTILE_SECRET_KEY ?? null,
   };
 }
 

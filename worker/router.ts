@@ -1,4 +1,5 @@
 import type { AppEnv } from "./env";
+import { handleConfig } from "./handlers/config";
 import { handleContact } from "./handlers/contact";
 import { handleHealth } from "./handlers/health";
 import type { ResponseContext } from "./http";
@@ -26,6 +27,12 @@ const ROUTES: readonly Route[] = [
     needsValidatedEnv: false,
     handle: ({ request, rawEnv, response }) =>
       handleHealth(rawEnv, response, rawEnv.CF_VERSION_METADATA, request),
+  },
+  {
+    path: "/api/config",
+    methods: ["GET"],
+    needsValidatedEnv: false,
+    handle: ({ rawEnv, response }) => handleConfig(rawEnv, response),
   },
   {
     path: "/api/contact",

@@ -101,3 +101,48 @@ Ausentes ⇒ `/api/contact` responde 503 `server_misconfigured` e `/api/health` 
 - [ ] Provider 500/timeout ⇒ 502 `email_delivery_failed`, sem vazar corpo do provider.
 - [ ] Nenhuma resposta/log contém nome, e-mail ou mensagem do visitante.
 - [ ] `src/` sem qualquer referência a Supabase.
+
+---
+
+## 8. Adendo — verificação anti-bot (Cloudflare Turnstile)
+
+### 8.1 Configuração
+
+| Variável | Escopo | Sensível |
+|---|---|---|
+| `TURNSTILE_SITE_KEY` | `vars` (público, por design) | não |
+| `TURNSTILE_SECRET_KEY` | `wrangler secret put` | **sim** |
+
+O sitekey não é embutido no bundle: `GET /api/config` devolve
+`{ "turnstileSiteKey": "..." | null }` (cache 300s). Assim a configuração continua
+em **um único lugar** (Worker) e não exige rebuild nem variável de build.
+
+### 8.2 Fluxo
+
+1. O formulário busca `/api/config`. Sem sitekey ⇒ renderiza sem widget.
+2. Com sitekey, renderiza o widget Turnstile (modo explícito) e obtém um token.
+3. `POST /api/contact` envia `turnstileToken`.
+4. Se `TURNSTILE_SECRET_KEY` estiver configurado, o Worker valida em
+   `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` (timeout 5s).
+
+### 8.3 Decisões
+
+- **Ordem:** rate limit → Turnstile → config → envio. O rate limit vem antes para
+  limitar chamadas ao `siteverify` (amplificação).
+- **`success: false`** ⇒ `400 bot_check_failed`; nenhum e-mail é enviado.
+- **Turnstile indisponível (timeout/erro de rede)** ⇒ *fail-open*: envia normalmente
+  e registra o evento no log. Racional: indisponibilidade de um terceiro não pode
+  derrubar o canal de contato; honeypot e rate limit continuam ativos. Fail-closed
+  aqui trocaria um risco baixo (spam) por um risco alto (perder lead).
+- Honeypot e rate limit permanecem como defesa em profundidade.
+- O token é de uso único e não é logado.
+
+### 8.4 Critérios de aceite
+
+- [ ] `/api/config` devolve o sitekey quando configurado e `null` quando não.
+- [ ] Sem `TURNSTILE_SECRET_KEY`, `turnstileToken` é ignorado (nenhuma chamada externa).
+- [ ] Com secret e token ausente ⇒ `400 bot_check_failed`, sem envio.
+- [ ] Com secret e `success:false` ⇒ `400 bot_check_failed`, sem envio.
+- [ ] Com secret e `success:true` ⇒ `202` e envio normal.
+- [ ] Timeout do `siteverify` ⇒ envio normal (fail-open) e log sem PII.
+- [ ] Nenhuma resposta contém o secret.

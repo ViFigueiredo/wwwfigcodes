@@ -22,6 +22,7 @@ export default defineConfig({
                 BREVO_API_KEY: "test-brevo-key",
                 CONTACT_TO: "contato@figcodes.test",
                 CONTACT_FROM: "site@figcodes.test",
+                TURNSTILE_SITE_KEY: "test-site-key",
               },
             },
           }),

@@ -16,6 +16,7 @@ export type ErrorCode =
   | "invalid_payload"
   | "unsupported_media_type"
   | "payload_too_large"
+  | "bot_check_failed"
   | "rate_limited"
   | "server_misconfigured"
   | "email_delivery_failed"
@@ -27,6 +28,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   invalid_payload: "Dados inválidos.",
   unsupported_media_type: "Formato de conteúdo não suportado.",
   payload_too_large: "Conteúdo grande demais.",
+  bot_check_failed: "Não foi possível validar a verificação anti-bot. Tente novamente.",
   rate_limited: "Muitas requisições. Tente novamente em instantes.",
   server_misconfigured: "Serviço temporariamente indisponível.",
   email_delivery_failed: "Não foi possível enviar a mensagem agora.",
@@ -39,6 +41,7 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   invalid_payload: 400,
   unsupported_media_type: 415,
   payload_too_large: 413,
+  bot_check_failed: 400,
   rate_limited: 429,
   server_misconfigured: 503,
   email_delivery_failed: 502,
