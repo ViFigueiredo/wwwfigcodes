@@ -108,9 +108,15 @@ Ausentes ⇒ `/api/contact` responde 503 `server_misconfigured` e `/api/health` 
 
 ### 8.1 Configuração
 
-Estado em produção (2026-11-03): **ativo** — widget `figcodes-website`,
-`mode: managed`, sitekey `0x4AAAAAAFyo5Jem9NZ19Wi_`, domínios
+Estado em produção (2026-11-03): **ativo em modo `invisible`** — widget
+`figcodes-website`, sitekey `0x4AAAAAAFyo5Jem9NZ19Wi_`, domínios
 `www.figcodes.tech` e `figcodes.tech`.
+
+O modo é servido por `/api/config` (`turnstileMode`), então alternar entre
+`managed` e `invisible` não exige rebuild. Em `invisible` o widget não desenha
+nada e o cliente chama `turnstile.execute()`; como não há nada para o usuário
+"concluir", o envio sem token pede nova tentativa em vez de instruir uma ação
+impossível.
 
 | Variável | Escopo | Sensível |
 |---|---|---|

@@ -84,7 +84,13 @@ const ContactForm: React.FC = () => {
       if (!payload) return;
 
       if (siteKey && !turnstileToken) {
-        showError("Conclua a verificação anti-bot antes de enviar.");
+        // No modo invisible não existe nada para o usuário "concluir": o token
+        // é obtido em background, então pedimos apenas uma nova tentativa.
+        showError(
+          turnstileMode === "invisible"
+            ? "Verificação de segurança em andamento. Tente enviar novamente em instantes."
+            : "Conclua a verificação anti-bot antes de enviar.",
+        );
         return;
       }
 
