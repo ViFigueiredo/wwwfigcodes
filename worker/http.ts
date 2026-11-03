@@ -39,7 +39,7 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   unauthorized: 401,
   forbidden: 403,
   rate_limited: 429,
-  server_misconfigured: 500,
+  server_misconfigured: 503,
   upstream_error: 502,
   upstream_timeout: 504,
   internal_error: 500,

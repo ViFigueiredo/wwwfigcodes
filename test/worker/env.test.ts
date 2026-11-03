@@ -40,9 +40,9 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...VALID, SUPABASE_URL: "nope" })).toThrowError(EnvConfigError);
   });
 
-  it("rejeita configuração sem CLIENTES_WEBHOOK_URL", () => {
-    const { CLIENTES_WEBHOOK_URL, ...incomplete } = VALID;
-    expect(() => parseEnv(incomplete)).toThrowError(EnvConfigError);
+  it("aceita ausência de CLIENTES_WEBHOOK_URL (validado por rota, não no boot)", () => {
+    const { CLIENTES_WEBHOOK_URL, ...withoutWebhook } = VALID;
+    expect(parseEnv(withoutWebhook).CLIENTES_WEBHOOK_URL).toBeNull();
   });
 
   it("não inclui valores recebidos na mensagem de erro", () => {

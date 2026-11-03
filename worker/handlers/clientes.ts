@@ -59,10 +59,10 @@ function extractItems(payload: unknown): unknown[] | null {
   return Array.isArray(parsed.data) ? parsed.data : parsed.data.data;
 }
 
-async function loadFromUpstream(env: AppEnv, signal: AbortSignal): Promise<UpstreamOutcome> {
+async function loadFromUpstream(webhookUrl: string, signal: AbortSignal): Promise<UpstreamOutcome> {
   let response: Response;
   try {
-    response = await fetch(env.CLIENTES_WEBHOOK_URL, {
+    response = await fetch(webhookUrl, {
       method: "GET",
       headers: { accept: "application/json" },
       signal,
@@ -94,7 +94,7 @@ function coalescedOutcome(env: AppEnv, cacheKey: string, request: Request): Prom
   if (existing) return existing;
 
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)]);
-  const pending = loadFromUpstream(env, signal).finally(() => inFlight.delete(cacheKey));
+  const pending = loadFromUpstream(env.CLIENTES_WEBHOOK_URL!, signal).finally(() => inFlight.delete(cacheKey));
 
   inFlight.set(cacheKey, pending);
   return pending;
@@ -134,6 +134,10 @@ export async function handleClientes(
   env: AppEnv,
   context: ResponseContext,
 ): Promise<Response> {
+  // Sem o proxy configurado não há o que servir: falha antes de gastar
+  // uma ida ao Supabase para validar token.
+  if (!env.CLIENTES_WEBHOOK_URL) return problemResponse("server_misconfigured", context);
+
   const auth = await authenticateAdmin(request, env);
   if (!auth.ok) return problemResponse(auth.reason, context);
 

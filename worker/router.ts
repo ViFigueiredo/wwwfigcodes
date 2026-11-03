@@ -1,18 +1,21 @@
 import type { AppEnv } from "./env";
 import { handleClientes } from "./handlers/clientes";
-import { handleHealth, type VersionMetadata } from "./handlers/health";
-import { preflightResponse, problemResponse, type ResponseContext } from "./http";
+import { handleHealth } from "./handlers/health";
+import type { ResponseContext } from "./http";
 
 export interface RouteContext {
-  env: AppEnv;
   request: Request;
   response: ResponseContext;
-  version?: VersionMetadata;
+  /** `null` quando a rota não exige configuração validada (probes). */
+  env: AppEnv | null;
+  rawEnv: Env;
 }
 
-interface Route {
+export interface Route {
   readonly path: string;
   readonly methods: readonly string[];
+  /** Rotas que dispensam validação completa de env (probes de liveness). */
+  readonly needsValidatedEnv: boolean;
   readonly handle: (context: RouteContext) => Promise<Response> | Response;
 }
 
@@ -20,31 +23,24 @@ const ROUTES: readonly Route[] = [
   {
     path: "/api/health",
     methods: ["GET"],
-    handle: ({ env, response, version }) => handleHealth(env, response, version),
+    needsValidatedEnv: false,
+    handle: ({ rawEnv, response }) => handleHealth(rawEnv, response, rawEnv.CF_VERSION_METADATA),
   },
   {
     path: "/api/clientes",
     methods: ["GET"],
-    handle: ({ request, env, response }) => handleClientes(request, env, response),
+    needsValidatedEnv: true,
+    handle: ({ request, env, response }) => {
+      if (!env) throw new Error("/api/clientes exige configuração validada");
+      return handleClientes(request, env, response);
+    },
   },
 ];
 
-export function routeApi(context: RouteContext): Promise<Response> | Response {
-  const { pathname } = new URL(context.request.url);
+export function matchRoute(pathname: string): Route | null {
+  return ROUTES.find((route) => route.path === pathname) ?? null;
+}
 
-  if (context.request.method === "OPTIONS") {
-    return preflightResponse(context.response);
-  }
-
-  const route = ROUTES.find((candidate) => candidate.path === pathname);
-
-  if (!route) return problemResponse("not_found", context.response);
-
-  if (!route.methods.includes(context.request.method)) {
-    return problemResponse("method_not_allowed", context.response, {
-      headers: { allow: [...route.methods, "OPTIONS"].join(", ") },
-    });
-  }
-
-  return route.handle(context);
+export function allowHeader(route: Route): string {
+  return [...route.methods, "OPTIONS"].join(", ");
 }

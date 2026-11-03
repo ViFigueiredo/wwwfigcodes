@@ -130,7 +130,7 @@ Base: mesma origem do site. Todas as respostas são `application/json; charset=u
 | Sem/inválido `Authorization` | 401 | `unauthorized` |
 | Autenticado sem `role = admin` | 403 | `forbidden` |
 | Excesso de requisições | 429 | `rate_limited` (+ `Retry-After`) |
-| Env mal configurado | 500 | `server_misconfigured` |
+| Env de runtime ausente/inválido | 503 | `server_misconfigured` |
 | Upstream timeout | 504 | `upstream_timeout` |
 | Upstream 4xx/5xx | 502 | `upstream_error` |
 
@@ -141,6 +141,12 @@ Sem autenticação. `Cache-Control: no-store`.
 ```json
 { "status": "ok", "environment": "production", "version": "3f9c1a2", "timestamp": "2026-11-03T18:00:00.000Z" }
 ```
+
+**Liveness não depende de configuração opcional.** A rota é resolvida antes da
+validação de env e nunca retorna 500: sem `SUPABASE_URL`/`SUPABASE_ANON_KEY`
+responde **503** com `status: "degraded"`. Ausência de `CLIENTES_WEBHOOK_URL`
+não afeta o health — é dependência exclusiva de `/api/clientes`. Rotas
+inexistentes respondem 404 mesmo com env incompleto.
 
 `version` vem do binding `CF_VERSION_METADATA` (id da versão deployada); em `wrangler dev`
 cai para `"dev"`. Não expõe commit hash, hostname ou qualquer config interna.
@@ -170,6 +176,8 @@ Regras:
 - Coalescência de requisições concorrentes por isolate (`Map<chave, Promise>`), evitando
   *thundering herd* no upstream quando vários admins abrem a tela ao mesmo tempo.
 - Timeout do upstream: 8s (`AbortSignal.timeout`), sempre convertido em 504 sanitizado.
+- `CLIENTES_WEBHOOK_URL` é validada **na rota**, não no boot: sem ela a resposta é
+  503 `server_misconfigured` antes de qualquer ida ao Supabase (falha barata).
 
 ## 6. Segurança (OWASP Top 10 / ASVS)
 
@@ -206,7 +214,7 @@ frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; 
 | `VITE_SUPABASE_ANON_KEY` | build | Não (chave pública por design, protegida por RLS) | cliente Supabase no browser |
 | `SUPABASE_URL` | `vars` do `wrangler.jsonc` | Não | Worker: validação de token |
 | `SUPABASE_ANON_KEY` | `vars` do `wrangler.jsonc` | Não | Worker: `apikey` nas chamadas de auth |
-| `CLIENTES_WEBHOOK_URL` | **`wrangler secret put`** | **Sim** | Worker: proxy upstream |
+| `CLIENTES_WEBHOOK_URL` | **`wrangler secret put`** | **Sim** | Worker: proxy upstream (opcional no boot) |
 | `ALLOWED_ORIGINS` | `vars` | Não | allowlist de CORS |
 | `ENVIRONMENT` | `vars` por env | Não | observabilidade |
 
