@@ -22,7 +22,8 @@
     "ENVIRONMENT": "production",
     "ALLOWED_ORIGINS": "https://figcodes.tech,https://www.figcodes.tech",
     "CONTACT_TO": "contato@figcodes.tech",
-    "CONTACT_FROM": "contato@figcodes.tech"
+    "CONTACT_FROM": "contato@figcodes.tech",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAFyo5Jem9NZ19Wi_"
   },
   "env": {
     "staging": {
