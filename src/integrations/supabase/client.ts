@@ -6,13 +6,15 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * no bundle. Elas precisam existir no ambiente de build.
  */
 
+import { missingPublicEnv } from '@/lib/public-env';
+
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
-export const missingSupabaseEnv: readonly string[] = [
-  ...(supabaseUrl ? [] : ['VITE_SUPABASE_URL']),
-  ...(supabaseAnonKey ? [] : ['VITE_SUPABASE_ANON_KEY']),
-];
+export const missingSupabaseEnv = missingPublicEnv({
+  VITE_SUPABASE_URL: supabaseUrl,
+  VITE_SUPABASE_ANON_KEY: supabaseAnonKey,
+});
 
 export const supabaseConfigured = missingSupabaseEnv.length === 0;
 

@@ -220,6 +220,9 @@ frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; 
 
 > **Fronteira crítica build × runtime.** `VITE_*` é substituído pelo Vite durante o
 > `vite build`; variáveis de runtime do Worker (`vars`/`secrets`) **não** entram no bundle.
+> O `vite.config.ts` **aborta o build** (exit 1, mensagem acionável) quando as
+> `VITE_*` obrigatórias não estão presentes; `ALLOW_MISSING_PUBLIC_ENV=1` é o
+> escape hatch explícito. A mensagem aponta `Settings > Build > Variables and Secrets`.
 > Por isso o build precisa das duas `VITE_*` no *build environment* (Cloudflare Build
 > Variables ou CI). Quando faltam, `src/integrations/supabase/client.ts` não lança no
 > import: expõe `supabaseConfigured`/`missingSupabaseEnv` e `src/main.tsx` renderiza

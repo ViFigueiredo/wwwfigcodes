@@ -40,6 +40,11 @@ na mesma origem.
 pnpm install
 ```
 
+> 🛑 **O build aborta** se `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` não existirem
+> no ambiente de build (guard em `vite.config.ts`), com a mensagem apontando onde
+> configurar. Isso evita publicar um bundle que mostra "Configuração ausente no build".
+> Escape hatch consciente: `ALLOW_MISSING_PUBLIC_ENV=1`.
+
 > ⚠️ **`VITE_*` é resolvido em BUILD TIME.** Variáveis de *runtime* do Worker
 > (vars/secrets no painel Cloudflare) **não** entram no bundle. Se o build rodar sem
 > elas, a aplicação mostra a tela "Configuração ausente no build" — não é bug de deploy.

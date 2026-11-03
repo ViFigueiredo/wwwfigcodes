@@ -134,6 +134,7 @@ describe("diagnóstico de build sem variáveis públicas", () => {
     expect(client).toContain("supabaseConfigured");
     expect(client).toContain("missingSupabaseEnv");
     expect(client).toContain("placeholder.invalid.supabase.co");
+    expect(client).toContain("missingPublicEnv");
 
     const main = read("src/main.tsx");
     expect(main).toContain("MissingConfigScreen");
