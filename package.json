@@ -14,9 +14,9 @@
     "typecheck": "tsc -b && tsc -p tsconfig.worker.json",
     "types": "wrangler types",
     "dev:worker": "wrangler dev",
-    "deploy": "pnpm build && wrangler deploy",
+    "deploy": "pnpm build && wrangler deploy --env=\"\"",
     "deploy:staging": "pnpm build && wrangler deploy --env staging",
-    "deploy:dry-run": "pnpm build && wrangler deploy --dry-run --outdir=.wrangler/dry-run"
+    "deploy:dry-run": "pnpm build && wrangler deploy --env=\"\" --dry-run --outdir=.wrangler/dry-run"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

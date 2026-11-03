@@ -53,7 +53,7 @@ Publicar a aplicação em Cloudflare via Wrangler com:
 | Status do produto | Legado (guia oficial de migração Pages→Workers) | Caminho recomendado |
 | Rollback / observabilidade | Básico | `observability`, `CF_VERSION_METADATA` |
 
-**Decisão:** um único Worker `figcodes-web` com `assets.directory = ./dist` e
+**Decisão:** um único Worker `wwwfigcodes` com `assets.directory = ./dist` e
 `main = ./worker/index.ts`. Isso entrega o comportamento de Pages (CDN de estáticos) e o de
 Workers (API na mesma origem, sem CORS cross-origin) em um único artefato versionado.
 

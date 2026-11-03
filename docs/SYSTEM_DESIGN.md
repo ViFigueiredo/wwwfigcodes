@@ -13,7 +13,7 @@ Site institucional com páginas públicas, formulário de contato e fluxo admini
 
 ## Borda (Cloudflare)
 
-O site é publicado como **um Worker** (`figcodes-web`) com Static Assets:
+O site é publicado como **um Worker** (`wwwfigcodes`) com Static Assets:
 
 - `dist/` (SPA compilada) é servido pela CDN da Cloudflare.
 - Rotas client-side usam `assets.not_found_handling = "single-page-application"`

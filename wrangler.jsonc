@@ -23,7 +23,7 @@
   },
   "env": {
     "staging": {
-      "name": "figcodes-web-staging",
+      "name": "wwwfigcodes-staging",
       "vars": {
         "ENVIRONMENT": "staging",
         "ALLOWED_ORIGINS": "https://staging.figcodes.tech",

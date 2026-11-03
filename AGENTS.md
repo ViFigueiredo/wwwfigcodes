@@ -35,12 +35,13 @@ Este é o site institucional da FigCodes, desenvolvido como uma Single Page Appl
 - `pnpm lint`: Executa verificação de código (ESLint).
 - `pnpm preview`: Visualiza o build de produção localmente.
 - `pnpm dev:worker`: Roda o Worker + `dist/` na borda local (`:8787`).
-- `pnpm test`: Testes (workerd) — obrigatório antes de merge.
+- `pnpm test`: Testes (workerd) — obrigatório antes de commit.
 - `pnpm typecheck`: TypeScript da SPA + Worker.
 - `pnpm types`: Regenera `worker-configuration.d.ts`.
 - `pnpm deploy` / `pnpm deploy:staging`: Publica no Cloudflare.
 
 ## 📏 Padrões e Regras (AI Rules)
+- **Fluxo de trabalho**: Este projeto commita **direto na `main`**. Não criar branches de feature nem git worktrees; commitar, rodar `pnpm test`/`pnpm typecheck` e dar `push` em `main` (é o que dispara o deploy na Cloudflare).
 - **Rotas**: Devem ser mantidas em `src/App.tsx`.
 - **Estilos**: Priorizar Tailwind CSS.
 - **Componentes**: Utilizar componentes do diretório `src/components/ui` (Shadcn) sempre que possível.

@@ -106,7 +106,7 @@ Para Edge Functions, configure também no ambiente do Supabase:
 
 ## Deploy (Cloudflare Workers + Wrangler)
 
-Arquitetura: um único Worker (`figcodes-web`) serve `dist/` via Static Assets e expõe
+Arquitetura: um único Worker (`wwwfigcodes`) serve `dist/` via Static Assets e expõe
 `/api/*`. Roteamento SPA é feito por `assets.not_found_handling = "single-page-application"`.
 Detalhes em `docs/specs/cloudflare-workers.md`.
 
