@@ -13,10 +13,8 @@ describe("GET /api/health", () => {
     const body = (await res.json()) as Record<string, unknown>;
     expect(body.status).toBe("ok");
     expect(body.environment).toBe("test");
-    // `CF_VERSION_METADATA` é fornecido pelo Miniflare em teste; localmente cai para "dev".
     expect(typeof body.version).toBe("string");
     expect((body.version as string).length).toBeGreaterThan(0);
-    expect(typeof body.timestamp).toBe("string");
     expect(Number.isNaN(Date.parse(body.timestamp as string))).toBe(false);
   });
 
@@ -25,12 +23,9 @@ describe("GET /api/health", () => {
     expect(res.headers.get("cache-control")).toContain("no-store");
   });
 
-  it("não vaza bindings nem segredos", async () => {
-    const res = await SELF.fetch(`${BASE}/api/health`);
-    const raw = await res.text();
-
-    expect(raw).not.toContain("test-anon-key");
-    expect(raw).not.toContain("upstream.test");
-    expect(raw).not.toContain("supabase.test");
+  it("não vaza segredos", async () => {
+    const raw = await SELF.fetch(`${BASE}/api/health`).then((r) => r.text());
+    expect(raw).not.toContain("test-brevo-key");
+    expect(raw).not.toContain("figcodes.test");
   });
 });

@@ -1,14 +1,19 @@
+import { hasEmailConfig } from "../env";
 import { jsonResponse, type ResponseContext } from "../http";
 
 export interface VersionMetadata {
   id?: string;
 }
 
-/** Somente o núcleo necessário para servir o app (auth/validação de token). */
+/**
+ * Liveness + readiness do único recurso de servidor (envio de contato).
+ * Não depende de validação completa de env para nunca mascarar a causa.
+ */
 interface HealthEnv {
   ENVIRONMENT?: string;
-  SUPABASE_URL?: string;
-  SUPABASE_ANON_KEY?: string;
+  BREVO_API_KEY?: string;
+  CONTACT_TO?: string;
+  CONTACT_FROM?: string;
 }
 
 export function handleHealth(
@@ -16,7 +21,7 @@ export function handleHealth(
   context: ResponseContext,
   version?: VersionMetadata,
 ): Response {
-  const configured = Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY);
+  const configured = hasEmailConfig(env);
 
   return jsonResponse(
     {

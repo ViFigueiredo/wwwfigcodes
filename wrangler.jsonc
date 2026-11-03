@@ -18,16 +18,14 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "ALLOWED_ORIGINS": "https://figcodes.tech,https://www.figcodes.tech",
-    "CLIENTES_CACHE_TTL_SECONDS": "60"
+    "ALLOWED_ORIGINS": "https://figcodes.tech,https://www.figcodes.tech"
   },
   "env": {
     "staging": {
       "name": "wwwfigcodes-staging",
       "vars": {
         "ENVIRONMENT": "staging",
-        "ALLOWED_ORIGINS": "https://staging.figcodes.tech",
-        "CLIENTES_CACHE_TTL_SECONDS": "30"
+        "ALLOWED_ORIGINS": "https://staging.figcodes.tech"
       }
     }
   }

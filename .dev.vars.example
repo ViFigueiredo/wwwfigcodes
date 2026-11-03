@@ -1,5 +1,4 @@
-# Segredos locais para `wrangler dev` (NUNCA versionar .dev.vars).
-# Copie para .dev.vars e preencha com os valores reais.
-SUPABASE_URL="https://<project-ref>.supabase.co"
-SUPABASE_ANON_KEY="<anon-key>"
-CLIENTES_WEBHOOK_URL="https://api.exemplo.com/clients"
+# Segredos locais para `wrangler dev` (copie para .dev.vars — NUNCA versionar).
+BREVO_API_KEY="xkeysib-..."
+CONTACT_TO="contato@figcodes.tech"
+CONTACT_FROM="contato@figcodes.tech"

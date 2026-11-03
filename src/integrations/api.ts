@@ -1,18 +1,19 @@
-import { supabase } from "./supabase/client";
-
 /**
  * Cliente da API de borda (`/api/*`).
  *
- * O endpoint interno de clientes não é mais exposto ao bundle: o navegador
- * fala com o Worker na mesma origem e o Worker guarda a URL real como secret.
+ * Único consumidor hoje: o formulário de contato. O envio acontece no Worker,
+ * então nenhuma credencial de e-mail (ou backend) existe no bundle.
  */
 
-export interface ExternalClient {
-  id: string;
-  name: string | null;
-  email: string | null;
-  phone: string | null;
-  cpfCnpj: string | null;
+export type PersonType = "pf" | "pj";
+
+export interface ContactMessage {
+  name: string;
+  email: string;
+  message: string;
+  personType: PersonType;
+  /** Honeypot: sempre vazio para humanos. */
+  website?: string;
 }
 
 export class ApiError extends Error {
@@ -26,63 +27,30 @@ export class ApiError extends Error {
   }
 }
 
-interface ClientsPayload {
-  clients?: unknown;
-  count?: unknown;
+const FALLBACK_MESSAGE = "Não foi possível enviar sua mensagem. Tente novamente mais tarde.";
+
+interface ErrorBody {
+  error?: { code?: unknown; message?: unknown };
 }
 
-function isExternalClient(value: unknown): value is ExternalClient {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  return typeof candidate.id === "string" && candidate.id.length > 0;
-}
-
-function parseErrorBody(body: unknown): { code: string; message: string } {
-  if (typeof body === "object" && body !== null && "error" in body) {
-    const error = (body as { error?: { code?: unknown; message?: unknown } }).error;
-    if (typeof error?.code === "string") {
-      return {
-        code: error.code,
-        message: typeof error.message === "string" ? error.message : "Falha na requisição.",
-      };
-    }
-  }
-  return { code: "unknown", message: "Falha na requisição." };
-}
-
-async function bearerToken(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  if (!token) {
-    throw new ApiError("unauthorized", "Sessão expirada. Faça login novamente.", 401);
-  }
-  return token;
-}
-
-export async function fetchClients(): Promise<ExternalClient[]> {
-  const token = await bearerToken();
-
+export async function sendContactMessage(payload: ContactMessage): Promise<void> {
   let response: Response;
+
   try {
-    response = await fetch("/api/clientes", {
-      method: "GET",
-      headers: { authorization: `Bearer ${token}`, accept: "application/json" },
-      credentials: "omit",
-      cache: "no-store",
+    response = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(payload),
     });
   } catch {
-    throw new ApiError("network_error", "Não foi possível falar com o servidor.", 0);
+    throw new ApiError("network_error", FALLBACK_MESSAGE, 0);
   }
 
-  const body: unknown = await response.json().catch(() => null);
+  if (response.status === 202) return;
 
-  if (!response.ok) {
-    const { code, message } = parseErrorBody(body);
-    throw new ApiError(code, message, response.status);
-  }
+  const body = (await response.json().catch(() => null)) as ErrorBody | null;
+  const code = typeof body?.error?.code === "string" ? body.error.code : "unknown";
+  const message = typeof body?.error?.message === "string" ? body.error.message : FALLBACK_MESSAGE;
 
-  const payload = body as ClientsPayload;
-  const clients = Array.isArray(payload.clients) ? payload.clients.filter(isExternalClient) : [];
-
-  return clients;
+  throw new ApiError(code, message, response.status);
 }

@@ -2,45 +2,34 @@ import { z } from "zod";
 
 /**
  * Validação de configuração do Worker.
- * Falha cedo (fail-fast) com erro sanitizado: a mensagem lista apenas os
- * nomes das chaves inválidas, nunca os valores recebidos.
  *
- * `CLIENTES_WEBHOOK_URL` NÃO é exigido no boot: é dependência apenas da rota
- * `/api/clientes`. Um probe de liveness (`/api/health`) não pode falhar porque
- * um secret de proxy está ausente.
+ * Só falha (fail-fast) quando um valor PRESENTE é inválido. As variáveis de
+ * e-mail são opcionais no boot e validadas pela rota que as usa, para que
+ * `/api/health` e 404/405 nunca dependam de configuração de feature.
  */
 export class EnvConfigError extends Error {
   readonly code = "server_misconfigured" as const;
 
   constructor(readonly invalidKeys: string[]) {
-    super(`Configuração inválida ou ausente: ${invalidKeys.join(", ")}`);
+    super(`Configuração inválida: ${invalidKeys.join(", ")}`);
     this.name = "EnvConfigError";
   }
 }
 
-export const DEFAULT_CACHE_TTL_SECONDS = 60;
-
 const RawEnvSchema = z.object({
   ENVIRONMENT: z.string().min(1).default("production"),
   ALLOWED_ORIGINS: z.string().default(""),
-  SUPABASE_URL: z.string().url(),
-  SUPABASE_ANON_KEY: z.string().min(1),
-  CLIENTES_WEBHOOK_URL: z.string().url().optional(),
-  CLIENTES_CACHE_TTL_SECONDS: z.coerce
-    .number()
-    .int()
-    .min(0)
-    .max(3600)
-    .default(DEFAULT_CACHE_TTL_SECONDS),
+  BREVO_API_KEY: z.string().min(1).optional(),
+  CONTACT_TO: z.string().email().optional(),
+  CONTACT_FROM: z.string().email().optional(),
 });
 
 export interface AppEnv {
   ENVIRONMENT: string;
   ALLOWED_ORIGINS: string[];
-  SUPABASE_URL: string;
-  SUPABASE_ANON_KEY: string;
-  CLIENTES_WEBHOOK_URL: string | null;
-  CLIENTES_CACHE_TTL_SECONDS: number;
+  BREVO_API_KEY: string | null;
+  CONTACT_TO: string | null;
+  CONTACT_FROM: string | null;
 }
 
 export function parseAllowedOrigins(value: unknown): string[] {
@@ -62,8 +51,19 @@ export function parseEnv(raw: Record<string, unknown>): AppEnv {
   }
 
   return {
-    ...parsed.data,
+    ENVIRONMENT: parsed.data.ENVIRONMENT,
     ALLOWED_ORIGINS: parseAllowedOrigins(parsed.data.ALLOWED_ORIGINS),
-    CLIENTES_WEBHOOK_URL: parsed.data.CLIENTES_WEBHOOK_URL ?? null,
+    BREVO_API_KEY: parsed.data.BREVO_API_KEY ?? null,
+    CONTACT_TO: parsed.data.CONTACT_TO ?? null,
+    CONTACT_FROM: parsed.data.CONTACT_FROM ?? null,
   };
+}
+
+/** Verdadeiro quando o Worker tem tudo para enviar e-mail. */
+export function hasEmailConfig(env: {
+  BREVO_API_KEY?: unknown;
+  CONTACT_TO?: unknown;
+  CONTACT_FROM?: unknown;
+}): boolean {
+  return Boolean(env.BREVO_API_KEY && env.CONTACT_TO && env.CONTACT_FROM);
 }

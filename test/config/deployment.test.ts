@@ -6,6 +6,20 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
+interface WranglerConfig {
+  name?: string;
+  main?: string;
+  compatibility_date?: string;
+  observability?: { enabled?: boolean };
+  assets?: {
+    directory?: string;
+    not_found_handling?: string;
+    run_worker_first?: string[] | boolean;
+  };
+  vars?: Record<string, string>;
+  env?: Record<string, { name?: string; vars?: Record<string, string> }>;
+}
+
 function parseJsonc(source: string): unknown {
   const withoutComments = source
     .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -22,17 +36,8 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-interface WranglerConfig {
-  name?: string;
-  main?: string;
-  compatibility_date?: string;
-  observability?: { enabled?: boolean };
-  assets?: {
-    directory?: string;
-    not_found_handling?: string;
-    run_worker_first?: string[] | boolean;
-  };
-}
+const SOURCE_FILES = () =>
+  walk(join(ROOT, "src")).filter((file) => /\.(ts|tsx)$/.test(file));
 
 describe("wrangler.jsonc", () => {
   const config = parseJsonc(read("wrangler.jsonc")) as WranglerConfig;
@@ -60,8 +65,9 @@ describe("wrangler.jsonc", () => {
 
   it("não carrega segredos no arquivo versionado", () => {
     const raw = read("wrangler.jsonc");
-    expect(raw).not.toContain("SUPABASE_ANON_KEY");
-    expect(raw).not.toContain("CLIENTES_WEBHOOK_URL");
+    expect(raw).not.toContain("BREVO_API_KEY");
+    expect(raw).not.toContain("CONTACT_TO");
+    expect(raw).not.toContain("service_role");
   });
 });
 
@@ -105,47 +111,51 @@ describe("public/_headers", () => {
 describe("gestão de segredos", () => {
   it(".dev.vars.example documenta os bindings necessários", () => {
     const source = read(".dev.vars.example");
-    expect(source).toContain("SUPABASE_URL");
-    expect(source).toContain("SUPABASE_ANON_KEY");
-    expect(source).toContain("CLIENTES_WEBHOOK_URL");
+    expect(source).toContain("BREVO_API_KEY");
+    expect(source).toContain("CONTACT_TO");
+    expect(source).toContain("CONTACT_FROM");
   });
 
   it(".dev.vars é ignorado pelo git", () => {
     expect(read(".gitignore")).toContain(".dev.vars");
   });
 
-  it(".env.example não expõe mais o endpoint interno de clientes", () => {
+  it(".env.example não expõe mais endpoint interno nem chaves do Supabase", () => {
     const source = read(".env.example");
     expect(source).not.toContain("VITE_WEBHOOK_CLIENTES");
-  });
-
-  it("o endpoint interno de clientes não aparece no código do front-end", () => {
-    const offenders = walk(join(ROOT, "src"))
-      .filter((file) => /\.(ts|tsx)$/.test(file))
-      .filter((file) => readFileSync(file, "utf8").includes("VITE_WEBHOOK_CLIENTES"));
-
-    expect(offenders).toEqual([]);
+    expect(source).not.toContain("SUPABASE");
   });
 });
 
-describe("diagnóstico de build sem variáveis públicas", () => {
-  it("não derruba a árvore React quando faltam as envs do Supabase", () => {
-    const client = read("src/integrations/supabase/client.ts");
-    expect(client).toContain("supabaseConfigured");
-    expect(client).toContain("missingSupabaseEnv");
-    expect(client).toContain("placeholder.invalid.supabase.co");
-    expect(client).toContain("missingPublicEnv");
+describe("remoção do Supabase", () => {
+  it("o front-end não importa nem chama Supabase", () => {
+    // Prosa (política de privacidade) pode citar terceiros; código não pode usá-los.
+    const CODE_REF = /@supabase\/|supabase\.(auth|from|functions|storage)|createClient\(\s*[^)]*supabase/i;
+    const offenders = SOURCE_FILES().filter((file) => CODE_REF.test(readFileSync(file, "utf8")));
+    expect(offenders).toEqual([]);
+  });
 
-    const main = read("src/main.tsx");
-    expect(main).toContain("MissingConfigScreen");
-    expect(main).toContain("supabaseConfigured");
+  it("o Worker não referencia Supabase", () => {
+    const offenders = walk(join(ROOT, "worker"))
+      .filter((file) => /\.ts$/.test(file))
+      .filter((file) => /supabase/i.test(readFileSync(file, "utf8")));
+    expect(offenders).toEqual([]);
+  });
+
+  it("as dependências do Supabase saíram do package.json", () => {
+    const pkg = JSON.parse(read("package.json")) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const all = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+    expect(all.filter((name) => name.includes("supabase"))).toEqual([]);
   });
 });
 
 describe("cliente de API do front-end", () => {
-  it("expõe fetchClients em src/integrations/api.ts", () => {
-    const path = join(ROOT, "src/integrations/api.ts");
-    expect(existsSync(path)).toBe(true);
-    expect(readFileSync(path, "utf8")).toMatch(/export\s+(async\s+)?function\s+fetchClients|export\s+const\s+fetchClients/);
+  it("expõe sendContactMessage em src/integrations/api.ts", () => {
+    const source = read("src/integrations/api.ts");
+    expect(source).toMatch(/export\s+(async\s+)?function\s+sendContactMessage|export\s+const\s+sendContactMessage/);
+    expect(source).toContain("/api/contact");
   });
 });

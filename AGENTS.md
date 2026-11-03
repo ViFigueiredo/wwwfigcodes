@@ -9,7 +9,7 @@ Este é o site institucional da FigCodes, desenvolvido como uma Single Page Appl
 - **Estilização**: Tailwind CSS + Shadcn UI (Radix UI)
 - **Roteamento**: React Router DOM (v6)
 - **Gerenciamento de Estado/Data**: React Query (@tanstack/react-query)
-- **Backend/Auth**: Supabase (integração configurada)
+- **Backend**: nenhum — apenas Worker na borda (Cloudflare) + Brevo para e-mail
 - **Deploy/Borda**: Cloudflare Workers + Static Assets (Wrangler v4) — API em `/api/*`
 - **Icons**: Lucide React
 - **UI Components**: Sonner (Toasts), Radix UI Primitives
@@ -21,9 +21,8 @@ Este é o site institucional da FigCodes, desenvolvido como uma Single Page Appl
   - `pages/`: Páginas completas (WhatsUpLeads, Terms, Privacy, NotFound).
   - `hooks/`: Custom hooks (use-mobile, use-toast).
   - `lib/`: Utilitários (utils.ts).
-  - `integrations/supabase/`: Configuração do cliente Supabase.
   - `integrations/api.ts`: cliente tipado da API de borda (`/api/*`).
-  - `worker/`: Worker Cloudflare (router, handlers, auth, env, http).
+  - `worker/`: Worker Cloudflare (router, handlers, env, http, email).
   - `test/worker/`: contratos da API rodando em `workerd`.
   - `test/config/`: asserções de deploy (wrangler, `_headers`, segredos).
   - `App.tsx`: Definição de rotas e layout principal.
@@ -47,8 +46,10 @@ Este é o site institucional da FigCodes, desenvolvido como uma Single Page Appl
 - **Componentes**: Utilizar componentes do diretório `src/components/ui` (Shadcn) sempre que possível.
 - **Ícones**: Utilizar `lucide-react`.
 - **Novas Páginas**: Criar em `src/pages/` e adicionar rota em `App.tsx`.
-- **Segredos**: Nunca em `VITE_*` (vai para o bundle). Use `wrangler secret put` + `.dev.vars` local.
+- **Segredos**: Nunca no bundle. Use `wrangler secret put` + `.dev.vars` local (`BREVO_API_KEY`).
+- **Sem backend próprio**: não reintroduza banco/auth/sessão sem um SDD em `docs/specs/`.
 - **API nova**: criar handler em `worker/handlers/`, registrar em `worker/router.ts`, cobrir com teste em `test/worker/`.
+- **E-mail**: provedor isolado em `worker/email/`; trocar de provedor não deve tocar no handler.
 - **Assets com hash**: cache imutável via `public/_headers`; não alterar sem revisar o SDD.
 - **Deploy/roteamento**: qualquer mudança em `wrangler.jsonc` exige `pnpm types` e `pnpm test`.
 

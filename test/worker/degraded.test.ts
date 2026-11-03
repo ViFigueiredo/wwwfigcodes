@@ -1,55 +1,35 @@
 import { describe, it, expect } from "vitest";
 import { handleHealth } from "../../worker/handlers/health";
-import { handleClientes } from "../../worker/handlers/clientes";
-import type { AppEnv } from "../../worker/env";
 
 const CONTEXT = { requestId: "req-1", origin: null, allowedOrigins: [] as string[] };
 
-const FULL_ENV: AppEnv = {
+const CONFIGURED = {
   ENVIRONMENT: "test",
-  ALLOWED_ORIGINS: [],
-  SUPABASE_URL: "https://supabase.test",
-  SUPABASE_ANON_KEY: "anon-secret-value",
-  CLIENTES_WEBHOOK_URL: "https://upstream.test/clients",
-  CLIENTES_CACHE_TTL_SECONDS: 0,
+  BREVO_API_KEY: "test-brevo-key",
+  CONTACT_TO: "contato@figcodes.test",
+  CONTACT_FROM: "site@figcodes.test",
 };
 
-describe("estado degradado", () => {
-  it("health responde 200 quando o núcleo está configurado", async () => {
-    const res = handleHealth(FULL_ENV as never, CONTEXT);
+const json = (res: Response) => res.json() as Promise<Record<string, unknown>>;
+
+describe("health — liveness vs configuração", () => {
+  it("responde 200 quando o envio de e-mail está configurado", async () => {
+    const res = handleHealth(CONFIGURED, CONTEXT);
+
     expect(res.status).toBe(200);
-    expect(((await res.json()) as { status: string }).status).toBe("ok");
+    expect((await json(res)).status).toBe("ok");
   });
 
-  it("health responde 503 degraded quando falta configuração do núcleo, sem vazar valores", async () => {
-    const broken = { ...FULL_ENV, SUPABASE_ANON_KEY: "" } as never;
-    const res = handleHealth(broken, CONTEXT);
-    const raw = await res.text();
+  it("responde 503 degraded sem configuração de e-mail", async () => {
+    const res = handleHealth({ ENVIRONMENT: "test" }, CONTEXT);
 
     expect(res.status).toBe(503);
-    expect(JSON.parse(raw).status).toBe("degraded");
-    expect(raw).not.toContain("anon-secret-value");
-    expect(raw).not.toContain("supabase.test");
+    expect((await json(res)).status).toBe("degraded");
   });
 
-  it("clientes falha em 503 sem CLIENTES_WEBHOOK_URL, sem chamar upstream nem autenticar", async () => {
-    const envWithoutWebhook: AppEnv = { ...FULL_ENV, CLIENTES_WEBHOOK_URL: null };
-    const res = await handleClientes(
-      new Request("https://app.test/api/clientes"),
-      envWithoutWebhook,
-      CONTEXT,
-    );
-
-    expect(res.status).toBe(503);
-    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("server_misconfigured");
-  });
-
-  it("clientes sem token continua 401 quando o proxy está configurado", async () => {
-    const res = await handleClientes(
-      new Request("https://app.test/api/clientes"),
-      FULL_ENV,
-      CONTEXT,
-    );
-    expect(res.status).toBe(401);
+  it("não vaza valores de configuração", async () => {
+    const raw = await handleHealth({ ENVIRONMENT: "test" }, CONTEXT).text();
+    expect(raw).not.toContain("test-brevo-key");
+    expect(raw).not.toContain("figcodes.test");
   });
 });

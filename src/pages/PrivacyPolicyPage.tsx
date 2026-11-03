@@ -67,7 +67,7 @@ const PrivacyPolicyPage = () => {
             <li><strong>Google</strong> — por meio das APIs de Business Messages (RBM) e infraestrutura cloud</li>
             <li><strong>Operadoras de telefonia locais</strong> — para roteamento e entrega de mensagens RCS e SMS</li>
             <li><strong>Meta/WhatsApp</strong> — por meio da WhatsApp Business API para serviços de mensageria</li>
-            <li><strong>Supabase</strong> — para hospedagem de dados e autenticação</li>
+            <li><strong>Brevo</strong> — para envio de e-mails transacionais do formulário de contato (notificação ao time e confirmação ao titular)</li>
           </ul>
           <p>
             Todos os terceiros atuam como operadores de dados e estão vinculados por acordos de processamento de dados que garantem o mesmo nível de proteção exigido por esta política.

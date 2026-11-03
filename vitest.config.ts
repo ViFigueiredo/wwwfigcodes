@@ -19,11 +19,9 @@ export default defineConfig({
               bindings: {
                 ENVIRONMENT: "test",
                 ALLOWED_ORIGINS: "https://app.test",
-                SUPABASE_URL: "https://supabase.test",
-                SUPABASE_ANON_KEY: "test-anon-key",
-                CLIENTES_WEBHOOK_URL: "https://upstream.test/clients",
-                // Cache de borda desabilitado nos testes (determinismo).
-                CLIENTES_CACHE_TTL_SECONDS: "0",
+                BREVO_API_KEY: "test-brevo-key",
+                CONTACT_TO: "contato@figcodes.test",
+                CONTACT_FROM: "site@figcodes.test",
               },
             },
           }),

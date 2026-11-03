@@ -18,7 +18,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { supabase } from '@/integrations/supabase/client';
+import { sendContactMessage, ApiError } from '@/integrations/api';
 import { showSuccess, showError } from '@/utils/toast';
 
 // Esquema de validação com Zod
@@ -28,6 +28,18 @@ const formSchema = z.object({
   message: z.string().min(10, { message: "A mensagem deve ter pelo menos 10 caracteres." }),
   personType: z.enum(["pf", "pj"], { message: "Por favor, selecione o tipo de pessoa." }),
 });
+
+/**
+ * O resolver entrega os valores já validados, mas o tipo exposto ao
+ * `handleSubmit` é parcial; estreitamos aqui para o payload do Worker.
+ */
+const toContactMessage = (values: Partial<z.infer<typeof formSchema>>) => {
+  const { name, email, message, personType } = values;
+  if (!name || !email || !message || (personType !== 'pf' && personType !== 'pj')) {
+    return null;
+  }
+  return { name, email, message, personType, website: '' };
+};
 
 const ContactForm: React.FC = () => {
   const form = useForm<z.infer<typeof formSchema>>({
@@ -42,19 +54,23 @@ const ContactForm: React.FC = () => {
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
-      const { error } = await supabase.functions.invoke('send-contact-email', {
-        body: values,
-      });
+      const payload = toContactMessage(values);
+      if (!payload) return;
 
-      if (error) {
-        throw error;
-      }
+      await sendContactMessage(payload);
 
       showSuccess("Sua mensagem foi enviada com sucesso! Em breve entraremos em contato.");
       form.reset(); // Limpa o formulário após o envio
-    } catch (error: any) {
-      console.error("Erro ao enviar mensagem:", error);
-      showError(`Erro ao enviar mensagem: ${error.message || 'Tente novamente mais tarde.'}`);
+    } catch (error) {
+      console.error(
+        "Erro ao enviar mensagem:",
+        error instanceof ApiError ? error.code : "unknown",
+      );
+      showError(
+        `Erro ao enviar mensagem: ${
+          error instanceof Error ? error.message : "tente novamente mais tarde."
+        }`,
+      );
     }
   };
 

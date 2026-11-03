@@ -12,6 +12,7 @@ async function errorOf(res: Response): Promise<{ code: string; message: string; 
 describe("roteamento da API", () => {
   it("rota desconhecida retorna 404 not_found", async () => {
     const res = await SELF.fetch(`${BASE}/api/desconhecido`);
+
     expect(res.status).toBe(404);
     expect(res.headers.get("content-type")).toMatch(/application\/json/);
     expect((await errorOf(res)).code).toBe("not_found");
@@ -19,14 +20,17 @@ describe("roteamento da API", () => {
 
   it("método não permitido retorna 405 com header Allow", async () => {
     const res = await SELF.fetch(`${BASE}/api/health`, { method: "POST" });
+
     expect(res.status).toBe(405);
     expect(res.headers.get("allow")).toContain("GET");
     expect((await errorOf(res)).code).toBe("method_not_allowed");
   });
 
-  it("DELETE em /api/clientes retorna 405", async () => {
-    const res = await SELF.fetch(`${BASE}/api/clientes`, { method: "DELETE" });
+  it("DELETE em /api/contact retorna 405", async () => {
+    const res = await SELF.fetch(`${BASE}/api/contact`, { method: "DELETE" });
+
     expect(res.status).toBe(405);
+    expect(res.headers.get("allow")).toContain("POST");
     expect((await errorOf(res)).code).toBe("method_not_allowed");
   });
 
@@ -47,17 +51,16 @@ describe("roteamento da API", () => {
     expect(res.headers.get("x-request-id")).toBe(body.error.requestId);
   });
 
-  it("não vaza stack trace nem detalhes internos nas respostas de erro", async () => {
+  it("não vaza stack trace nem detalhes internos", async () => {
     const responses = [
       await SELF.fetch(`${BASE}/api/desconhecido`),
       await SELF.fetch(`${BASE}/api/health`, { method: "POST" }),
-      await SELF.fetch(`${BASE}/api/clientes`),
+      await SELF.fetch(`${BASE}/api/contact`, { method: "DELETE" }),
     ];
 
     for (const res of responses) {
       const raw = await res.text();
       expect(raw).not.toMatch(/at .*:\d+:\d+/);
-      expect(raw.toLowerCase()).not.toContain("supabase");
       expect(raw.toLowerCase()).not.toContain("workerd");
       expect(raw).not.toContain("Error:");
     }

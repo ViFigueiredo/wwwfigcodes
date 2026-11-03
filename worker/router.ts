@@ -1,5 +1,5 @@
 import type { AppEnv } from "./env";
-import { handleClientes } from "./handlers/clientes";
+import { handleContact } from "./handlers/contact";
 import { handleHealth } from "./handlers/health";
 import type { ResponseContext } from "./http";
 
@@ -27,12 +27,12 @@ const ROUTES: readonly Route[] = [
     handle: ({ rawEnv, response }) => handleHealth(rawEnv, response, rawEnv.CF_VERSION_METADATA),
   },
   {
-    path: "/api/clientes",
-    methods: ["GET"],
+    path: "/api/contact",
+    methods: ["POST"],
     needsValidatedEnv: true,
     handle: ({ request, env, response }) => {
-      if (!env) throw new Error("/api/clientes exige configuração validada");
-      return handleClientes(request, env, response);
+      if (!env) throw new Error("/api/contact exige configuração validada");
+      return handleContact(request, env, response);
     },
   },
 ];

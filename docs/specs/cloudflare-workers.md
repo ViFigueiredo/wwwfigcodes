@@ -152,33 +152,14 @@ inexistentes respondem 404 mesmo com env incompleto.
 `version` vem do binding `CF_VERSION_METADATA` (id da versão deployada); em `wrangler dev`
 cai para `"dev"`. Não expõe commit hash, hostname ou qualquer config interna.
 
-### 5.2 `GET /api/clientes`
+### 5.2 `POST /api/contact`
 
-Requer `Authorization: Bearer <supabase-access-token>` e `role = admin` no perfil.
+Envio do formulário de contato. Contrato completo, validação e limites em
+[`contact-endpoint.md`](./contact-endpoint.md).
 
-Resposta (PII **minimizada** — apenas os campos usados pela UI):
-
-```json
-{
-  "clients": [
-    { "id": "cus_123", "name": "ACME", "email": "a@acme.com", "phone": "+55...", "cpfCnpj": "..." }
-  ],
-  "count": 1,
-  "cached": false
-}
-```
-
-Regras:
-
-- Campos fora da allowlist (`id`, `name`, `email`, `phone`, `cpfCnpj`) são **descartados**.
-- Máximo de 500 itens por resposta (proteção de memória/CPU do isolate).
-- `Cache-Control: private, no-store` — nunca cacheável por CDN, porque contém PII.
-- Cache interno: `caches.default`, chave por origem, TTL 60s, **apenas** após autorização.
-- Coalescência de requisições concorrentes por isolate (`Map<chave, Promise>`), evitando
-  *thundering herd* no upstream quando vários admins abrem a tela ao mesmo tempo.
-- Timeout do upstream: 8s (`AbortSignal.timeout`), sempre convertido em 504 sanitizado.
-- `CLIENTES_WEBHOOK_URL` é validada **na rota**, não no boot: sem ela a resposta é
-  503 `server_misconfigured` antes de qualquer ida ao Supabase (falha barata).
+Resumo: `202 accepted` · `400 invalid_payload` · `413 payload_too_large` ·
+`415 unsupported_media_type` · `429 rate_limited` · `503 server_misconfigured` ·
+`502 email_delivery_failed`. Honeypot responde `202` sem enviar.
 
 ## 6. Segurança (OWASP Top 10 / ASVS)
 
@@ -211,8 +192,7 @@ frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; 
 
 | Variável | Onde vive | Sensível | Uso |
 |---|---|---|---|
-| `VITE_SUPABASE_URL` | build (Vite/Cloudflare Build env) | Não | cliente Supabase no browser |
-| `VITE_SUPABASE_ANON_KEY` | build | Não (chave pública por design, protegida por RLS) | cliente Supabase no browser |
+| *(nenhuma)* | — | — | o front-end não usa mais variáveis de ambiente |
 | `SUPABASE_URL` | `vars` do `wrangler.jsonc` | Não | Worker: validação de token |
 | `SUPABASE_ANON_KEY` | `vars` do `wrangler.jsonc` | Não | Worker: `apikey` nas chamadas de auth |
 | `CLIENTES_WEBHOOK_URL` | **`wrangler secret put`** | **Sim** | Worker: proxy upstream (opcional no boot) |
