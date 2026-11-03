@@ -66,7 +66,6 @@ describe("wrangler.jsonc", () => {
   it("não carrega segredos no arquivo versionado", () => {
     const raw = read("wrangler.jsonc");
     expect(raw).not.toContain("BREVO_API_KEY");
-    expect(raw).not.toContain("CONTACT_TO");
     expect(raw).not.toContain("service_role");
   });
 });

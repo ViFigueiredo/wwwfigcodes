@@ -18,14 +18,18 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "ALLOWED_ORIGINS": "https://figcodes.tech,https://www.figcodes.tech"
+    "ALLOWED_ORIGINS": "https://figcodes.tech,https://www.figcodes.tech",
+    "CONTACT_TO": "contato@figcodes.tech",
+    "CONTACT_FROM": "contato@figcodes.tech"
   },
   "env": {
     "staging": {
       "name": "wwwfigcodes-staging",
       "vars": {
         "ENVIRONMENT": "staging",
-        "ALLOWED_ORIGINS": "https://staging.figcodes.tech"
+        "ALLOWED_ORIGINS": "https://staging.figcodes.tech",
+        "CONTACT_TO": "contato@figcodes.tech",
+        "CONTACT_FROM": "contato@figcodes.tech"
       }
     }
   }
