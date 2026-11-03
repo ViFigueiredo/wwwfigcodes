@@ -278,6 +278,9 @@ O sintoma típico do primeiro caso é a tela "Configuração ausente no build"; 
 6. Domínio: `wrangler` + Custom Domain `figcodes.tech` / `www.figcodes.tech`.
 7. Dashboard: ativar *Rate limiting rule* em `/api/*` (30 req/min por IP) e *Bot Fight Mode*.
 8. Monitorar `observability` (erros 5xx, p95) por 24h.
+   Notification Policy `workers_observability_real_time_issue` já criada com destino
+   de e-mail (teste de entrega validado). Limiar explícito de 5xx por rota:
+   Workers → Observability → Alerts.
 
 Rollback: `wrangler rollback` (ou `deployments` + versão anterior) — assets e Worker são
 versionados juntos.

@@ -81,7 +81,12 @@ confirmação ao visitante (best-effort). Falha do provedor vira `502` sanitizad
 - `observability` habilitado no Worker; log JSON por request (`requestId`, rota,
   status, duração, `cfRay`) sem dados pessoais.
 - `/api/health` distingue liveness (Worker responde) de readiness (e-mail configurado).
-- Próximo passo: alerta em 5xx e latência p95.
+- **Alerta ativo:** Notification Policy `workers_observability_real_time_issue`
+  (e-mail) — dispara quando a Workers Observability detecta issue no Worker,
+  o que cobre picos de 5xx. Teste de entrega validado via API.
+- Para limiar explícito (ex.: erro > 5% em 5 min por rota), criar a regra em
+  Workers → Observability → Alerts; a API de *automations* existe, mas o schema
+  não é documentado publicamente e não foi usado aqui.
 
 ## Histórico
 

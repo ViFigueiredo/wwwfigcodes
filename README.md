@@ -141,6 +141,8 @@ se voltar a existir configuração pública de front-end — hoje não há nenhu
 
 1. Custom Domain `www.figcodes.tech` no Worker; apex `figcodes.tech` redireciona 301 para `www` (Single Redirect na zona).
 2. Rate limiting no dashboard em `/api/contact` como segunda camada (o Worker já limita 5/10 min por IP).
-3. Monitore `observability` (5xx e p95).
+3. Monitore `observability` (5xx e p95). Já existe uma Notification Policy
+   `workers_observability_real_time_issue` com destino de e-mail; para um limiar
+   exato de 5xx, crie a regra em **Workers → wwwfigcodes → Observability → Alerts**.
 4. Readiness real: `curl -s 'https://www.figcodes.tech/api/health?deep=1'` → `checks.email: "ok"`.
 5. Rollback: `pnpm exec wrangler rollback`.
