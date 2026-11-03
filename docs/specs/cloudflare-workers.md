@@ -143,6 +143,12 @@ Sem autenticação. `Cache-Control: no-store`.
 { "status": "ok", "environment": "production", "version": "3f9c1a2", "timestamp": "2026-11-03T18:00:00.000Z" }
 ```
 
+**`?deep=1` (readiness).** Consulta a credencial na Brevo (`GET /v3/account`, timeout 3s)
+e acrescenta `checks: { email: "ok" | "missing_config" | "unavailable" }`. O resultado é
+cacheado por 30s por isolate, porque o endpoint é público e não pode virar amplificador de
+tráfego contra o provedor. Sem `deep`, **nenhuma chamada externa é feita** (um probe de
+liveness não deve gerar tráfego para terceiros).
+
 **Liveness não depende de configuração opcional.** A rota é resolvida antes da
 validação de env e nunca retorna 500: sem `SUPABASE_URL`/`SUPABASE_ANON_KEY`
 responde **503** com `status: "degraded"`. Ausência de `CLIENTES_WEBHOOK_URL`

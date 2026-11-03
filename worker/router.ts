@@ -24,7 +24,8 @@ const ROUTES: readonly Route[] = [
     path: "/api/health",
     methods: ["GET"],
     needsValidatedEnv: false,
-    handle: ({ rawEnv, response }) => handleHealth(rawEnv, response, rawEnv.CF_VERSION_METADATA),
+    handle: ({ request, rawEnv, response }) =>
+      handleHealth(rawEnv, response, rawEnv.CF_VERSION_METADATA, request),
   },
   {
     path: "/api/contact",

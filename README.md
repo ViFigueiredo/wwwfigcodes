@@ -77,7 +77,7 @@ Para desenvolvimento local, copie `.dev.vars.example` para `.dev.vars`.
 
 | Rota | Método | Descrição |
 |---|---|---|
-| `/api/health` | GET | liveness + readiness do envio de e-mail (`200 ok` / `503 degraded`) |
+| `/api/health` | GET | liveness (`200 ok` / `503 degraded`). Com `?deep=1`, valida a credencial na Brevo e devolve `checks.email` |
 | `/api/contact` | POST | envia o formulário de contato (validação, honeypot, rate limit) |
 
 Contratos completos: `docs/specs/contact-endpoint.md`.
@@ -135,4 +135,5 @@ se voltar a existir configuração pública de front-end — hoje não há nenhu
 1. Custom Domain `www.figcodes.tech` no Worker; apex `figcodes.tech` redireciona 301 para `www` (Single Redirect na zona).
 2. Rate limiting no dashboard em `/api/contact` como segunda camada (o Worker já limita 5/10 min por IP).
 3. Monitore `observability` (5xx e p95).
-4. Rollback: `pnpm exec wrangler rollback`.
+4. Readiness real: `curl -s 'https://www.figcodes.tech/api/health?deep=1'` → `checks.email: "ok"`.
+5. Rollback: `pnpm exec wrangler rollback`.

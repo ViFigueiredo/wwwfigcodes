@@ -112,3 +112,43 @@ export async function sendContactEmails(input: ContactEmailInput): Promise<boole
 
   return true;
 }
+
+/* ------------------------------------------------------------------ */
+/* Readiness: sondagem barata da credencial (sem enviar e-mail).       */
+/* ------------------------------------------------------------------ */
+
+const PROBE_URL = "https://api.brevo.com/v3/account";
+const PROBE_TIMEOUT_MS = 3_000;
+const PROBE_TTL_MS = 30_000;
+
+let probeCache: { at: number; ok: boolean } | null = null;
+
+/** Apenas para testes: limpa o cache da sondagem. */
+export function resetEmailProbeCache(): void {
+  probeCache = null;
+}
+
+/**
+ * Valida a credencial consultando a conta (não envia mensagem).
+ * Cache de 30s por isolate: `/api/health?deep=1` é público e não pode virar
+ * amplificador de tráfego contra o provedor.
+ */
+export async function probeEmailProvider(apiKey: string): Promise<boolean> {
+  const now = Date.now();
+  if (probeCache && now - probeCache.at < PROBE_TTL_MS) return probeCache.ok;
+
+  let ok = false;
+  try {
+    const response = await fetch(PROBE_URL, {
+      method: "GET",
+      headers: { "api-key": apiKey, accept: "application/json" },
+      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+    });
+    ok = response.ok;
+  } catch {
+    ok = false;
+  }
+
+  probeCache = { at: now, ok };
+  return ok;
+}
