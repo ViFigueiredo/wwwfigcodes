@@ -18,8 +18,11 @@ export interface ContactMessage {
   turnstileToken?: string;
 }
 
+export type TurnstileMode = "managed" | "non-interactive" | "invisible";
+
 export interface PublicConfig {
   turnstileSiteKey: string | null;
+  turnstileMode: TurnstileMode | null;
 }
 
 export class ApiError extends Error {
@@ -68,17 +71,22 @@ export async function fetchPublicConfig(): Promise<PublicConfig> {
       headers: { accept: "application/json" },
       cache: "no-store",
     });
-    if (!response.ok) return { turnstileSiteKey: null };
+    if (!response.ok) return { turnstileSiteKey: null, turnstileMode: null };
 
     const body = (await response.json()) as Partial<PublicConfig>;
+    const modes = ["managed", "non-interactive", "invisible"];
     return {
       turnstileSiteKey:
         typeof body.turnstileSiteKey === "string" && body.turnstileSiteKey.length > 0
           ? body.turnstileSiteKey
           : null,
+      turnstileMode:
+        typeof body.turnstileMode === "string" && modes.includes(body.turnstileMode)
+          ? (body.turnstileMode as TurnstileMode)
+          : null,
     };
   } catch {
     // Sem configuração acessível: segue sem verificação (o Worker decide se exige).
-    return { turnstileSiteKey: null };
+    return { turnstileSiteKey: null, turnstileMode: null };
   }
 }

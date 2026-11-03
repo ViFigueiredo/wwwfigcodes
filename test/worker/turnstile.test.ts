@@ -70,6 +70,16 @@ describe("GET /api/config", () => {
     expect(body.turnstileSiteKey).toBeNull();
   });
 
+  it("expõe o modo quando válido", async () => {
+    const res = handleConfig({ TURNSTILE_SITE_KEY: "k", TURNSTILE_MODE: "invisible" }, CONTEXT);
+    expect(((await res.json()) as { turnstileMode: unknown }).turnstileMode).toBe("invisible");
+  });
+
+  it("descarta modo desconhecido", async () => {
+    const res = handleConfig({ TURNSTILE_SITE_KEY: "k", TURNSTILE_MODE: "hacker" }, CONTEXT);
+    expect(((await res.json()) as { turnstileMode: unknown }).turnstileMode).toBeNull();
+  });
+
   it("ignora sitekey vazio ou só com espaços", async () => {
     const res = handleConfig({ TURNSTILE_SITE_KEY: "   " }, CONTEXT);
     expect(((await res.json()) as { turnstileSiteKey: unknown }).turnstileSiteKey).toBeNull();

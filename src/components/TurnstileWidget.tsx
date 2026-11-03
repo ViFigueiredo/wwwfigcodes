@@ -1,16 +1,21 @@
 import { useEffect, useRef } from "react";
+import type { TurnstileMode } from "@/integrations/api";
 
 /**
  * Widget do Cloudflare Turnstile em modo explícito.
  *
- * O sitekey vem de `GET /api/config` (nunca do bundle), então habilitar/desabilitar
- * a verificação é configuração de Worker — sem rebuild.
+ * O sitekey e o modo vêm de `GET /api/config` (nunca do bundle), então mudar de
+ * `managed` para `invisible` é configuração de Worker — sem rebuild.
+ *
+ * Em modo `invisible` o widget não desenha nada: é preciso chamar `execute()`
+ * para obter o token. Em `managed`/`non-interactive` o próprio widget resolve.
  */
 
 declare global {
   interface Window {
     turnstile?: {
       render: (container: HTMLElement, options: Record<string, unknown>) => string;
+      execute: (widgetId: string) => void;
       remove: (widgetId: string) => void;
     };
   }
@@ -42,30 +47,50 @@ function loadTurnstile(): Promise<void> {
 
 interface TurnstileWidgetProps {
   siteKey: string;
-  /** `nonce` força remontagem (limpa o token após envio/erro). */
+  mode: TurnstileMode | null;
+  /** `nonce` força remontagem (invalida o token após envio/erro). */
   nonce: number;
   onToken: (token: string | null) => void;
 }
 
-const TurnstileWidget = ({ siteKey, nonce, onToken }: TurnstileWidgetProps) => {
+const TurnstileWidget = ({ siteKey, mode, nonce, onToken }: TurnstileWidgetProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let widgetId: string | undefined;
     let cancelled = false;
+    const invisible = mode === "invisible";
 
     onToken(null);
 
     loadTurnstile()
       .then(() => {
         if (cancelled || !containerRef.current || !window.turnstile) return;
+
         widgetId = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
           theme: "auto",
           callback: (token: string) => onToken(token),
-          "expired-callback": () => onToken(null),
+          "expired-callback": () => {
+            onToken(null);
+            if (invisible && widgetId) {
+              try {
+                window.turnstile?.execute(widgetId);
+              } catch {
+                /* widget removido entre o expiry e o re-execute */
+              }
+            }
+          },
           "error-callback": () => onToken(null),
         });
+
+        if (invisible) {
+          try {
+            window.turnstile.execute(widgetId);
+          } catch {
+            // Modo gerenciado com label invisível: o widget resolve sozinho.
+          }
+        }
       })
       .catch(() => onToken(null));
 
@@ -74,7 +99,7 @@ const TurnstileWidget = ({ siteKey, nonce, onToken }: TurnstileWidgetProps) => {
       if (widgetId && window.turnstile) window.turnstile.remove(widgetId);
     };
     // `nonce` entra de propósito: remonta o widget para invalidar o token usado.
-  }, [siteKey, nonce, onToken]);
+  }, [siteKey, mode, nonce, onToken]);
 
   return <div ref={containerRef} className="flex justify-center" />;
 };

@@ -18,7 +18,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { sendContactMessage, fetchPublicConfig, ApiError } from '@/integrations/api';
+import { sendContactMessage, fetchPublicConfig, ApiError, type TurnstileMode } from '@/integrations/api';
 import TurnstileWidget from '@/components/TurnstileWidget';
 import { showSuccess, showError } from '@/utils/toast';
 
@@ -44,6 +44,7 @@ const toContactMessage = (values: Partial<z.infer<typeof formSchema>>) => {
 
 const ContactForm: React.FC = () => {
   const [siteKey, setSiteKey] = useState<string | null>(null);
+  const [turnstileMode, setTurnstileMode] = useState<TurnstileMode | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [widgetNonce, setWidgetNonce] = useState(0);
 
@@ -54,7 +55,9 @@ const ContactForm: React.FC = () => {
 
     fetchPublicConfig()
       .then((config) => {
-        if (active) setSiteKey(config.turnstileSiteKey);
+        if (!active) return;
+        setSiteKey(config.turnstileSiteKey);
+        setTurnstileMode(config.turnstileMode);
       })
       .catch(() => {
         if (active) setSiteKey(null);
@@ -205,7 +208,12 @@ const ContactForm: React.FC = () => {
               )}
             />
             {siteKey && (
-              <TurnstileWidget siteKey={siteKey} nonce={widgetNonce} onToken={handleToken} />
+              <TurnstileWidget
+                siteKey={siteKey}
+                mode={turnstileMode}
+                nonce={widgetNonce}
+                onToken={handleToken}
+              />
             )}
             <Button type="submit" className="w-full py-3 text-base md:text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
               Enviar Mensagem
