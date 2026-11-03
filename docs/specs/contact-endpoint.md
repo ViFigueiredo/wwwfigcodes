@@ -108,6 +108,10 @@ Ausentes ⇒ `/api/contact` responde 503 `server_misconfigured` e `/api/health` 
 
 ### 8.1 Configuração
 
+Estado em produção (2026-11-03): **ativo** — widget `figcodes-website`,
+`mode: managed`, sitekey `0x4AAAAAAFyo5Jem9NZ19Wi_`, domínios
+`www.figcodes.tech` e `figcodes.tech`.
+
 | Variável | Escopo | Sensível |
 |---|---|---|
 | `TURNSTILE_SITE_KEY` | `vars` (público, por design) | não |

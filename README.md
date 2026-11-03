@@ -120,9 +120,10 @@ pnpm exec wrangler login   # ou defina CLOUDFLARE_API_TOKEN no CI
 pnpm exec wrangler secret put BREVO_API_KEY
 ```
 
-Anti-bot (opcional, recomendado): crie um widget Turnstile no dashboard, defina
-`TURNSTILE_SITE_KEY` em `wrangler.jsonc` (vars) e o secret `TURNSTILE_SECRET_KEY`.
-Sem ambos, o formulário funciona sem verificação (honeypot + rate limit ativos).
+Anti-bot: **ativo** com o widget Turnstile `figcodes-website` (domínios
+`www.figcodes.tech` e `figcodes.tech`). `TURNSTILE_SITE_KEY` é var no
+`wrangler.jsonc`; `TURNSTILE_SECRET_KEY` é secret do Worker. Para desativar,
+remova o secret — o Worker deixa de exigir token e o widget não bloqueia nada.
 
 `CONTACT_TO` e `CONTACT_FROM` são `vars` no `wrangler.jsonc` (não são segredos).
 
