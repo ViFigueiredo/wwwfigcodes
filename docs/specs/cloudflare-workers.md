@@ -253,6 +253,33 @@ Regras:
 | Abort/timeout do cliente | `request.signal` propagado ao `fetch` upstream via `AbortSignal.any` |
 | Falha do upstream | não envenena cache; erro não é cacheado |
 
+## 9.1 Configuração efetiva do Workers Builds
+
+Valores em produção hoje (Workers Builds conectado a `ViFigueiredo/wwwfigcodes`, branch `main`,
+`auto_build_enabled: true`, `path_includes: ["*"]`):
+
+| Campo | Valor |
+|---|---|
+| Build command | `pnpm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Root directory | `/` |
+
+**Escopo de build** (`production_settings.environment_variables`) — só as públicas:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+**Escopo de runtime** (`wrangler secret put`) — o Worker em execução:
+
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `CLIENTES_WEBHOOK_URL`
+
+Confundir os dois escopos é o erro mais provável nesta arquitetura: variáveis no escopo de
+build **não** chegam ao Worker em execução e variáveis de runtime **não** entram no bundle.
+O sintoma típico do primeiro caso é a tela "Configuração ausente no build"; do segundo,
+`/api/health` respondendo **503** com `status: "degraded"`.
+
 ## 10. Plano de rollout
 
 1. `pnpm install` → `pnpm wrangler types` (gera `worker-configuration.d.ts`).
