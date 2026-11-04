@@ -24,7 +24,10 @@
     "CONTACT_TO": "contato@figcodes.tech",
     "CONTACT_FROM": "contato@figcodes.tech",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFyo5Jem9NZ19Wi_",
-    "TURNSTILE_MODE": "invisible"
+    "TURNSTILE_MODE": "invisible",
+    // Allowlist do campo `hostname` devolvido pelo siteverify. Produção:
+    // nunca incluir localhost/127.0.0.1 (use .dev.vars para isso).
+    "TURNSTILE_HOSTNAMES": "www.figcodes.tech,figcodes.tech"
   },
   "env": {
     "staging": {

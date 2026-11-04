@@ -15,6 +15,7 @@ const FULL_ENV: AppEnv = {
   CONTACT_FROM: "site@figcodes.test",
   TURNSTILE_SITE_KEY: null,
   TURNSTILE_SECRET_KEY: null,
+  TURNSTILE_HOSTNAMES: [],
 };
 
 const VALID = {

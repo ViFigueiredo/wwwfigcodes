@@ -24,6 +24,7 @@ const RawEnvSchema = z.object({
   CONTACT_FROM: z.string().email().optional(),
   TURNSTILE_SITE_KEY: z.string().min(1).optional(),
   TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+  TURNSTILE_HOSTNAMES: z.string().optional(),
 });
 
 export interface AppEnv {
@@ -34,6 +35,8 @@ export interface AppEnv {
   CONTACT_FROM: string | null;
   TURNSTILE_SITE_KEY: string | null;
   TURNSTILE_SECRET_KEY: string | null;
+  /** Hostnames aceitos no resultado do siteverify (allowlist de front-end). */
+  TURNSTILE_HOSTNAMES: string[];
 }
 
 export function parseAllowedOrigins(value: unknown): string[] {
@@ -62,6 +65,7 @@ export function parseEnv(raw: Record<string, unknown>): AppEnv {
     CONTACT_FROM: parsed.data.CONTACT_FROM ?? null,
     TURNSTILE_SITE_KEY: parsed.data.TURNSTILE_SITE_KEY ?? null,
     TURNSTILE_SECRET_KEY: parsed.data.TURNSTILE_SECRET_KEY ?? null,
+    TURNSTILE_HOSTNAMES: parseAllowedOrigins(parsed.data.TURNSTILE_HOSTNAMES),
   };
 }
 

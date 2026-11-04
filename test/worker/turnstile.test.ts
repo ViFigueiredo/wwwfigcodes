@@ -16,6 +16,7 @@ const BASE_ENV: AppEnv = {
   CONTACT_FROM: "site@figcodes.test",
   TURNSTILE_SITE_KEY: "test-site-key",
   TURNSTILE_SECRET_KEY: "test-turnstile-secret",
+  TURNSTILE_HOSTNAMES: ["www.figcodes.tech", "figcodes.tech"],
 };
 
 const VALID = {
@@ -39,6 +40,8 @@ function mockNetworks(verifyResponse: () => Response): VerifyCall[] {
   });
   return calls;
 }
+
+const SITEVERIFY_OK = { success: true, action: "contact", hostname: "www.figcodes.tech" };
 
 const contactRequest = (payload: Record<string, unknown>) =>
   new Request(`${BASE}/api/contact`, {
@@ -88,7 +91,7 @@ describe("GET /api/config", () => {
 
 describe("Turnstile no /api/contact", () => {
   it("sem TURNSTILE_SECRET_KEY ignora o token e não chama o siteverify", async () => {
-    const calls = mockNetworks(() => new Response(JSON.stringify({ success: true })));
+    const calls = mockNetworks(() => new Response(JSON.stringify(SITEVERIFY_OK)));
 
     const res = await handleContact(
       contactRequest({}),
@@ -101,7 +104,7 @@ describe("Turnstile no /api/contact", () => {
   });
 
   it("com secret e token ausente retorna 400 bot_check_failed sem enviar", async () => {
-    const calls = mockNetworks(() => new Response(JSON.stringify({ success: true })));
+    const calls = mockNetworks(() => new Response(JSON.stringify(SITEVERIFY_OK)));
 
     const res = await handleContact(contactRequest({}), BASE_ENV, CONTEXT);
     const body = (await res.json()) as { error: { code: string } };
@@ -126,7 +129,7 @@ describe("Turnstile no /api/contact", () => {
   });
 
   it("com secret e success:true envia normalmente", async () => {
-    const calls = mockNetworks(() => new Response(JSON.stringify({ success: true })));
+    const calls = mockNetworks(() => new Response(JSON.stringify(SITEVERIFY_OK)));
 
     const res = await handleContact(
       contactRequest({ turnstileToken: "token-valido" }),
@@ -138,6 +141,61 @@ describe("Turnstile no /api/contact", () => {
     expect(calls.length).toBe(1);
     expect(calls[0].body).toContain("response=token-valido");
     expect(calls[0].body).not.toContain("test-brevo-key");
+  });
+
+  it("rejeita quando a action do token não é a esperada", async () => {
+    mockNetworks(() =>
+      new Response(JSON.stringify({ ...SITEVERIFY_OK, action: "login" })),
+    );
+
+    const res = await handleContact(
+      contactRequest({ turnstileToken: "token" }),
+      BASE_ENV,
+      CONTEXT,
+    );
+
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("bot_check_failed");
+  });
+
+  it("rejeita hostname fora da allowlist", async () => {
+    mockNetworks(() =>
+      new Response(JSON.stringify({ ...SITEVERIFY_OK, hostname: "evil.test" })),
+    );
+
+    const res = await handleContact(
+      contactRequest({ turnstileToken: "token" }),
+      BASE_ENV,
+      CONTEXT,
+    );
+
+    expect(res.status).toBe(400);
+  });
+
+  it("rejeita quando o siteverify não devolve action/hostname", async () => {
+    mockNetworks(() => new Response(JSON.stringify({ success: true })));
+
+    const res = await handleContact(
+      contactRequest({ turnstileToken: "token" }),
+      BASE_ENV,
+      CONTEXT,
+    );
+
+    expect(res.status).toBe(400);
+  });
+
+  it("allowlist vazia falha explícita em vez de aceitar qualquer host", async () => {
+    const calls = mockNetworks(() => new Response(JSON.stringify(SITEVERIFY_OK)));
+
+    const res = await handleContact(
+      contactRequest({ turnstileToken: "token" }),
+      { ...BASE_ENV, TURNSTILE_HOSTNAMES: [] },
+      CONTEXT,
+    );
+
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("server_misconfigured");
+    expect(calls.length).toBe(0);
   });
 
   it("fail-open: siteverify indisponível não bloqueia o contato", async () => {

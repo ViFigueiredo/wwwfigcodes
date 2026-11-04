@@ -70,6 +70,7 @@ const TurnstileWidget = ({ siteKey, mode, nonce, onToken }: TurnstileWidgetProps
         widgetId = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
           theme: "auto",
+          action: "contact",
           callback: (token: string) => onToken(token),
           "expired-callback": () => {
             onToken(null);

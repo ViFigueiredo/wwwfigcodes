@@ -7,6 +7,8 @@ import { verifyTurnstile } from "../bot/turnstile";
 import { jsonResponse, problemResponse, type ResponseContext } from "../http";
 
 const MAX_BODY_BYTES = 16 * 1024;
+/** Ação estável do widget; 1-32 chars [A-Za-z0-9_-]. */
+const TURNSTILE_ACTION = "contact";
 const RATE_LIMIT_HEADER = "600";
 
 /** 5 envios por 10 minutos por IP — bem abaixo do limite geral da API. */
@@ -73,10 +75,21 @@ export async function handleContact(
   }
 
   if (env.TURNSTILE_SECRET_KEY) {
+    // Allowlist ausente: falha explícita em vez de aceitar qualquer hostname.
+    if (env.TURNSTILE_HOSTNAMES.length === 0) {
+      return problemResponse("server_misconfigured", context);
+    }
+
     const token = turnstileToken?.trim();
     if (!token) return problemResponse("bot_check_failed", context);
 
-    const check = await verifyTurnstile(env.TURNSTILE_SECRET_KEY, token, clientIp);
+    const check = await verifyTurnstile({
+      secret: env.TURNSTILE_SECRET_KEY,
+      token,
+      remoteIp: clientIp,
+      expectedAction: TURNSTILE_ACTION,
+      expectedHostnames: env.TURNSTILE_HOSTNAMES,
+    });
     if (check === "invalid") return problemResponse("bot_check_failed", context);
     // "unavailable": fail-open consciente — ver docs/specs/contact-endpoint.md §8.3.
   }

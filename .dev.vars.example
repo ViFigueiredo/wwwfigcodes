@@ -2,3 +2,10 @@
 BREVO_API_KEY="xkeysib-..."
 CONTACT_TO="contato@figcodes.tech"
 CONTACT_FROM="contato@figcodes.tech"
+
+# Turnstile (opcional local). Inclua localhost apenas AQUI: a allowlist de
+# produção não pode conter localhost/127.0.0.1.
+# TURNSTILE_SITE_KEY="0x4AAAAAAFyo5Jem9NZ19Wi_"
+# TURNSTILE_MODE="invisible"
+# TURNSTILE_SECRET_KEY="<secret do widget>"
+# TURNSTILE_HOSTNAMES="localhost,127.0.0.1"

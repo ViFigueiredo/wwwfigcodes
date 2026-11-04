@@ -12,11 +12,19 @@ const TIMEOUT_MS = 5_000;
 
 export type BotCheckResult = "ok" | "invalid" | "unavailable";
 
-export async function verifyTurnstile(
-  secret: string,
-  token: string,
-  remoteIp: string | null,
-): Promise<BotCheckResult> {
+export interface VerifyTurnstileInput {
+  secret: string;
+  token: string;
+  remoteIp: string | null;
+  /** Ação esperada (atributo `action` do widget). */
+  expectedAction: string;
+  /** Hostnames de front-end autorizados (sem localhost em produção). */
+  expectedHostnames: readonly string[];
+}
+
+export async function verifyTurnstile(input: VerifyTurnstileInput): Promise<BotCheckResult> {
+  const { secret, token, remoteIp, expectedAction, expectedHostnames } = input;
+
   const body = new URLSearchParams({ secret, response: token });
   if (remoteIp) body.set("remoteip", remoteIp);
 
@@ -34,6 +42,20 @@ export async function verifyTurnstile(
 
   if (!response.ok) return "unavailable";
 
-  const payload = (await response.json().catch(() => null)) as { success?: unknown } | null;
-  return payload?.success === true ? "ok" : "invalid";
+  const payload = (await response.json().catch(() => null)) as
+    | { success?: unknown; action?: unknown; hostname?: unknown }
+    | null;
+
+  if (payload?.success !== true) return "invalid";
+
+  // Sem os dois campos não há como distinguir um token de outro formulário
+  // ou de outro host: tratamos como rejeição.
+  if (typeof payload.action !== "string" || typeof payload.hostname !== "string") {
+    return "invalid";
+  }
+
+  if (payload.action !== expectedAction) return "invalid";
+  if (!expectedHostnames.includes(payload.hostname)) return "invalid";
+
+  return "ok";
 }
