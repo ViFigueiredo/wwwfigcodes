@@ -81,9 +81,19 @@ export async function handleContact(
     }
 
     const token = turnstileToken?.trim();
-    if (!token) return problemResponse("bot_check_failed", context);
+    if (!token) {
+      console.log(
+        JSON.stringify({
+          level: "warn",
+          event: "turnstile_verify",
+          result: "missing_token",
+          requestId: context.requestId,
+        }),
+      );
+      return problemResponse("bot_check_failed", context);
+    }
 
-    const check = await verifyTurnstile({
+    const { result: check, codes } = await verifyTurnstile({
       secret: env.TURNSTILE_SECRET_KEY,
       token,
       remoteIp: clientIp,
@@ -96,6 +106,7 @@ export async function handleContact(
         level: check === "ok" ? "info" : "warn",
         event: "turnstile_verify",
         result: check,
+        codes,
         requestId: context.requestId,
       }),
     );
