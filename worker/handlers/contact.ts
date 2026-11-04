@@ -90,6 +90,16 @@ export async function handleContact(
       expectedAction: TURNSTILE_ACTION,
       expectedHostnames: env.TURNSTILE_HOSTNAMES,
     });
+    // Auditoria sem PII: prova que o siteverify foi chamado e o que respondeu.
+    console.log(
+      JSON.stringify({
+        level: check === "ok" ? "info" : "warn",
+        event: "turnstile_verify",
+        result: check,
+        requestId: context.requestId,
+      }),
+    );
+
     if (check === "invalid") return problemResponse("bot_check_failed", context);
     // "unavailable": fail-open consciente — ver docs/specs/contact-endpoint.md §8.3.
   }
