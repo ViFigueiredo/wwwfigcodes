@@ -1,192 +1,118 @@
-import { useState, useEffect } from 'react';
-import { Link as ScrollLink } from 'react-scroll';
-import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { whatsappLink } from "@/lib/site";
+
+const navLinks = [
+  { id: "servicos", label: "Serviços" },
+  { id: "solucoes", label: "Produtos" },
+  { id: "processo", label: "Como funciona" },
+  { id: "sobre", label: "Sobre" },
+];
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const navigate = useNavigate();
-  
-  const isHomePage = location.pathname === '/';
-
-  const navLinks = [
-    { to: 'hero-section', label: 'Início' },
-    { to: 'services-section', label: 'Serviços' },
-    { to: 'solutions-section', label: 'Soluções' },
-    { to: 'testimonials-section', label: 'Experiências' },
-    { to: 'ceo-section', label: 'Sobre Nós' },
-  ];
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleNavClick = (to: string) => {
-    setIsOpen(false);
-    if (!isHomePage) {
-      // Se não estiver na home, navega para a home com o hash
-      // O App.tsx já tem um useEffect para lidar com o scroll baseado no hash
-      navigate(`/#${to}`);
-    }
-  };
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname, location.hash]);
 
-  const getLinkClasses = (isActive: boolean = false) => {
-    const baseClasses = "cursor-pointer text-lg font-medium transition-colors duration-300";
-    const colorClasses = isScrolled 
-      ? "text-gray-700 hover:text-blue-600" 
-      : "text-white hover:text-gray-200";
-    const activeClasses = isActive 
-      ? (isScrolled ? "text-blue-600 font-bold" : "text-white font-bold") 
-      : "";
-      
-    return `${baseClasses} ${colorClasses} ${activeClasses}`;
-  };
-
-  const getMobileLinkClasses = (isActive: boolean = false) => {
-    const baseClasses = "block px-3 py-2 rounded-md text-base font-medium cursor-pointer";
-    const colorClasses = "text-gray-700 hover:text-blue-600";
-    const activeClasses = isActive ? "text-blue-600 font-bold" : "";
-    
-    return `${baseClasses} ${colorClasses} ${activeClasses}`;
-  };
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
 
   return (
-    <nav className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${isScrolled || isOpen ? 'bg-white shadow-md' : 'bg-transparent'}`}>
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          <div className="flex-shrink-0">
-            {isHomePage ? (
-              <ScrollLink to="hero-section" spy={true} smooth={true} offset={-80} duration={500} className="cursor-pointer">
-                <img className={`h-10 transition-all duration-300 ${isScrolled || isOpen ? '' : 'filter brightness-0 invert'}`} src="/logo.png" alt="Figcodes Logo" />
-              </ScrollLink>
-            ) : (
-              <RouterLink to="/" className="cursor-pointer">
-                <img className={`h-10 transition-all duration-300 ${isScrolled || isOpen ? '' : 'filter brightness-0 invert'}`} src="/logo.png" alt="Figcodes Logo" />
-              </RouterLink>
-            )}
-          </div>
-          <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              isHomePage ? (
-                <ScrollLink
-                  key={link.to}
-                  to={link.to}
-                  spy={true}
-                  smooth={true}
-                  offset={-80}
-                  duration={500}
-                  className={getLinkClasses()}
-                  activeClass={`font-bold ${isScrolled ? 'text-blue-600' : 'text-white'}`}
-                >
-                  {link.label}
-                </ScrollLink>
-              ) : (
-                <span
-                  key={link.to}
-                  onClick={() => handleNavClick(link.to)}
-                  className={getLinkClasses()}
-                >
-                  {link.label}
-                </span>
-              )
-            ))}
-            {isHomePage ? (
-              <ScrollLink to="contact-form" spy={true} smooth={true} offset={-80} duration={500}>
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                  Contato
-                </Button>
-              </ScrollLink>
-            ) : (
-              <Button 
-                className="bg-blue-600 hover:bg-blue-700 text-white"
-                onClick={() => handleNavClick('contact-form')}
-              >
-                Contato
-              </Button>
-            )}
-          </div>
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className={`transition-colors duration-300 ${isScrolled ? 'text-gray-700' : 'text-white'}`}
+    <header
+      className={`site-header fixed inset-x-0 top-0 z-50 border-b backdrop-blur ${
+        scrolled
+          ? "border-white/10 bg-ink shadow-[0_10px_30px_-22px_rgba(0,0,0,.9)]"
+          : "border-transparent bg-ink/95"
+      }`}
+    >
+      <div className="wrap flex h-[68px] items-center justify-between gap-6">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="Figcodes, página inicial">
+          <img
+            src="/logo.png"
+            alt=""
+            className="h-7 w-auto brightness-0 invert"
+            width={140}
+            height={28}
+          />
+        </Link>
+
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Principal">
+          {navLinks.map((item) => (
+            <Link
+              key={item.id}
+              to={`/#${item.id}`}
+              className="text-[15px] text-white/70 transition-colors hover:text-white"
             >
-              {isOpen ? <X size={28} /> : <Menu size={28} />}
-            </button>
-          </div>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-5 md:flex">
+          <a
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn bg-signal px-4 py-2.5 text-sm text-white hover:bg-signal-dark"
+          >
+            Falar agora
+            <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </a>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded text-white md:hidden"
+          aria-expanded={open}
+          aria-controls="menu-mobile"
+          aria-label={open ? "Fechar menu" : "Abrir menu"}
+        >
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
       </div>
 
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-white pb-4">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 flex flex-col items-center">
-            {navLinks.map((link) => (
-              isHomePage ? (
-                <ScrollLink
-                  key={link.to}
-                  to={link.to}
-                  spy={true}
-                  smooth={true}
-                  offset={-80}
-                  duration={500}
-                  className={getMobileLinkClasses()}
-                  activeClass="text-blue-600 font-bold"
-                  onClick={() => setIsOpen(false)}
-                >
-                  {link.label}
-                </ScrollLink>
-              ) : (
-                <span
-                  key={link.to}
-                  onClick={() => handleNavClick(link.to)}
-                  className={getMobileLinkClasses()}
-                >
-                  {link.label}
-                </span>
-              )
-            ))}
-            {isHomePage ? (
-              <ScrollLink 
-                to="contact-form" 
-                spy={true} 
-                smooth={true} 
-                offset={-80} 
-                duration={500} 
-                className="w-full px-3 py-2" 
-                onClick={() => setIsOpen(false)}
+      {open && (
+        <div id="menu-mobile" className="pop-in border-t border-white/10 bg-ink md:hidden">
+          <nav className="wrap flex flex-col py-4" aria-label="Menu móvel">
+            {navLinks.map((item) => (
+              <Link
+                key={item.id}
+                to={`/#${item.id}`}
+                className="border-b border-white/10 py-4 font-display text-2xl font-semibold text-white"
               >
-                <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                  Contato
-                </Button>
-              </ScrollLink>
-            ) : (
-              <div className="w-full px-3 py-2">
-                <Button 
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                  onClick={() => handleNavClick('contact-form')}
-                >
-                  Contato
-                </Button>
-              </div>
-            )}
-          </div>
+                {item.label}
+              </Link>
+            ))}
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary mt-5"
+            >
+              Falar no WhatsApp
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
+          </nav>
         </div>
       )}
-    </nav>
+    </header>
   );
 };
 

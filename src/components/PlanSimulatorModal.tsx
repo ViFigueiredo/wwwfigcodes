@@ -16,7 +16,6 @@ import { ArrowRight } from 'lucide-react';
 
 interface Service {
   title: string;
-  modalContent: string;
 }
 
 interface PlanSimulatorModalProps {
@@ -95,14 +94,14 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
   return (
     <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
       <DialogHeader>
-        <DialogTitle>Simulador de Plano Personalizado</DialogTitle>
+        <DialogTitle className="font-display text-xl font-bold tracking-[-0.02em]">Montar orçamento</DialogTitle>
         <DialogDescription>
-          Selecione os serviços desejados e personalize seu plano.
+          Marque os serviços, informe as conexões e o usuários. O orçamento abre no WhatsApp já preenchido.
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-4">
         <div className="grid gap-2">
-          <Label className="text-lg font-semibold">Serviços Disponíveis:</Label>
+          <Label className="text-sm font-semibold text-ink/60">Serviços</Label>
           {services.map((service) => (
             <div key={service.title} className="flex items-center space-x-2">
               <Checkbox
@@ -118,8 +117,8 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="whatsapp-connections" className="text-lg font-semibold">
-            Número de Conexões de WhatsApp
+          <Label htmlFor="whatsapp-connections" className="text-sm font-semibold text-ink/60">
+            Conexões de WhatsApp
           </Label>
           <Input
             id="whatsapp-connections"
@@ -132,8 +131,8 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
         </div>
 
         <div className="grid gap-2">
-          <Label htmlFor="num-users" className="text-lg font-semibold">
-            Número de Usuários
+          <Label htmlFor="num-users" className="text-sm font-semibold text-ink/60">
+            Usuários
           </Label>
           <Input
             id="num-users"
@@ -145,7 +144,7 @@ const PlanSimulatorModal: React.FC<PlanSimulatorModalProps> = ({ services, phone
           />
         </div>
 
-        <Button onClick={generateAndSendQuoteMessage} className="mt-4 bg-blue-600 hover:bg-blue-700 text-white">
+        <Button onClick={generateAndSendQuoteMessage} className="btn-primary mt-4 h-11 w-full text-base">
           Solicitar Orçamento
         </Button>
       </div>

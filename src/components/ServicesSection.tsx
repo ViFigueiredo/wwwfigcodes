@@ -1,6 +1,4 @@
-"use client";
-
-import React from 'react';
+import React from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,178 +8,169 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Bot, MessageSquareMore, Cog, Brain, Globe, Send, ArrowRight, ArrowLeft, ArrowRightCircle, MessageSquareText } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import useEmblaCarousel from 'embla-carousel-react';
-import PlanSimulatorModal from './PlanSimulatorModal';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Bot,
+  Brain,
+  Cog,
+  Globe,
+  MessageSquareMore,
+  MessageSquareText,
+  Send,
+  type LucideIcon,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import PlanSimulatorModal from "./PlanSimulatorModal";
+import { WHATSAPP_NUMBER, whatsappLink } from "@/lib/site";
 
-export const servicesData = [ // Exporting servicesData
+export type ServiceItem = {
+  title: string;
+  icon: LucideIcon;
+  description: string;
+  result: string;
+  isLink?: boolean;
+};
+
+export const servicesData: ServiceItem[] = [
   {
-    title: "Chatbot",
+    title: "Chatbot com IA",
     icon: MessageSquareText,
-    modalTitle: "Chatbot",
-    modalContent: "Fluxos de atendimento robotizados para vendas ou atendimento ao cliente podendo ser integrado inteligencia artificial ou não.",
+    description: "Atende, tira dúvida e qualifica lead no WhatsApp sem depender de plantão.",
+    result: "Resposta em segundos, 24 horas por dia",
   },
   {
-    title: "Sistema de Multiatendimento",
+    title: "Sistema de multiatendimento",
     icon: MessageSquareMore,
-    modalTitle: "Sistema de Multiatendimento",
-    modalContent: "Sistema de chat que permite vários usuários conectados ao mesmo tempo em um único número de contato.",
+    description: "Vários atendentes no mesmo número, com fila, etiqueta e histórico do cliente.",
+    result: "Nenhuma conversa fica sem dono",
   },
   {
-    title: "Automação de Processos",
+    title: "Automação de processos",
     icon: Cog,
-    modalTitle: "Automação de Processos",
-    modalContent: "Sistema de coleta, leitura e escrita e workflows que pode ou não utilizar inteligencia artificial para automatizar processos.",
+    description: "Leitura, escrita e integração entre sistemas que hoje só funcionam na mão.",
+    result: "Horas de digitação viram segundos de execução",
   },
   {
-    title: "Inteligência Artificial",
+    title: "Inteligência artificial",
     icon: Brain,
-    modalTitle: "Inteligência Artificial",
-    modalContent: "Implementação de soluções de IA para otimização de processos, análise de dados e tomada de decisões estratégicas.",
+    description: "Modelos aplicados a triagem, classificação, resumo e decisão operacional.",
+    result: "Sua equipe decide com o dado já tratado",
   },
   {
-    title: "Sites e Landing Pages",
+    title: "Sites e landing pages",
     icon: Globe,
-    modalTitle: "Sites e Landing Pages",
-    modalContent: "Criação de sites corporativos ou de vendas utilizando inteligencia artificial para otimização e personalização.",
+    description: "Página de venda construída para converter, integrada ao atendimento.",
+    result: "Visita vira conversa, não só número no relatório",
   },
   {
     title: "Disparo de WhatsApp",
     icon: Send,
-    modalTitle: "Disparo de WhatsApp",
-    modalContent: "Apresentação do sistema WhatsUpLeads - redirecionar para a sessão desse sistema.",
+    description: "Campanhas segmentadas com controle de entrega, opt-out e relatório.",
+    result: "Volume com rastreabilidade e sem bloqueio",
     isLink: true,
-    linkTo: "/whatsupleads",
-    linkSectionId: "whatsupleads-intro-section"
   },
   {
-    title: "Robôs Personalizados",
+    title: "Robôs personalizados",
     icon: Bot,
-    modalTitle: "Robôs Personalizados",
-    modalContent: "Construção de robôs personalizados de acordo com a sua demanda específica, automatizando tarefas complexas e repetitivas.",
+    description: "O processo específico da sua empresa, que nenhum SaaS de prateleira atende.",
+    result: "Feito para o seu fluxo, não o contrário",
   },
 ];
 
 const ServicesSection = () => {
-  const phoneNumber = "558182180172";
-
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'start' });
-  const [selectedIndex, setSelectedIndex] = React.useState(0);
-  const [scrollSnaps, setScrollSnaps] = React.useState<number[]>([]);
-
-  const scrollTo = React.useCallback((index: number) => {
-    emblaApi?.scrollTo(index);
-  }, [emblaApi]);
-
-  const onSelect = React.useCallback(() => {
-    if (!emblaApi) return;
-    setSelectedIndex(emblaApi.selectedScrollSnap());
-  }, [emblaApi, setSelectedIndex]);
-
-  React.useEffect(() => {
-    if (!emblaApi) return;
-    onSelect();
-    setScrollSnaps(emblaApi.scrollSnapList());
-    emblaApi.on('select', onSelect);
-    emblaApi.on('reInit', onSelect);
-  }, [emblaApi, setScrollSnaps, onSelect]);
-
   return (
-    <section id="services-section" className="container mx-auto px-4 py-16 text-center">
-      <h2 className="text-4xl font-bold mb-6 text-blue-700">Nossos Serviços</h2>
-      <p className="text-xl text-gray-700 mb-12 max-w-3xl mx-auto">
-        Descubra as soluções inovadoras que a Figcodes oferece para impulsionar o seu negócio.
-      </p>
+    <section id="servicos" className="bg-white py-20 md:py-28">
+      <div className="wrap">
+        <div className="grid gap-8 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-7">
+            <p className="kicker reveal">O que fazemos</p>
+            <h2 className="reveal mt-4 max-w-[22ch] font-display text-3xl font-bold leading-[1.05] tracking-[-0.03em] text-ink sm:text-4xl">
+              Sete formas de tirar trabalho manual da sua operação.
+            </h2>
+          </div>
+          <p className="reveal max-w-[42ch] text-ink/65 md:col-span-5 md:justify-self-end">
+            Começa pelo processo que mais custa hoje. Sem trocar tudo de uma vez, sem projeto de
+            seis meses para provar valor.
+          </p>
+        </div>
 
-      <div className="relative mb-16">
-        <div className="overflow-hidden" ref={emblaRef}>
-          <div className="flex -ml-4">
-            {servicesData.map((service, index) => (
-              <div key={index} className="flex-none w-full sm:w-1/2 lg:w-1/3 px-4">
-                <div
-                  className="bg-white rounded-lg shadow-lg p-6 flex flex-col items-center text-center transform transition-transform duration-300 hover:scale-105 hover:shadow-xl h-full"
-                >
-                  {service.icon && <service.icon className="h-12 w-12 text-blue-600 mb-4" />}
-                  <h3 className="text-2xl font-semibold text-gray-800 mb-4">{service.title}</h3>
-                  {service.isLink ? (
-                    <Link
-                      to={`${service.linkTo}#${service.linkSectionId}`}
-                      className="mt-auto w-full"
-                    >
-                      <Button variant="ghost" className="text-blue-600 hover:underline px-6 py-3 rounded-full text-lg">
-                        Saiba Mais
-                      </Button>
-                    </Link>
-                  ) : (
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button variant="ghost" className="text-blue-600 hover:underline px-6 py-3 rounded-full text-lg mt-auto w-full">
-                          Saiba Mais
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-[425px]">
-                        <DialogHeader>
-                          <DialogTitle>{service.modalTitle}</DialogTitle>
-                          <DialogDescription>
-                            {service.modalContent}
-                          </DialogDescription>
-                        </DialogHeader>
-                      </DialogContent>
-                    </Dialog>
-                  )}
-                </div>
-              </div>
-            ))}
+        <ul className="mt-12 grid gap-x-12 md:grid-cols-2">
+          {servicesData.map((service, index) => {
+            const content = (
+              <>
+                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded border border-line bg-paper text-signal transition-colors group-hover:border-signal/40 group-hover:bg-signal-soft">
+                  <service.icon className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2">
+                    <span className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">
+                      {service.title}
+                    </span>
+                    {service.isLink && (
+                      <ArrowUpRight className="h-4 w-4 text-signal" aria-hidden />
+                    )}
+                  </span>
+                  <span className="mt-1 block max-w-[46ch] text-[15px] leading-relaxed text-ink/60">
+                    {service.description}
+                  </span>
+                  <span className="mt-2 block text-[13px] font-semibold uppercase tracking-[0.06em] text-signal">
+                    {service.result}
+                  </span>
+                </span>
+              </>
+            );
+
+            return (
+              <li
+                key={service.title}
+                className="reveal border-t border-line"
+                style={{ "--d": `${index * 60}ms` } as React.CSSProperties}
+              >
+                {service.isLink ? (
+                  <Link
+                    to="/whatsupleads"
+                    className="group flex gap-4 py-6 transition-colors hover:bg-paper/70"
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="group flex gap-4 py-6">{content}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="reveal mt-16 grid items-center gap-8 rounded-lg bg-ink p-8 text-white md:grid-cols-12 md:p-12">
+          <div className="md:col-span-7">
+            <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl">
+              Não sabe qual serviço resolve?
+            </h3>
+            <p className="mt-2 max-w-[46ch] text-white/65">
+              Marque o que sua operação precisa e o orçamento chega montado no seu WhatsApp.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row md:col-span-5 md:justify-end">
+            <Dialog>
+              <DialogTrigger asChild>
+                <button type="button" className="btn-primary">
+                  Montar orçamento
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+              </DialogTrigger>
+              <PlanSimulatorModal services={servicesData} phoneNumber={WHATSAPP_NUMBER} />
+            </Dialog>
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-light"
+            >
+              Falar com alguém
+            </a>
           </div>
         </div>
-
-        {/* Navigation Buttons */}
-        <Button
-          className="absolute top-1/2 left-0 -translate-y-1/2 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 shadow-md z-10"
-          onClick={() => emblaApi && emblaApi.scrollPrev()}
-          size="icon"
-        >
-          <ArrowLeft className="h-6 w-6" />
-        </Button>
-        <Button
-          className="absolute top-1/2 right-0 -translate-y-1/2 bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 shadow-md z-10"
-          onClick={() => emblaApi && emblaApi.scrollNext()}
-          size="icon"
-        >
-          <ArrowRight className="h-6 w-6" />
-        </Button>
-
-        {/* Dots */}
-        <div className="flex justify-center mt-8 space-x-2">
-          {scrollSnaps.map((_, index) => (
-            <button
-              key={index}
-              className={`h-3 w-3 rounded-full transition-colors duration-200 ${
-                index === selectedIndex ? 'bg-blue-600' : 'bg-gray-300 hover:bg-gray-400'
-              }`}
-              onClick={() => scrollTo(index)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-12">
-        <h3 className="text-3xl font-bold text-blue-700 mb-6">Pronto para impulsionar seu negócio?</h3>
-        <p className="text-xl text-gray-700 mb-8 max-w-2xl mx-auto">
-          Simule um orçamento personalizado e descubra como a Figcodes pode transformar sua empresa.
-        </p>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button
-              size="lg"
-              className="bg-green-500 hover:bg-green-600 text-white text-lg px-8 py-6 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center gap-2 mx-auto"
-            >
-              Simular Orçamento <ArrowRight className="h-5 w-5" />
-            </Button>
-          </DialogTrigger>
-          <PlanSimulatorModal services={servicesData} phoneNumber={phoneNumber} />
-        </Dialog>
       </div>
     </section>
   );

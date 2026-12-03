@@ -1,14 +1,12 @@
-"use client";
-
-import React, { useCallback, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import React, { useCallback, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Mail, Phone } from 'lucide-react';
+import { Clock3, Mail, MessageCircle } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Form,
@@ -18,11 +16,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { sendContactMessage, fetchPublicConfig, ApiError, type TurnstileMode } from '@/integrations/api';
-import TurnstileWidget from '@/components/TurnstileWidget';
-import { showSuccess, showError } from '@/utils/toast';
+import { sendContactMessage, fetchPublicConfig, ApiError, type TurnstileMode } from "@/integrations/api";
+import TurnstileWidget from "@/components/TurnstileWidget";
+import { showSuccess, showError } from "@/utils/toast";
+import { CONTACT_EMAIL, whatsappLink } from "@/lib/site";
 
-// Esquema de validação com Zod
 const formSchema = z.object({
   name: z.string().min(2, { message: "Por favor, insira seu nome completo." }),
   email: z.string().email({ message: "Por favor, insira um email válido." }),
@@ -30,17 +28,16 @@ const formSchema = z.object({
   personType: z.enum(["pf", "pj"], { message: "Por favor, selecione o tipo de pessoa." }),
 });
 
-/**
- * O resolver entrega os valores já validados, mas o tipo exposto ao
- * `handleSubmit` é parcial; estreitamos aqui para o payload do Worker.
- */
 const toContactMessage = (values: Partial<z.infer<typeof formSchema>>) => {
   const { name, email, message, personType } = values;
-  if (!name || !email || !message || (personType !== 'pf' && personType !== 'pj')) {
+  if (!name || !email || !message || (personType !== "pf" && personType !== "pj")) {
     return null;
   }
-  return { name, email, message, personType, website: '' };
+  return { name, email, message, personType, website: "" };
 };
+
+const fieldClass =
+  "h-11 rounded border-line bg-white px-3 text-[15px] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-0";
 
 const ContactForm: React.FC = () => {
   const [siteKey, setSiteKey] = useState<string | null>(null);
@@ -74,7 +71,7 @@ const ContactForm: React.FC = () => {
       name: "",
       email: "",
       message: "",
-      personType: "pf", // Default para Pessoa Física
+      personType: "pj",
     },
   });
 
@@ -84,8 +81,6 @@ const ContactForm: React.FC = () => {
       if (!payload) return;
 
       if (siteKey && !turnstileToken) {
-        // No modo invisible não existe nada para o usuário "concluir": o token
-        // é obtido em background, então pedimos apenas uma nova tentativa.
         showError(
           turnstileMode === "invisible"
             ? "Verificação de segurança em andamento. Tente enviar novamente em instantes."
@@ -99,9 +94,9 @@ const ContactForm: React.FC = () => {
         ...(turnstileToken ? { turnstileToken } : {}),
       });
 
-      showSuccess("Sua mensagem foi enviada com sucesso! Em breve entraremos em contato.");
-      form.reset(); // Limpa o formulário após o envio
-      setWidgetNonce((value) => value + 1); // token é de uso único
+      showSuccess("Mensagem enviada. A gente responde em até 1 dia útil.");
+      form.reset();
+      setWidgetNonce((value) => value + 1);
     } catch (error) {
       console.error(
         "Erro ao enviar mensagem:",
@@ -117,115 +112,176 @@ const ContactForm: React.FC = () => {
   };
 
   return (
-    <section id="contact-form" className="container mx-auto px-4 py-16 bg-white rounded-lg shadow-lg">
-      <h2 className="text-3xl md:text-4xl font-bold mb-6 text-blue-700 text-center">Fale Conosco</h2>
-      <p className="text-lg md:text-xl text-gray-700 mb-12 max-w-3xl mx-auto text-center">
-        Tem alguma dúvida, sugestão ou quer saber mais sobre como podemos ajudar seu negócio? Entre em contato!
-      </p>
+    <section id="contato" className="bg-white py-20 md:py-28">
+      <div className="wrap grid gap-12 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <p className="kicker reveal">Contato</p>
+          <h2 className="reveal mt-4 max-w-[16ch] font-display text-3xl font-bold leading-[1.05] tracking-[-0.03em] text-ink sm:text-4xl">
+            Conte o que trava hoje.
+          </h2>
+          <p className="reveal mt-4 max-w-[40ch] leading-relaxed text-ink/65">
+            Descreva o processo em duas linhas. Se der para resolver com automação, você recebe o
+            caminho e o custo. Se não der, também falamos.
+          </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-        {/* Contact Information */}
-        <div className="space-y-6 text-gray-700 text-center md:text-left">
-          <h3 className="text-xl md:text-2xl font-semibold text-blue-600">Informações de Contato</h3>
-          <p className="flex items-center text-base md:text-lg justify-center md:justify-start">
-            <Mail className="mr-3 text-blue-500" size={24} />
-            contato@figocodes.tech
-          </p>
-          <p className="flex items-center text-base md:text-lg justify-center md:justify-start">
-            <Phone className="mr-3 text-blue-500" size={24} />
-            (81) 98218-0172 (WhatsApp)
-          </p>
-          <p className="text-base md:text-lg">
-            Estamos disponíveis para atendê-lo de segunda a sexta-feira, das 9h às 18h. Sábado de 8h as 12h.
-          </p>
-          <p className="text-base md:text-lg">
-            Ou preencha o formulário ao lado e entraremos em contato o mais breve possível.
-          </p>
+          <div className="reveal mt-8 space-y-5 border-t border-line pt-6 text-[15px]">
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-3 text-ink/75 hover:text-signal"
+            >
+              <MessageCircle className="mt-0.5 h-5 w-5 shrink-0 text-signal" aria-hidden />
+              <span>
+                <span className="block font-semibold text-ink">WhatsApp</span>
+                (81) 98218-0172 — resposta mais rápida
+              </span>
+            </a>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="flex items-start gap-3 text-ink/75 hover:text-signal"
+            >
+              <Mail className="mt-0.5 h-5 w-5 shrink-0 text-signal" aria-hidden />
+              <span>
+                <span className="block font-semibold text-ink">E-mail</span>
+                {CONTACT_EMAIL}
+              </span>
+            </a>
+            <div className="flex items-start gap-3 text-ink/75">
+              <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-signal" aria-hidden />
+              <span>
+                <span className="block font-semibold text-ink">Atendimento</span>
+                Segunda a sexta, 9h às 18h · Sábado, 8h às 12h
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Contact Form */}
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* PF/PJ Selection */}
-            <FormField
-              control={form.control}
-              name="personType"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base md:text-lg mb-2 block">Você é:</FormLabel>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex space-x-4 justify-center md:justify-start"
-                    >
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="pf" id="pf" />
-                        <Label htmlFor="pf">Pessoa Física</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="pj" id="pj" />
-                        <Label htmlFor="pj">Pessoa Jurídica</Label>
-                      </div>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        <div className="reveal md:col-span-7">
+          <div className="rounded-lg border border-line bg-paper p-6 shadow-[0_18px_50px_-36px_rgba(6,13,24,.45)] sm:p-8">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                <FormField
+                  control={form.control}
+                  name="personType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink/60">
+                        Você é
+                      </FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          className="grid grid-cols-2 gap-2 pt-1"
+                        >
+                          {[
+                            { value: "pj", label: "Pessoa jurídica" },
+                            { value: "pf", label: "Pessoa física" },
+                          ].map((option) => (
+                            <div
+                              key={option.value}
+                              className="flex items-center gap-2 rounded border border-line bg-white px-3 py-2.5"
+                            >
+                              <RadioGroupItem value={option.value} id={option.value} />
+                              <Label htmlFor={option.value} className="cursor-pointer text-sm">
+                                {option.label}
+                              </Label>
+                            </div>
+                          ))}
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel htmlFor="name" className="text-base md:text-lg">Nome Completo</FormLabel>
-                  <FormControl>
-                    <Input id="name" type="text" placeholder="Seu nome" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel htmlFor="email" className="text-base md:text-lg">Email</FormLabel>
-                  <FormControl>
-                    <Input id="email" type="email" placeholder="seu.email@exemplo.com" className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel htmlFor="message" className="text-base md:text-lg">Mensagem</FormLabel>
-                  <FormControl>
-                    <Textarea id="message" placeholder="Sua mensagem..." rows={5} className="mt-2 p-3 border rounded-md w-full focus:ring-blue-500 focus:border-blue-500" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {siteKey && (
-              <TurnstileWidget
-                siteKey={siteKey}
-                mode={turnstileMode}
-                nonce={widgetNonce}
-                onToken={handleToken}
-              />
-            )}
-            <Button type="submit" className="w-full py-3 text-base md:text-lg bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors">
-              Enviar Mensagem
-            </Button>
-          </form>
-        </Form>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink/60">
+                          Nome
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            id="name"
+                            type="text"
+                            placeholder="Seu nome"
+                            className={fieldClass}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink/60">
+                          E-mail
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            id="email"
+                            type="email"
+                            placeholder="voce@empresa.com.br"
+                            className={fieldClass}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="message"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink/60">
+                        O que você precisa
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea
+                          id="message"
+                          placeholder="Ex.: recebo pedido no WhatsApp e passo para uma planilha. Quero automatizar isso."
+                          rows={5}
+                          className="rounded border-line bg-white px-3 py-2.5 text-[15px] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-0"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {siteKey && (
+                  <TurnstileWidget
+                    siteKey={siteKey}
+                    mode={turnstileMode}
+                    nonce={widgetNonce}
+                    onToken={handleToken}
+                  />
+                )}
+
+                <Button type="submit" className="btn-primary h-auto w-full text-base">
+                  Enviar mensagem
+                </Button>
+                <p className="text-center text-[12px] text-ink/55">
+                  Seus dados são usados só para responder este contato.
+                </p>
+              </form>
+            </Form>
+          </div>
+        </div>
       </div>
     </section>
   );

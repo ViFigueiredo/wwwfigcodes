@@ -1,27 +1,32 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link } from "react-router-dom";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname,
-    );
-  }, [location.pathname]);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
+const NotFound = () => (
+  <div className="flex min-h-screen items-center justify-center bg-ink px-5 text-white">
+    <div className="max-w-md text-center">
+      <p className="font-display text-[11px] font-semibold uppercase tracking-[0.2em] text-signal-bright">
+        Erro 404
+      </p>
+      <h1 className="mt-4 font-display text-4xl font-extrabold tracking-[-0.03em]">
+        Essa página não existe.
+      </h1>
+      <p className="mt-3 text-white/60">
+        O endereço pode ter mudado. Volte para a home ou fale com a gente.
+      </p>
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <Link to="/" className="btn-primary">
+          Voltar para a home
+        </Link>
+        <a
+          href="https://wa.me/558182180172"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-light"
+        >
+          Falar no WhatsApp
         </a>
       </div>
     </div>
-  );
-};
+  </div>
+);
 
 export default NotFound;

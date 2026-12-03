@@ -1,51 +1,59 @@
-"use client";
-
-import React from 'react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { CheckCircle } from 'lucide-react';
+import { Check } from "lucide-react";
+import { whatsappLink } from "@/lib/site";
 
 interface PricingCardProps {
   planName: string;
   price: string;
+  note?: string;
   features: string[];
   isPopular?: boolean;
 }
 
-const PricingCard: React.FC<PricingCardProps> = ({ planName, price, features, isPopular = false }) => {
-  // Substitua '5511999999999' pelo seu número de WhatsApp, incluindo o código do país e DDD.
-  const phoneNumber = "558182180172";
-  const message = encodeURIComponent(`Olá! Tenho interesse no plano "${planName}" que custa ${price}. Gostaria de mais informações.`);
+const PricingCard: React.FC<PricingCardProps> = ({
+  planName,
+  price,
+  note,
+  features,
+  isPopular = false,
+}) => {
+  const message = `Olá! Tenho interesse no plano "${planName}" do WhatsUpLeads (${price}).`;
 
   return (
-    <Card className={`flex flex-col justify-between p-6 shadow-lg hover:shadow-xl transition-shadow duration-300 ${isPopular ? 'border-2 border-blue-600' : ''} h-full`}>
-      <CardHeader className="text-center pb-4">
+    <div
+      className={`flex h-full flex-col rounded-lg border bg-white p-6 ${
+        isPopular ? "border-signal shadow-[0_18px_50px_-30px_rgba(10,125,87,.55)]" : "border-line"
+      }`}
+    >
+      <div className="flex items-center justify-between">
+        <h3 className="font-display text-lg font-semibold text-ink">{planName}</h3>
         {isPopular && (
-          <div className="absolute top-0 right-0 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
-            Popular
-          </div>
+          <span className="rounded-sm bg-signal-soft px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-signal">
+            Mais escolhido
+          </span>
         )}
-        <CardTitle className="text-3xl font-bold text-blue-600">{planName}</CardTitle>
-        <CardDescription className="text-gray-700 text-4xl font-extrabold mt-2">{price}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex-grow">
-        <ul className="space-y-3 text-gray-700">
-          {features.map((feature, index) => (
-            <li key={index} className="flex items-center text-lg">
-              <CheckCircle className="h-5 w-5 text-green-500 mr-2 flex-shrink-0" />
-              {feature}
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-      <CardFooter className="pt-6">
-        <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white text-lg py-6 rounded-md transition-colors duration-300">
-          <a href={`https://wa.me/${phoneNumber}?text=${message}`} target="_blank" rel="noopener noreferrer">
-            Escolher Plano
-          </a>
-        </Button>
-      </CardFooter>
-    </Card>
+      </div>
+
+      <p className="mt-4 font-display text-3xl font-bold tracking-[-0.02em] text-ink">{price}</p>
+      {note && <p className="mt-1 text-[13px] text-ink/50">{note}</p>}
+
+      <ul className="mt-6 flex-1 space-y-3 border-t border-line pt-5 text-[15px] text-ink/70">
+        {features.map((feature) => (
+          <li key={feature} className="flex items-start gap-2.5">
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-signal" aria-hidden />
+            {feature}
+          </li>
+        ))}
+      </ul>
+
+      <a
+        href={whatsappLink(message)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`mt-7 ${isPopular ? "btn-primary" : "btn-outline"}`}
+      >
+        Escolher plano
+      </a>
+    </div>
   );
 };
 

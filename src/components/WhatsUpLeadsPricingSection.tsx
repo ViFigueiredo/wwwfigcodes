@@ -1,52 +1,71 @@
-"use client";
-
-import React from 'react';
 import PricingCard from "@/components/PricingCard";
 
-const WhatsUpLeadsPricingSection = () => {
-  const pricingPlans = [
-    {
-      planName: "Básico",
-      price: "R$ 199/mês",
-      features: [
-        "Envio de até 1.000 mensagens/mês",
-        "Suporte por Email",
-        "Relatórios Básicos",
-        "Integração Simples"
-      ]
-    },
-    {
-      planName: "Profissional",
-      price: "R$ 499/mês",
-      features: [
-        "Envio de até 5.000 mensagens/mês",
-        "Suporte Prioritário",
-        "Relatórios Detalhados",
-        "Automações Avançadas",
-        "Integração CRM"
-      ],
-      isPopular: true
-    },
-    {
-      planName: "Customizado",
-      price: "Sob Consulta",
-      features: [
-        "Mensagens Ilimitadas",
-        "Suporte Dedicado 24/7",
-        "Relatórios Personalizados",
-        "Desenvolvimento de Funcionalidades",
-        "Integração Completa"
-      ]
-    }
-  ];
+const pricingPlans = [
+  {
+    planName: "Básico",
+    price: "R$ 199/mês",
+    note: "Para operação começando a organizar o envio.",
+    features: [
+      "Envio de até 1.000 mensagens/mês",
+      "Suporte por e-mail",
+      "Relatórios básicos",
+      "Integração simples",
+    ],
+  },
+  {
+    planName: "Profissional",
+    price: "R$ 499/mês",
+    note: "Para quem já dispara com frequência e precisa de controle.",
+    features: [
+      "Envio de até 5.000 mensagens/mês",
+      "Suporte prioritário",
+      "Relatórios detalhados",
+      "Automações avançadas",
+      "Integração com CRM",
+    ],
+    isPopular: true,
+  },
+  {
+    planName: "Customizado",
+    price: "Sob consulta",
+    note: "Volume alto, múltiplos números ou regra própria.",
+    features: [
+      "Mensagens ilimitadas",
+      "Suporte dedicado",
+      "Relatórios personalizados",
+      "Desenvolvimento de funcionalidades",
+      "Integração completa",
+    ],
+  },
+];
 
+const WhatsUpLeadsPricingSection = () => {
   return (
-    <section id="whatsupleads-pricing-section" className="container mx-auto px-4 py-16 text-center bg-gray-100 rounded-lg shadow-inner">
-      <h3 className="text-3xl font-bold mb-8 text-blue-700">Escolha o Plano WhatsUpLeads Ideal</h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {pricingPlans.map((plan, index) => (
-          <PricingCard key={index} {...plan} />
-        ))}
+    <section id="planos" className="bg-white py-20 md:py-24">
+      <div className="wrap">
+        <div className="max-w-[54ch]">
+          <p className="kicker reveal">Planos</p>
+          <h2 className="reveal mt-4 font-display text-3xl font-bold leading-[1.05] tracking-[-0.03em] text-ink sm:text-4xl">
+            Preço publicado. Sem cotação por e-mail.
+          </h2>
+          <p className="reveal mt-4 leading-relaxed text-ink/65">
+            Todos os planos incluem implantação, suporte em horário comercial e atualização do
+            sistema.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {pricingPlans.map((plan) => (
+            <div key={plan.planName} className="reveal">
+              <PricingCard {...plan} />
+            </div>
+          ))}
+        </div>
+
+        <p className="reveal mt-6 text-[13px] text-ink/45">
+          Valores mensais. O volume contratado é o limite de envio do mês; excedente pode ser
+          combinado no plano customizado.
+        </p>
       </div>
     </section>
   );

@@ -1,50 +1,28 @@
-"use client";
-
-import React, { useState, useEffect } from 'react';
-import { Button } from "@/components/ui/button";
-import { ArrowUp } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ScrollToTopButton: React.FC = () => {
+const ScrollToTopButton = () => {
   const [isVisible, setIsVisible] = useState(false);
 
-  // Show button when page is scrolled up to a certain amount
-  const toggleVisibility = () => {
-    if (window.pageYOffset > 300) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
-  };
-
-  // Scroll to top smoothly
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  };
-
   useEffect(() => {
-    window.addEventListener("scroll", toggleVisibility);
-    return () => {
-      window.removeEventListener("scroll", toggleVisibility);
-    };
+    const onScroll = () => setIsVisible(window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <Button
-      onClick={scrollToTop}
-      className={cn(
-        "fixed bottom-6 right-6 p-3 rounded-full shadow-lg transition-opacity duration-300 z-50",
-        "bg-blue-600 hover:bg-blue-700 text-white",
-        isVisible ? "opacity-100 visible" : "opacity-0 invisible"
-      )}
-      size="icon"
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Voltar ao topo"
+      className={cn(
+        "fixed bottom-24 right-5 z-40 hidden h-11 w-11 items-center justify-center rounded border border-line bg-white text-ink shadow-[0_6px_20px_-10px_rgba(6,13,24,.5)] transition-opacity duration-200 hover:border-ink/40 md:flex",
+        isVisible ? "opacity-100" : "pointer-events-none opacity-0",
+      )}
     >
-      <ArrowUp className="h-6 w-6" />
-    </Button>
+      <ArrowUp className="h-5 w-5" />
+    </button>
   );
 };
 

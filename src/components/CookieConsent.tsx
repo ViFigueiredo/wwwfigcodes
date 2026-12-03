@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
-const COOKIE_KEY = 'figcodes_cookie_consent';
+const COOKIE_KEY = "figcodes_cookie_consent";
 
 export type CookiePreferences = {
   essential: boolean;
@@ -28,8 +28,7 @@ function getStoredConsent(): CookiePreferences | null {
 
 function saveConsent(preferences: CookiePreferences) {
   sessionStorage.setItem(COOKIE_KEY, JSON.stringify(preferences));
-  // Set a consent cookie so server-side logic can check it
-  const maxAge = 365 * 24 * 60 * 60; // 1 year
+  const maxAge = 365 * 24 * 60 * 60;
   document.cookie = `${COOKIE_KEY}=true; path=/; max-age=${maxAge}; SameSite=Lax`;
 }
 
@@ -42,12 +41,34 @@ export function useCookieConsent() {
         setConsent(getStoredConsent());
       }
     };
-    window.addEventListener('storage', handler);
-    return () => window.removeEventListener('storage', handler);
+    window.addEventListener("storage", handler);
+    return () => window.removeEventListener("storage", handler);
   }, []);
 
   return consent;
 }
+
+const Toggle = ({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+  label: string;
+}) => (
+  <label className="relative inline-flex cursor-pointer items-center">
+    <span className="sr-only">{label}</span>
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={(e) => onChange(e.target.checked)}
+      className="peer sr-only"
+    />
+    <span className="h-5 w-9 rounded-full bg-ink/15 transition-colors peer-checked:bg-signal peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-signal" />
+    <span className="pointer-events-none absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white transition-transform peer-checked:translate-x-4" />
+  </label>
+);
 
 const CookieConsent = () => {
   const [visible, setVisible] = useState(false);
@@ -57,15 +78,13 @@ const CookieConsent = () => {
   useEffect(() => {
     const stored = getStoredConsent();
     if (!stored) {
-      // Small delay to avoid layout shift on page load
-      const timer = setTimeout(() => setVisible(true), 1000);
+      const timer = setTimeout(() => setVisible(true), 1200);
       return () => clearTimeout(timer);
     }
   }, []);
 
   const handleAcceptAll = () => {
-    const all: CookiePreferences = { essential: true, analytics: true, marketing: true };
-    saveConsent(all);
+    saveConsent({ essential: true, analytics: true, marketing: true });
     setVisible(false);
   };
 
@@ -82,103 +101,78 @@ const CookieConsent = () => {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6">
-      <div className="container mx-auto max-w-4xl bg-white rounded-xl shadow-2xl border border-gray-200 p-6 md:p-8">
+    <div className="fixed inset-x-0 bottom-0 z-[60] p-3 md:p-5">
+      <div className="mx-auto max-w-3xl rounded-lg border border-line bg-white p-5 shadow-[0_-10px_50px_-24px_rgba(6,13,24,.45)]">
         <div className="flex flex-col gap-4">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">
-              Utilizamos Cookies
-            </h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Este site utiliza cookies para melhorar sua experiência de navegação. Cookies essenciais são necessários para o funcionamento do site. Cookies de analytics e marketing só são ativados com o seu consentimento, conforme a{' '}
+            <h2 className="font-display text-base font-semibold text-ink">Cookies</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-ink/60">
+              Usamos cookies para o site funcionar. Analytics e marketing só entram com o seu
+              consentimento, conforme a{" "}
               <Link
                 to="/politica-de-privacidade"
-                className="text-blue-600 hover:underline"
+                className="font-medium text-signal underline underline-offset-2"
                 onClick={() => setVisible(false)}
               >
                 Política de Privacidade
-              </Link>{' '}
-              e a LGPD (Lei nº 13.709/2018).
+              </Link>{" "}
+              e a LGPD.
             </p>
           </div>
 
           {showDetails && (
-            <div className="space-y-3 border-t border-gray-100 pt-4">
-              {/* Essential */}
-              <div className="flex items-center justify-between">
+            <div className="space-y-3 border-t border-line pt-4 text-[13px]">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Essenciais</p>
-                  <p className="text-xs text-gray-500">Necessários para o funcionamento básico do site.</p>
+                  <p className="font-semibold text-ink">Essenciais</p>
+                  <p className="text-ink/50">Necessários para o site funcionar.</p>
                 </div>
-                <span className="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded">Sempre ativos</span>
+                <span className="rounded-sm bg-paper px-2 py-1 text-[11px] text-ink/50">
+                  Sempre ativos
+                </span>
               </div>
-
-              {/* Analytics */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Analytics</p>
-                  <p className="text-xs text-gray-500">Nos ajudam a entender como o site é utilizado.</p>
+                  <p className="font-semibold text-ink">Analytics</p>
+                  <p className="text-ink/50">Entender como o site é usado.</p>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={preferences.analytics}
-                    onChange={(e) => setPreferences(p => ({ ...p, analytics: e.target.checked }))}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
+                <Toggle
+                  label="Cookies de analytics"
+                  checked={preferences.analytics}
+                  onChange={(analytics) => setPreferences((p) => ({ ...p, analytics }))}
+                />
               </div>
-
-              {/* Marketing */}
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">Marketing</p>
-                  <p className="text-xs text-gray-500">Utilizados para personalizar anúncios e conteúdo.</p>
+                  <p className="font-semibold text-ink">Marketing</p>
+                  <p className="text-ink/50">Personalizar anúncios e conteúdo.</p>
                 </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={preferences.marketing}
-                    onChange={(e) => setPreferences(p => ({ ...p, marketing: e.target.checked }))}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
+                <Toggle
+                  label="Cookies de marketing"
+                  checked={preferences.marketing}
+                  onChange={(marketing) => setPreferences((p) => ({ ...p, marketing }))}
+                />
               </div>
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-end">
-            {showDetails ? (
-              <Button
-                variant="outline"
-                onClick={handleSavePreferences}
-                className="text-sm"
-              >
-                Salvar Preferências
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                onClick={() => setShowDetails(true)}
-                className="text-sm"
-              >
-                Personalizar
-              </Button>
-            )}
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={showDetails ? handleSavePreferences : () => setShowDetails(true)}
+              className="h-10 rounded border-line text-[13px]"
+            >
+              {showDetails ? "Salvar preferências" : "Personalizar"}
+            </Button>
             <Button
               variant="outline"
               onClick={handleRejectOptional}
-              className="text-sm"
+              className="h-10 rounded border-line text-[13px]"
             >
-              Apenas Essenciais
+              Apenas essenciais
             </Button>
-            <Button
-              onClick={handleAcceptAll}
-              className="text-sm bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              Aceitar Todos
+            <Button onClick={handleAcceptAll} className="btn-primary h-10 px-4 text-[13px]">
+              Aceitar todos
             </Button>
           </div>
         </div>

@@ -1,74 +1,104 @@
-import { Instagram } from 'lucide-react';
-import { Link as ScrollLink } from 'react-scroll';
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+import { CONTACT_EMAIL, whatsappLink } from "@/lib/site";
+
+const columns = [
+  {
+    title: "Serviços",
+    links: [
+      { label: "Chatbot com IA", href: "/#servicos" },
+      { label: "Multiatendimento", href: "/#servicos" },
+      { label: "Automação de processos", href: "/#servicos" },
+      { label: "Sites e landing pages", href: "/#servicos" },
+    ],
+  },
+  {
+    title: "Produtos",
+    links: [
+      { label: "WhatsUpLeads", href: "/whatsupleads" },
+      { label: "Figchat", href: "/figchat" },
+      { label: "Portal S4A", href: "/portal-s4a" },
+    ],
+  },
+];
 
 const Footer = () => {
-  const socialLinks = [
-    { icon: <Instagram />, href: "#", name: "Instagram" },
-  ];
-
-  const navLinks = [
-    { to: 'hero-section', label: 'Início' },
-    { to: 'services-section', label: 'Serviços' },
-    { to: 'testimonials-section', label: 'Experiências' },
-    { to: 'ceo-section', label: 'Sobre Nós' },
-    { to: 'contact-form', label: 'Contato' },
-  ];
-
   return (
-    <footer className="bg-gray-900 text-white py-12">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-3 gap-8">
-          {/* Logo and Description */}
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
-            <img src="/logo.png" alt="Figcodes Logo" className="h-12 mb-4 filter brightness-0 invert" />
-            <p className="text-gray-300 max-w-xs">
-              Soluções inteligentes em tecnologia, automação e comunicação digital para impulsionar seu negócio.
+    <footer className="bg-ink text-white">
+      <div className="wrap py-14 md:py-16">
+        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+          <div>
+            <Link to="/" className="inline-flex items-center" aria-label="Figcodes, página inicial">
+              <img
+                src="/logo.png"
+                alt="Figcodes"
+                className="h-8 w-auto brightness-0 invert"
+                loading="lazy"
+              />
+            </Link>
+            <p className="mt-4 max-w-[36ch] text-[15px] leading-relaxed text-white/55">
+              Automação, atendimento e sistemas sob medida para empresas que não podem perder
+              cliente por demora.
             </p>
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-signal-bright hover:text-white"
+            >
+              Falar no WhatsApp
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
           </div>
 
-          {/* Quick Links */}
-          <div className="text-center md:text-left">
-            <h3 className="text-lg font-semibold mb-4">Links Rápidos</h3>
-            <ul className="space-y-2">
-              {navLinks.map(link => (
-                <li key={link.to}>
-                  <ScrollLink
-                    to={link.to}
-                    spy={true}
-                    smooth={true}
-                    offset={-80}
-                    duration={500}
-                    className="text-gray-300 hover:text-white cursor-pointer transition-colors"
-                  >
-                    {link.label}
-                  </ScrollLink>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <h2 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
+                {column.title}
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      to={link.href}
+                      className="text-[15px] text-white/65 transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
 
-          {/* Social Media */}
-          <div className="text-center md:text-left">
-            <h3 className="text-lg font-semibold mb-4">Siga-nos</h3>
-            <div className="flex justify-center md:justify-start space-x-4">
-              {socialLinks.map(social => (
-                <a key={social.name} href={social.href} aria-label={social.name} className="text-gray-300 hover:text-white transition-colors">
-                  {social.icon}
+          <div>
+            <h2 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
+              Contato
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-[15px] text-white/65">
+              <li>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white">
+                  {CONTACT_EMAIL}
                 </a>
-              ))}
-            </div>
+              </li>
+              <li>
+                <a href="tel:+5581982180172" className="hover:text-white">
+                  (81) 98218-0172
+                </a>
+              </li>
+              <li className="text-white/45">Recife, PE</li>
+              <li className="text-white/45">Seg a sex, 9h–18h · Sáb, 8h–12h</li>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-8 border-t border-gray-700 pt-8 text-center text-gray-400">
-          <p>&copy; {new Date().getFullYear()} Figcodes. Todos os direitos reservados.</p>
-          <p>CNPJ 59.682.924/0001-68</p>
-          <div className="mt-4 flex justify-center space-x-6">
-            <Link to="/politica-de-privacidade" className="hover:text-white transition-colors">
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-[13px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} Figcodes · CNPJ 59.682.924/0001-68</p>
+          <div className="flex gap-6">
+            <Link to="/politica-de-privacidade" className="hover:text-white">
               Política de Privacidade
             </Link>
-            <Link to="/termos-de-uso" className="hover:text-white transition-colors">
+            <Link to="/termos-de-uso" className="hover:text-white">
               Termos de Uso
             </Link>
           </div>

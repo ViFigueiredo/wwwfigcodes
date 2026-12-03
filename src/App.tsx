@@ -1,65 +1,71 @@
-"use client";
+import { useEffect } from "react";
+import { Routes, Route, useLocation, Outlet } from "react-router-dom";
 
-import React, { useEffect } from 'react';
-import { Routes, Route, useLocation, Outlet } from 'react-router-dom';
-
-// Global Components
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import ScrollToTop from './components/ScrollToTop';
-import ScrollToTopButton from './components/ScrollToTopButton';
-import CookieConsent from './components/CookieConsent';
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import ScrollToTop from "./components/ScrollToTop";
+import ScrollToTopButton from "./components/ScrollToTopButton";
+import WhatsAppFab from "./components/WhatsAppFab";
+import CookieConsent from "./components/CookieConsent";
 import { Toaster } from "@/components/ui/sonner";
+import { useReveal } from "@/hooks/use-reveal";
 
-// Home Page Sections
-import HeroSection from './components/HeroSection';
-import WhyChooseUsSection from './components/WhyChooseUsSection';
-import ServicesSection from './components/ServicesSection';
-import SolutionsSection from './components/SolutionsSection';
-import TestimonialsSection from './components/TestimonialsSection';
-import CEOSection from './components/CEOSection';
-import ContactForm from './components/ContactForm';
+import HeroSection from "./components/HeroSection";
+import TestimonialsSection from "./components/TestimonialsSection";
+import PainSection from "./components/PainSection";
+import ServicesSection from "./components/ServicesSection";
+import SolutionsSection from "./components/SolutionsSection";
+import ProcessSection from "./components/ProcessSection";
+import InfraSection from "./components/InfraSection";
+import FAQSection from "./components/FAQSection";
+import CEOSection from "./components/CEOSection";
+import ContactForm from "./components/ContactForm";
 
-// Pages
-import WhatsUpLeadsPage from './pages/WhatsUpLeadsPage';
-import FigchatPage from './pages/FigchatPage';
-import PortalS4APage from './pages/PortalS4APage';
-import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
-import TermsOfUsePage from './pages/TermsOfUsePage';
-import NotFound from './pages/NotFound';
+import WhatsUpLeadsPage from "./pages/WhatsUpLeadsPage";
+import FigchatPage from "./pages/FigchatPage";
+import ProductFeaturesPage from "./pages/ProductFeaturesPage";
+import PortalS4APage from "./pages/PortalS4APage";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import TermsOfUsePage from "./pages/TermsOfUsePage";
+import NotFound from "./pages/NotFound";
 
-// Layout for public pages that includes Navbar and Footer
 const MainLayout = () => (
   <>
+    <a
+      href="#conteudo"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded focus:bg-white focus:px-4 focus:py-2 focus:text-ink"
+    >
+      Pular para o conteúdo
+    </a>
     <Navbar />
-    <main>
+    <main id="conteudo">
       <Outlet />
     </main>
     <Footer />
     <ScrollToTopButton />
+    <WhatsAppFab />
   </>
 );
 
-// Home Page Component
 const Home = () => {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.hash) {
-      const element = document.getElementById(location.hash.substring(1));
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
+    if (!location.hash) return;
+    const element = document.getElementById(location.hash.substring(1));
+    if (element) element.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [location]);
 
   return (
     <>
       <HeroSection />
-      <WhyChooseUsSection />
+      <TestimonialsSection />
+      <PainSection />
       <ServicesSection />
       <SolutionsSection />
-      <TestimonialsSection />
+      <ProcessSection />
+      <InfraSection />
+      <FAQSection />
       <CEOSection />
       <ContactForm />
     </>
@@ -67,6 +73,14 @@ const Home = () => {
 };
 
 function App() {
+  const location = useLocation();
+  useReveal(`${location.pathname}${location.hash}`);
+
+  useEffect(() => {
+    if (location.hash) return;
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [location.pathname, location.hash]);
+
   return (
     <>
       <ScrollToTop />
@@ -74,24 +88,26 @@ function App() {
       <Toaster
         richColors
         position="top-right"
-        toastOptions={{
-          classNames: {
-            success: 'bg-blue-600 text-white border-blue-700',
-          },
-        }}
+        toastOptions={{ classNames: { success: "bg-signal text-white border-signal-dark" } }}
       />
       <Routes>
-        {/* Public pages with Navbar and Footer */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/whatsupleads" element={<WhatsUpLeadsPage />} />
           <Route path="/figchat" element={<FigchatPage />} />
+          <Route
+            path="/figchat/funcionalidades"
+            element={<ProductFeaturesPage product="figchat" />}
+          />
+          <Route
+            path="/whatsupleads/funcionalidades"
+            element={<ProductFeaturesPage product="whatsupleads" />}
+          />
           <Route path="/portal-s4a" element={<PortalS4APage />} />
           <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
         </Route>
 
-        {/* Catch-all for 404 */}
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

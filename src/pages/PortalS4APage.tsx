@@ -1,42 +1,62 @@
-import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
+import { Link } from "react-router-dom";
+import { whatsappLink } from "@/lib/site";
+
+const modules = [
+  "Gestão financeira",
+  "Controle de estoque em tempo real",
+  "RH e departamento pessoal",
+  "Dashboards gerenciais",
+];
 
 const PortalS4APage = () => {
   return (
-    <div className="min-h-screen bg-gray-50 pt-20 pb-12">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="inline-flex items-center text-blue-600 hover:text-blue-800 mb-8 transition-colors">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Voltar para Home
+    <div className="bg-paper pb-20 pt-[68px]">
+      <div className="wrap max-w-3xl py-14">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-medium text-ink/55 hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Voltar para a home
         </Link>
-        
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-          <div className="p-8 md:p-12">
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Portal S4A</h1>
-            <p className="text-xl text-gray-600 mb-8">
-              Sistema completo de gerenciamento empresarial para otimizar seus processos internos.
-            </p>
-            
-            <div className="prose max-w-none text-gray-600">
-              <p className="mb-4">
-                O Portal S4A oferece uma visão 360º do seu negócio, integrando vendas, financeiro, 
-                estoque e recursos humanos em uma plataforma intuitiva e segura.
-              </p>
-              <ul className="list-disc pl-5 mb-8 space-y-2">
-                <li>Gestão financeira completa</li>
-                <li>Controle de estoque em tempo real</li>
-                <li>Módulo de RH e Departamento Pessoal</li>
-                <li>Dashboards gerenciais avançados</li>
-              </ul>
-            </div>
 
-            <div className="mt-8 pt-8 border-t border-gray-100">
-              <Button className="bg-blue-600 hover:bg-blue-700 text-white text-lg px-8 py-6 h-auto">
-                Conhecer Mais
-              </Button>
-            </div>
+        <p className="kicker mt-10">Produto Figcodes</p>
+        <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] text-ink sm:text-5xl">
+          Portal S4A
+        </h1>
+        <p className="mt-4 max-w-[54ch] text-lg leading-relaxed text-ink/70">
+          Visão 360º da operação: vendas, financeiro, estoque e pessoas na mesma plataforma.
+        </p>
+
+        <div className="mt-10 rounded-lg border border-line bg-white p-6 sm:p-8">
+          <p className="leading-relaxed text-ink/70">
+            O Portal S4A integra as áreas que normalmente vivem em planilhas separadas. Cada setor
+            trabalha na mesma base, com permissão própria e registro do que mudou.
+          </p>
+
+          <ul className="mt-6 grid gap-3 border-t border-line pt-5 sm:grid-cols-2">
+            {modules.map((module) => (
+              <li key={module} className="flex items-start gap-2.5 text-[15px] text-ink/75">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-signal" aria-hidden />
+                {module}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row">
+            <a
+              href={whatsappLink("Olá! Quero conhecer o Portal S4A.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+            >
+              Falar sobre o Portal S4A
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
+            <Link to="/#solucoes" className="btn-outline">
+              Ver outros produtos
+            </Link>
           </div>
         </div>
       </div>
