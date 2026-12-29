@@ -25,7 +25,8 @@ import ContactForm from "./components/ContactForm";
 import WhatsUpLeadsPage from "./pages/WhatsUpLeadsPage";
 import FigchatPage from "./pages/FigchatPage";
 import ProductFeaturesPage from "./pages/ProductFeaturesPage";
-import PortalS4APage from "./pages/PortalS4APage";
+// Portal S4A: página mantida em src/pages/PortalS4APage.tsx, fora do ar por enquanto.
+// Para recolocar: importar a página, adicionar <Route path="/portal-s4a" .../> e o link no Footer.
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsOfUsePage from "./pages/TermsOfUsePage";
 import NotFound from "./pages/NotFound";
@@ -105,7 +106,6 @@ function App() {
             path="/whatsupleads/funcionalidades"
             element={<ProductFeaturesPage product="whatsupleads" />}
           />
-          <Route path="/portal-s4a" element={<PortalS4APage />} />
           <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
         </Route>
