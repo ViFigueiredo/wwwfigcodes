@@ -58,36 +58,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      # Banco D1 do programa de indicação: cria se não existir, injeta o id e aplica as
-      # migrations. Se qualquer parte falhar, o passo seguinte remove o binding e o site
-      # publica normalmente (só o painel de parceiros fica indisponível).
-      - name: Preparar banco D1
-        id: d1
-        if: inputs.environment != 'staging'
-        continue-on-error: true
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          if ! pnpm exec wrangler d1 info figcodes-indicacoes --json > /tmp/d1.json 2>/dev/null; then
-            pnpm exec wrangler d1 create figcodes-indicacoes
-            pnpm exec wrangler d1 info figcodes-indicacoes --json > /tmp/d1.json
-          fi
-          ID=$(jq -r '.uuid // .id // empty' /tmp/d1.json)
-          [[ "$ID" =~ ^[0-9a-f-]{36}$ ]] || { echo "id do D1 não encontrado"; exit 1; }
-          sed -i "s/00000000-0000-0000-0000-000000000000/$ID/" wrangler.jsonc
-          pnpm exec wrangler d1 migrations apply figcodes-indicacoes --remote
-      - name: Sem D1, publicar sem o painel
-        if: steps.d1.outcome == 'failure'
-        run: |
-          python3 - <<'PY'
-          import re
-          s = open("wrangler.jsonc").read()
-          s = re.sub(r"\n\s*// D1:begin.*?// D1:end", "", s, flags=re.S)
-          open("wrangler.jsonc", "w").write(s)
-          PY
-          echo "::warning::D1 indisponível: painel de parceiros desativado neste deploy."
       - name: Publicar no Cloudflare
         uses: cloudflare/wrangler-action@v3
         with:
