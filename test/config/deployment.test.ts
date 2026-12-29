@@ -92,6 +92,12 @@ describe("public/_headers", () => {
     expect(globalBlock).not.toContain("'unsafe-eval'");
   });
 
+  it("libera apenas o Google Fonts em style-src e font-src", () => {
+    const csp = read(path).split("\n").find((line) => line.includes("Content-Security-Policy:")) ?? "";
+    expect(csp).toMatch(/style-src[^;]*https:\/\/fonts\.googleapis\.com/);
+    expect(csp).toMatch(/font-src[^;]*https:\/\/fonts\.gstatic\.com/);
+  });
+
   it("cacheia assets hasheados de forma imutável", () => {
     const source = read(path);
     const block = source.slice(source.indexOf("/assets/*"));

@@ -7,6 +7,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import ScrollToTopButton from "./components/ScrollToTopButton";
 import WhatsAppFab from "./components/WhatsAppFab";
 import CookieConsent from "./components/CookieConsent";
+import Canonical from "./components/Canonical";
 import { Toaster } from "@/components/ui/sonner";
 import { useReveal } from "@/hooks/use-reveal";
 
@@ -84,6 +85,7 @@ function App() {
   return (
     <>
       <ScrollToTop />
+      <Canonical />
       <CookieConsent />
       <Toaster
         richColors
