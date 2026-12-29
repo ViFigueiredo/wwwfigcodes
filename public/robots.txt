@@ -1,8 +1,12 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /parceiro
+Disallow: /admin
 
 User-agent: Bingbot
 Allow: /
+Disallow: /parceiro
+Disallow: /admin
 
 User-agent: Twitterbot
 Allow: /
@@ -12,3 +16,6 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /parceiro
+Disallow: /admin
+Disallow: /api/

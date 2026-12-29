@@ -5,6 +5,7 @@ import { createRateLimiter } from "../rate-limit";
 import { sendContactEmails } from "../email/brevo";
 import { verifyTurnstile } from "../bot/turnstile";
 import { jsonResponse, problemResponse, type ResponseContext } from "../http";
+import { addReferral, findPartnerByCode } from "../partners/store";
 
 const MAX_BODY_BYTES = 16 * 1024;
 /** Ação estável do widget; 1-32 chars [A-Za-z0-9_-]. */
@@ -35,6 +36,7 @@ export async function handleContact(
   request: Request,
   env: AppEnv,
   context: ResponseContext,
+  db?: D1Database,
 ): Promise<Response> {
   const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
   if (!contentType.startsWith("application/json")) {
@@ -134,6 +136,16 @@ export async function handleContact(
   });
 
   if (!delivered) return problemResponse("email_delivery_failed", context);
+
+  // Programa de indicação: registra o contato como "contato" (melhor esforço, nunca falha o envio).
+  if (db && referral) {
+    try {
+      const partner = await findPartnerByCode(db, referral);
+      if (partner) await addReferral(db, { partnerId: partner.id, referredName: name, source: "site" });
+    } catch {
+      /* o e-mail já foi entregue; o registro pode ser feito à mão no painel */
+    }
+  }
 
   return jsonResponse({ status: "accepted" }, context, { status: 202 });
 }

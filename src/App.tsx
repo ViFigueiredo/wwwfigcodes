@@ -30,6 +30,8 @@ import ProductFeaturesPage from "./pages/ProductFeaturesPage";
 // Para recolocar: importar a página, adicionar <Route path="/portal-s4a" .../> e o link no Footer.
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import TermsOfUsePage from "./pages/TermsOfUsePage";
+import PartnerPage from "./pages/PartnerPage";
+import AdminReferralsPage from "./pages/AdminReferralsPage";
 import NotFound from "./pages/NotFound";
 
 const MainLayout = () => (
@@ -111,6 +113,8 @@ function App() {
             path="/whatsupleads/funcionalidades"
             element={<ProductFeaturesPage product="whatsupleads" />}
           />
+          <Route path="/parceiro" element={<PartnerPage />} />
+          <Route path="/admin/indicacoes" element={<AdminReferralsPage />} />
           <Route path="/termos-de-uso" element={<TermsOfUsePage />} />
           <Route path="/politica-de-privacidade" element={<PrivacyPolicyPage />} />
         </Route>

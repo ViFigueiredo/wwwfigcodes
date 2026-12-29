@@ -20,6 +20,8 @@ export type ErrorCode =
   | "rate_limited"
   | "server_misconfigured"
   | "email_delivery_failed"
+  | "unauthorized"
+  | "conflict"
   | "internal_error";
 
 const MESSAGES: Record<ErrorCode, string> = {
@@ -32,6 +34,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   rate_limited: "Muitas requisições. Tente novamente em instantes.",
   server_misconfigured: "Serviço temporariamente indisponível.",
   email_delivery_failed: "Não foi possível enviar a mensagem agora.",
+  unauthorized: "Acesso não autorizado.",
+  conflict: "Já existe um registro com esses dados.",
   internal_error: "Erro interno.",
 };
 
@@ -45,6 +49,8 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   rate_limited: 429,
   server_misconfigured: 503,
   email_delivery_failed: 502,
+  unauthorized: 401,
+  conflict: 409,
   internal_error: 500,
 };
 
