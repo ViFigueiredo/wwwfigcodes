@@ -20,6 +20,7 @@ import { sendContactMessage, fetchPublicConfig, ApiError, type TurnstileMode } f
 import TurnstileWidget from "@/components/TurnstileWidget";
 import { showSuccess, showError } from "@/utils/toast";
 import { CONTACT_EMAIL, whatsappLink } from "@/lib/site";
+import { getReferral } from "@/lib/referral";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Por favor, insira seu nome completo." }),
@@ -91,6 +92,7 @@ const ContactForm: React.FC = () => {
 
       await sendContactMessage({
         ...payload,
+        ...(getReferral() ? { referral: getReferral() as string } : {}),
         ...(turnstileToken ? { turnstileToken } : {}),
       });
 

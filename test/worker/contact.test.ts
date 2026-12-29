@@ -86,6 +86,20 @@ describe("POST /api/contact — sucesso", () => {
     expect(confirmation.body.subject).not.toMatch(/[\r\n]/);
   });
 
+  it("inclui quem indicou no e-mail ao time, sem vazar para a confirmação", async () => {
+    const res = await SELF.fetch(post({ ...VALID, referral: "dna" }));
+    expect(res.status).toBe(202);
+    const [admin, confirmation] = mock.calls;
+    expect(admin.body.subject).toContain("indicado por dna");
+    expect(admin.body.textContent).toContain("Indicado por: dna");
+    expect(confirmation.body.textContent).not.toContain("dna");
+  });
+
+  it("rejeita código de indicação com caracteres inválidos", async () => {
+    const res = await SELF.fetch(post({ ...VALID, referral: "x\r\nBcc: a@b.c" }));
+    expect(res.status).toBe(400);
+  });
+
   it("não devolve PII na resposta", async () => {
     const res = await SELF.fetch(post(VALID));
     const raw = await res.text();

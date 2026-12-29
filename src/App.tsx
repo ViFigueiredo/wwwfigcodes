@@ -10,6 +10,7 @@ import CookieConsent from "./components/CookieConsent";
 import Canonical from "./components/Canonical";
 import { Toaster } from "@/components/ui/sonner";
 import { useReveal } from "@/hooks/use-reveal";
+import { captureReferral } from "@/lib/referral";
 
 import HeroSection from "./components/HeroSection";
 import TestimonialsSection from "./components/TestimonialsSection";
@@ -77,6 +78,10 @@ const Home = () => {
 function App() {
   const location = useLocation();
   useReveal(`${location.pathname}${location.hash}`);
+
+  useEffect(() => {
+    captureReferral(location.search);
+  }, [location.search]);
 
   useEffect(() => {
     if (location.hash) return;

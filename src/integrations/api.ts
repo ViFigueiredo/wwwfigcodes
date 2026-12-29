@@ -12,6 +12,8 @@ export interface ContactMessage {
   email: string;
   message: string;
   personType: PersonType;
+  /** Código de quem indicou (link ?ref=), quando houver. */
+  referral?: string;
   /** Honeypot: sempre vazio para humanos. */
   website?: string;
   /** Token do Cloudflare Turnstile, quando a verificação está habilitada. */

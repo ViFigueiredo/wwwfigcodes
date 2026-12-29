@@ -54,6 +54,8 @@ export interface ContactEmailInput {
   email: string;
   message: string;
   personType: "pf" | "pj";
+  /** Código de quem indicou, quando o visitante veio por um link de indicação. */
+  referral?: string;
 }
 
 /**
@@ -69,13 +71,16 @@ export async function sendContactEmails(input: ContactEmailInput): Promise<boole
     {
       to: input.to,
       replyTo: input.email,
-      subject: `Nova mensagem de contato — ${sanitizeHeaderValue(input.name)}`,
+      subject: `Nova mensagem de contato — ${sanitizeHeaderValue(input.name)}${
+        input.referral ? ` (indicado por ${input.referral})` : ""
+      }`,
       text: [
         "Nova mensagem do formulário de contato do site:",
         "",
         `Nome: ${input.name}`,
         `E-mail: ${input.email}`,
         `Tipo: ${kind}`,
+        ...(input.referral ? [`Indicado por: ${input.referral}`] : []),
         "",
         "Mensagem:",
         input.message,

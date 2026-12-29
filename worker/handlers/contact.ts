@@ -19,6 +19,13 @@ const ContactSchema = z.object({
   email: z.string().trim().email().max(254),
   message: z.string().trim().min(10).max(4000),
   personType: z.enum(["pf", "pj"]),
+  /** Código de indicação (?ref=); só caracteres seguros. */
+  referral: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9_-]{0,31}$/)
+    .optional(),
   /** Honeypot: humanos deixam vazio; robôs preenchem. */
   website: z.string().max(200).optional().default(""),
   turnstileToken: z.string().max(2048).optional(),
@@ -55,7 +62,7 @@ export async function handleContact(
   // Não devolvemos detalhes de campo: evita mapear regras para quem sonda.
   if (!parsed.success) return problemResponse("invalid_payload", context);
 
-  const { name, email, message, personType, website, turnstileToken } = parsed.data;
+  const { name, email, message, personType, referral, website, turnstileToken } = parsed.data;
 
   // Honeypot: resposta idêntica ao sucesso, sem revelar a detecção.
   if (website.trim().length > 0) {
@@ -123,6 +130,7 @@ export async function handleContact(
     email,
     message,
     personType,
+    referral,
   });
 
   if (!delivered) return problemResponse("email_delivery_failed", context);
