@@ -101,11 +101,15 @@ const CookieConsent = () => {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] p-3 md:p-5">
-      <div className="mx-auto max-w-3xl rounded-lg border border-line bg-white p-5 shadow-[0_-10px_50px_-24px_rgba(6,13,24,.45)]">
+    <div
+      role="dialog"
+      aria-label="Preferências de cookies"
+      className="fixed inset-x-0 bottom-0 z-[60] p-3 md:inset-x-auto md:bottom-24 md:right-5 md:w-[24rem] md:p-0"
+    >
+      <div className="rounded-lg border border-line bg-white p-4 shadow-[0_-10px_50px_-24px_rgba(6,13,24,.45)] md:p-5">
         <div className="flex flex-col gap-4">
           <div>
-            <h2 className="font-display text-base font-semibold text-ink">Cookies</h2>
+            <p className="font-display text-base font-semibold text-ink">Cookies</p>
             <p className="mt-1 text-[13px] leading-relaxed text-ink/60">
               Usamos cookies para o site funcionar. Analytics e marketing só entram com o seu
               consentimento, conforme a{" "}
@@ -156,22 +160,22 @@ const CookieConsent = () => {
             </div>
           )}
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+          <div className="grid grid-cols-2 gap-2">
             <Button
               variant="outline"
               onClick={showDetails ? handleSavePreferences : () => setShowDetails(true)}
-              className="h-10 rounded border-line text-[13px]"
+              className="h-9 rounded border-line text-[13px]"
             >
               {showDetails ? "Salvar preferências" : "Personalizar"}
             </Button>
             <Button
               variant="outline"
               onClick={handleRejectOptional}
-              className="h-10 rounded border-line text-[13px]"
+              className="h-9 rounded border-line text-[13px]"
             >
               Apenas essenciais
             </Button>
-            <Button onClick={handleAcceptAll} className="btn-primary h-10 px-4 text-[13px]">
+            <Button onClick={handleAcceptAll} className="btn-primary col-span-2 h-9 px-4 text-[13px]">
               Aceitar todos
             </Button>
           </div>

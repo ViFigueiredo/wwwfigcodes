@@ -33,6 +33,8 @@ const Footer = () => {
                 src="/logo.png"
                 alt="Figcodes"
                 className="h-8 w-auto brightness-0 invert"
+                width={109}
+                height={32}
                 loading="lazy"
               />
             </Link>
@@ -53,9 +55,9 @@ const Footer = () => {
 
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <h2 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
+              <h3 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
                 {column.title}
-              </h2>
+              </h3>
               <ul className="mt-4 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.label}>
@@ -72,9 +74,9 @@ const Footer = () => {
           ))}
 
           <div>
-            <h2 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
+            <h3 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/40">
               Contato
-            </h2>
+            </h3>
             <ul className="mt-4 space-y-2.5 text-[15px] text-white/65">
               <li>
                 <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-white">

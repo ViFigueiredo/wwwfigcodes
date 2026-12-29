@@ -171,6 +171,7 @@ const ContactForm: React.FC = () => {
                       </FormLabel>
                       <FormControl>
                         <RadioGroup
+                          aria-label="Tipo de pessoa"
                           onValueChange={field.onChange}
                           defaultValue={field.value}
                           className="grid grid-cols-2 gap-2 pt-1"
@@ -183,8 +184,8 @@ const ContactForm: React.FC = () => {
                               key={option.value}
                               className="flex items-center gap-2 rounded border border-line bg-white px-3 py-2.5"
                             >
-                              <RadioGroupItem value={option.value} id={option.value} />
-                              <Label htmlFor={option.value} className="cursor-pointer text-sm">
+                              <RadioGroupItem value={option.value} id={`person-${option.value}`} />
+                              <Label htmlFor={`person-${option.value}`} className="cursor-pointer text-sm">
                                 {option.label}
                               </Label>
                             </div>
@@ -207,8 +208,8 @@ const ContactForm: React.FC = () => {
                         </FormLabel>
                         <FormControl>
                           <Input
-                            id="name"
                             type="text"
+                            autoComplete="name"
                             placeholder="Seu nome"
                             className={fieldClass}
                             {...field}
@@ -228,8 +229,8 @@ const ContactForm: React.FC = () => {
                         </FormLabel>
                         <FormControl>
                           <Input
-                            id="email"
                             type="email"
+                            autoComplete="email"
                             placeholder="voce@empresa.com.br"
                             className={fieldClass}
                             {...field}
@@ -251,7 +252,6 @@ const ContactForm: React.FC = () => {
                       </FormLabel>
                       <FormControl>
                         <Textarea
-                          id="message"
                           placeholder="Ex.: recebo pedido no WhatsApp e passo para uma planilha. Quero automatizar isso."
                           rows={5}
                           className="rounded border-line bg-white px-3 py-2.5 text-[15px] focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-0"

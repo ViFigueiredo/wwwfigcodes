@@ -47,7 +47,7 @@ const Navbar = () => {
             src="/logo.png"
             alt=""
             className="h-7 w-auto brightness-0 invert"
-            width={140}
+            width={95}
             height={28}
           />
         </Link>
