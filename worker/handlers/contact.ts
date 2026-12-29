@@ -5,6 +5,7 @@ import { createRateLimiter } from "../rate-limit";
 import { sendContactEmails } from "../email/brevo";
 import { verifyTurnstile } from "../bot/turnstile";
 import { jsonResponse, problemResponse, type ResponseContext } from "../http";
+import { ensureSchema } from "../partners/schema";
 import { addReferral, findPartnerByCode } from "../partners/store";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -140,6 +141,7 @@ export async function handleContact(
   // Programa de indicação: registra o contato como "contato" (melhor esforço, nunca falha o envio).
   if (db && referral) {
     try {
+      await ensureSchema(db);
       const partner = await findPartnerByCode(db, referral);
       if (partner) await addReferral(db, { partnerId: partner.id, referredName: name, source: "site" });
     } catch {

@@ -50,16 +50,11 @@ Sem `DB` ou `ADMIN_TOKEN` configurados, as rotas respondem 503 e o resto do site
 | `POST /api/admin/referrals/update` | admin | status e valor mensal |
 | `GET/POST /api/admin/settings` | admin | regras do desconto |
 
-## 5. Ativação (uma vez, na conta Cloudflare)
+## 5. Ativação
 
-```bash
-npx wrangler d1 create figcodes-indicacoes          # anote o database_id
-# em wrangler.jsonc: "d1_databases": [{ "binding": "DB", "database_name": "figcodes-indicacoes",
-#                                       "database_id": "<id>", "migrations_dir": "migrations" }]
-npx wrangler d1 migrations apply DB --remote        # cria as tabelas
-openssl rand -base64 32                             # gere o token de admin
-npx wrangler secret put ADMIN_TOKEN                 # cole o token gerado
-pnpm types                                          # regenera worker-configuration.d.ts
-```
+O banco `figcodes-indicacoes` é criado uma vez no painel da Cloudflare (D1) e o `database_id`
+fica em `wrangler.jsonc`. As tabelas são criadas pelo próprio Worker na primeira chamada
+(`worker/partners/schema.ts`, idempotente e espelhando `migrations/0001_partners.sql`).
+Falta apenas o segredo `ADMIN_TOKEN` (Workers → Settings → Variables and Secrets → Secret).
 
-Depois, `push` na `main` publica. Free tier do D1 (5 M leituras e 100 k escritas por dia) sobra.
+Free tier do D1 (5 M leituras e 100 k escritas por dia) sobra para este uso.

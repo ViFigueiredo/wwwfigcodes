@@ -1,7 +1,7 @@
 -- Programa de indicação: parceiros (clientes), indicações e regras de desconto.
 -- Valores monetários em centavos. Docs: docs/specs/painel-parceiros.md
 
-CREATE TABLE partners (
+CREATE TABLE IF NOT EXISTS partners (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   code TEXT NOT NULL UNIQUE,
@@ -11,7 +11,7 @@ CREATE TABLE partners (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE referrals (
+CREATE TABLE IF NOT EXISTS referrals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   partner_id INTEGER NOT NULL REFERENCES partners (id),
   referred_name TEXT NOT NULL,
@@ -22,11 +22,11 @@ CREATE TABLE referrals (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE INDEX referrals_partner_idx ON referrals (partner_id);
+CREATE INDEX IF NOT EXISTS referrals_partner_idx ON referrals (partner_id);
 
-CREATE TABLE settings (
+CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
 
-INSERT INTO settings (key, value) VALUES ('discount_pct', '10'), ('cap_pct', '50');
+INSERT OR IGNORE INTO settings (key, value) VALUES ('discount_pct', '10'), ('cap_pct', '50');

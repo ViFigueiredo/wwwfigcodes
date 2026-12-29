@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createRateLimiter } from "../rate-limit";
 import { jsonResponse, problemResponse, type ResponseContext } from "../http";
 import { bearerToken, generateCode, generateToken, safeEqual, sha256Hex } from "../partners/crypto";
+import { ensureSchema } from "../partners/schema";
 import {
   STATUSES,
   addReferral,
@@ -47,6 +48,8 @@ function unauthorized(request: Request, context: ResponseContext): Response {
 
 export async function handlePartnerMe(request: Request, env: PartnerEnv, context: ResponseContext): Promise<Response> {
   if (!env.DB) return problemResponse("server_misconfigured", context);
+
+  await ensureSchema(env.DB);
 
   const token = bearerToken(request);
   if (!token) return unauthorized(request, context);
@@ -131,6 +134,8 @@ async function partnersView(db: D1Database) {
 
 export async function handleAdmin(request: Request, env: PartnerEnv, context: ResponseContext): Promise<Response> {
   if (!env.DB || !env.ADMIN_TOKEN) return problemResponse("server_misconfigured", context);
+
+  await ensureSchema(env.DB);
 
   const token = bearerToken(request);
   if (!token || !(await safeEqual(token, env.ADMIN_TOKEN))) return unauthorized(request, context);
