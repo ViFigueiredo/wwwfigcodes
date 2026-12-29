@@ -135,6 +135,9 @@ const PrivacyPolicyPage = () => {
             <li><strong>Marketing:</strong> Utilizados para personalizar anúncios e conteúdo de acordo com seus interesses. Ativados apenas com o seu consentimento.</li>
           </ul>
           <p className="mt-4">
+            <strong>Código de indicação:</strong> quando você acessa o site por um link de indicação (com <code>?ref=</code>), guardamos no seu navegador, por até 30 dias, o código de quem indicou. Usamos esse código apenas para informar à Figcodes quem fez a indicação quando você nos contatar pelo formulário ou pelo WhatsApp. Ele não identifica você e não é usado para publicidade. Para apagá-lo, limpe os dados do site no seu navegador.
+          </p>
+          <p className="mt-4">
             Ao visitar nosso site, um banner de consentimento permite que você escolha quais categorias aceitar. Cookies não essenciais só são ativados após consentimento explícito, em conformidade com a LGPD. Você pode alterar suas preferências a qualquer momento.
           </p>
         </section>
