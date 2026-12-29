@@ -17,7 +17,6 @@ const columns = [
     links: [
       { label: "WhatsUpLeads", href: "/whatsupleads" },
       { label: "Figchat", href: "/figchat" },
-      { label: "Portal S4A", href: "/portal-s4a" },
     ],
   },
 ];
